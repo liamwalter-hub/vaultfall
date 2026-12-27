@@ -22,20 +22,24 @@ let steps = [], // what is still to be said
   steady = 0; // when the next tap counts, so a double tap can't answer a question
 
 function talkTo(who) {
-  const c = crew[who];
-  if (!c) return;
+  if (!crew[who]) return;
   scene = nextScene(who) || '';
   steps = scene ? [...DATA.dialogue.scenes[scene].steps] : [[who, chat(who)]];
   releaseAll();
   hushTips();
-  // the two stand side by side, facing the camera a little, and the picture cuts to them
-  placeHero(c.x + 1.5, c.z + 0.25, -Math.PI / 2 + 0.35);
-  S.talk = { x: c.x + 0.75, z: c.z };
-  S.fade = 0.8;
+  look(who);
   S.state = 'talk';
   root.classList.add('talking');
   box.classList.add('on');
   next();
+}
+// the two stand side by side, facing the camera a little, and the picture cuts to them
+function look(who) {
+  const c = crew[who];
+  if (!c) return;
+  placeHero(c.x + 1.5, c.z + 0.25, -Math.PI / 2 + 0.35);
+  S.talk = { x: c.x + 0.75, z: c.z };
+  S.fade = 0.8;
 }
 function next() {
   asking = null;
@@ -47,16 +51,21 @@ function next() {
     if (fits(s.if)) steps.unshift(...s.then);
     return next();
   }
+  if (s.look) {
+    look(s.look);
+    return next();
+  }
   if (s.ask) return ask(s.ask);
   speak(s);
 }
+// with nobody named, it is the story being told rather than somebody talking
 function speak([who, text]) {
   const c = DATA.ship.crew[who];
-  nameEl.textContent = c.name;
+  nameEl.textContent = c?.name || '';
   box.dataset.who = who;
   textEl.textContent = text;
   skipEl.textContent = 'Skip';
-  play('say', 0.5, c.voice);
+  if (c) play('say', 0.5, c.voice);
 }
 // the last line stays up while you choose an answer
 function ask(list) {
@@ -95,7 +104,8 @@ function skip() {
   let last = null;
   while (steps.length && !steps[0].ask) {
     const s = steps.shift();
-    if (!s.then) last = s;
+    if (s.look) look(s.look);
+    else if (!s.then) last = s;
     else if (fits(s.if)) steps.unshift(...s.then);
   }
   if (last && steps.length) speak(last); // the question itself

@@ -75,10 +75,26 @@ function press(b, aim = false, x = 0, z = 0, d = 1) {
   I.qz = z;
   I.qd = d;
 }
+// A tap that began in the game must not also press whatever has opened under the finger by the time it lifts,
+// such as the first line of a conversation or a button on a page.
+const begun = new Set(); // the pointers that went down in the game
+root.addEventListener(
+  'click',
+  (e) => {
+    if (!begun.has(e.pointerId)) return;
+    e.stopPropagation();
+    e.preventDefault();
+  },
+  true,
+);
 root.addEventListener(
   'pointerdown',
   (e) => {
-    if (e.target.closest('.cover,#menu,#loot')) {
+    const page = e.target.closest('.cover,#menu,#loot');
+    if (begun.size > 20) begun.clear();
+    if (page) begun.delete(e.pointerId);
+    else begun.add(e.pointerId);
+    if (page) {
       if (e.pointerType === 'touch') setMode('touch');
       return;
     }

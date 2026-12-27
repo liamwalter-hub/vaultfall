@@ -144,18 +144,17 @@ function crewModel(id) {
     m.frustumCulled = false;
     bone(name).add(m);
   }
-  group.visible = false;
-  scene.add(group);
   rig.stand(L.offset);
   return (made[id] = {
     step(x, z, a, dt) {
-      group.visible = true;
+      if (!group.parent) scene.add(group);
       group.position.set(x, 0, z);
       group.rotation.y = a;
       rig.stand(dt);
     },
+    // taken right out of the scene, so that nobody's bones are worked out during a fight
     hide() {
-      group.visible = false;
+      group.removeFromParent();
     },
   });
 }
