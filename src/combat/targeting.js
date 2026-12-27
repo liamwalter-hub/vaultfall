@@ -33,14 +33,15 @@ function aimDir(b) {
     const ux = dx / m,
       uz = dz / m;
     for (const o of en) {
-      if (!o.on) continue;
-      const ox = o.x - H.x,
+      if (!o.on || o.safe) continue;
+      const n = o.D.boss && b !== 'well' ? 3 : 1, // a boss is worth a crowd
+        ox = o.x - H.x,
         oz = o.z - H.z;
       if (b === 'nova') {
         const al = ox * ux + oz * uz;
         if (al > 0 && al < DATA.nova.length && Math.abs(ox * uz - oz * ux) < DATA.nova.halfWidth + o.D.radius)
-          s += o.pull > 0 ? 3 : 1;
-      } else if (hyp(o.x - e.x, o.z - e.z) < reach) s++;
+          s += o.pull > 0 ? 3 * n : n;
+      } else if (hyp(o.x - e.x, o.z - e.z) < reach) s += n;
     }
     s -= m * 0.03;
     if (!best || s > bs) {
@@ -54,10 +55,13 @@ function aimDir(b) {
     m = hyp(dx, dz);
   return [dx / m, dz / m, m];
 }
+// an elite whose escorts still protect it: aim at them instead
+const shut = (e) => e.safe && e.mods;
 function pickTarget() {
   const D = DATA.hero;
   let t = H.target;
-  if (t && t.on && hyp(t.x - H.x, t.z - H.z) < D.aimRange && clearShot(H.x, H.z, t.x, t.z)) return t;
+  if (t && t.on && !shut(t) && hyp(t.x - H.x, t.z - H.z) < D.aimRange && clearShot(H.x, H.z, t.x, t.z))
+    return t;
   const mm = hyp(I.mx, I.mz);
   let near = null,
     nd = 1e9,
@@ -65,7 +69,7 @@ function pickTarget() {
     cd2 = 1e9;
   const cos = Math.cos((D.aimCone * Math.PI) / 360);
   for (const e of en) {
-    if (!e.on || e.born > 0.2) continue;
+    if (!e.on || e.born > 0.2 || shut(e)) continue;
     const dx = e.x - H.x,
       dz = e.z - H.z,
       m = hyp(dx, dz);

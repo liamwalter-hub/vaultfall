@@ -189,14 +189,15 @@ function stepWells() {
     const D = DATA.well;
     if (w.t > 0) {
       for (const e of en) {
-        if (!e.on) continue;
+        if (!e.on || e.safe) continue;
         const dx = w.x - e.x,
           dz = w.z - e.z,
           m = hyp(dx, dz);
         if (m < D.pullRadius) {
+          e.pull = DATA.pull.linger;
+          if (e.D.boss) continue; // far too heavy to drag, though the hold still counts for a Flare
           e.inWell = true;
           if (e.D.open) e.open = e.D.open;
-          e.pull = DATA.pull.linger;
           const s = (Math.min(m * 6, D.pullSpeed) * (e.k === 'bruiser' ? 0.55 : 1)) / (m || 1);
           e.vx = lerp(e.vx, dx * s, 0.2);
           e.vz = lerp(e.vz, dz * s, 0.2);

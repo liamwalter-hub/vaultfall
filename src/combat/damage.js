@@ -2,10 +2,12 @@
 import { en, W, H, orbs, S, flares } from '../core/state.js';
 import { DATA } from '../core/data.js';
 import { number, puff, ring, shake, stop } from '../core/fx.js';
-import { C, hyp, DT } from '../core/util.js';
+import { C, clamp, hyp, DT } from '../core/util.js';
 import { play, buzz } from '../core/audio.js';
 import { scale } from '../core/levels.js';
 import { earn } from '../world/mission.js';
+import { strike } from './strikes.js';
+import { topple } from '../entities/boss.js';
 
 const alive = () => {
   let n = 0;
@@ -18,7 +20,8 @@ const facing = (e, dx, dz) =>
   -(dx * Math.sin(e.a) + dz * Math.cos(e.a)) > Math.cos((e.D.arc * Math.PI) / 180);
 // Takes health off a robot. A Support's shield goes first. Whatever lands charges the ultimate.
 function wound(e, dmg) {
-  const all = Math.min(dmg, e.hp + e.ward),
+  if (e.safe) return;
+  const all = Math.min(dmg, e.hp - e.floor + e.ward),
     soaked = Math.min(e.ward, dmg);
   if (soaked) {
     e.ward -= soaked;
@@ -27,7 +30,7 @@ function wound(e, dmg) {
       puff(e.x, 0.9, e.z, 6, 5, C.ward, 0.3, 0.3);
     }
   }
-  e.hp -= dmg - soaked;
+  e.hp = Math.max(e.floor, e.hp - dmg + soaked);
   if (H.ult && H.fly <= 0 && H.charge < 1) {
     H.charge = Math.min(1, H.charge + all / scale(H.level) / DATA[H.ult].charge);
     if (H.charge === 1) {
@@ -39,10 +42,17 @@ function wound(e, dmg) {
 // "above" is for attacks that come down on a robot, which no shield can face
 function hitEnemy(e, base, dx, dz, knock, heavy, above = false) {
   if (!e.on) return;
+  if (e.safe) {
+    play('block', 0.5);
+    puff(e.x - dx * e.D.radius, 1.2, e.z - dz * e.D.radius, 4, 4, e.mods ? C.ward : C.white, 0.25, 0.2);
+    return;
+  }
   const crit = Math.random() < DATA.hero.critChance,
     warded = e.ward > 0,
     blocked = !above && guarded(e) && facing(e, dx, dz);
   let dmg = base * scale(H.level) * (crit ? DATA.hero.critMult : 1);
+  const stunned = e.D.boss && e.open > 0;
+  if (stunned) dmg *= e.D.stunned;
   if (blocked) {
     dmg *= 1 - (heavy ? e.D.blockPower : e.D.block);
     play('block', 0.6);
@@ -61,11 +71,11 @@ function hitEnemy(e, base, dx, dz, knock, heavy, above = false) {
     e.D.height,
     e.z,
     dmg,
-    warded ? C.ward : crit ? C.gold : heavy ? C.star : blocked ? C.dim : C.white,
+    warded ? C.ward : crit || stunned ? C.gold : heavy ? C.star : blocked ? C.dim : C.white,
     crit ? 1.25 : heavy ? 1 : 0.78,
   );
   puff(e.x, 0.9, e.z, heavy ? 5 : 3, heavy ? 6 : 4, heavy ? C.star : C.white, 0.22, 0.3);
-  if (heavy && e.k !== 'bruiser') interrupt(e);
+  if (heavy && e.k !== 'bruiser' && !e.D.boss) interrupt(e);
   play('hit', heavy ? 0.7 : 0.45);
   if (e.hp <= 0) kill(e);
 }
@@ -78,6 +88,7 @@ function interrupt(e) {
   }
 }
 function kill(e) {
+  if (e.D.boss && e.st !== 'die') return topple(e); // a boss takes its time
   e.on = false;
   W.kills++;
   earn(e.D.xp);
@@ -91,15 +102,23 @@ function kill(e) {
     stop(DATA.feel.freezeHeavy);
   }
   if (H.target === e) H.target = null;
-  if (Math.random() < DATA.waves.orbChance) {
-    const o = orbs.find((o) => !o.on);
-    if (o) {
-      o.on = true;
-      o.x = e.x;
-      o.z = e.z;
-      o.t = 15;
-    }
-  }
+  if (S.lead === e) S.lead = null;
+  if (e.mods) {
+    const V = DATA.modifiers.volatile;
+    if (e.mods.includes('volatile')) strike(e.x, e.z, V.radius, V.delay, V.hit, V.name, false, V.robots);
+    dropOrb(e.x, e.z);
+  } else if (Math.random() < DATA.waves.orbChance) dropOrb(e.x, e.z);
+}
+function dropOrb(x, z) {
+  const o = orbs.find((o) => !o.on);
+  const { w, d } = DATA.room;
+  if (o)
+    Object.assign(o, {
+      on: true,
+      x: clamp(x, 1 - w / 2, w / 2 - 1),
+      z: clamp(z, 1 - d / 2, d / 2 - 1),
+      t: 15,
+    });
 }
 function hurt(d, name, dx = 0, dz = 0) {
   if (H.inv > 0 || H.mercy > 0 || H.dead) return false;
@@ -198,4 +217,4 @@ function stepFlares() {
   }
 }
 
-export { alive, guarded, wound, hitEnemy, interrupt, kill, hurt, combos, blast, stepFlares };
+export { alive, guarded, wound, hitEnemy, interrupt, kill, dropOrb, hurt, combos, blast, stepFlares };

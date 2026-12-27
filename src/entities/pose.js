@@ -92,6 +92,8 @@ function poser(pack, top, bones) {
     // a cooldown that has just gone up means that power was just used
     for (const k in cd) if (cd[k] > was[k]) start(k);
     if (H.fly > was.fly) start('super');
+    if (H.wake) start('wake');
+    H.wake = false;
     if (H.spark > was.spark) sparkT = 0;
     if (H.flash > was.flashT && !once.name) start('hurt');
     for (const k in cd) was[k] = cd[k];

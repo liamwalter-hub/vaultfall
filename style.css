@@ -101,6 +101,39 @@ canvas {
   background: var(--star);
   transform-origin: 0 50%;
 }
+#lead span {
+  color: #ffb79c;
+  font-weight: 700;
+}
+#lead > div {
+  position: relative;
+  height: 12px;
+  margin-top: 2px;
+  border: 2px solid #ffb79c;
+  border-radius: 7px;
+  background: #10161dcc;
+  overflow: hidden;
+}
+#lead i {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+  transform-origin: 0 50%;
+}
+/* a notch where each phase ends */
+#lead > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #0000 0 calc(100% / var(--marks, 1) - 2px),
+    #10161d calc(100% / var(--marks, 1) - 2px) calc(100% / var(--marks, 1))
+  );
+}
+#lead.safe i {
+  background: #a06be0;
+}
 #level {
   position: absolute;
   right: calc(100% + 8px);
@@ -139,6 +172,10 @@ canvas {
 }
 #tip.on {
   opacity: 1;
+}
+#tip.story {
+  font-style: italic;
+  color: var(--star);
 }
 #hp.low i {
   background: var(--danger);
@@ -422,6 +459,14 @@ dd {
 #over p {
   margin: 0;
   font-size: 18px;
+  max-width: 34em;
+}
+#over #epilogue {
+  color: var(--star);
+  font-style: italic;
+}
+#epilogue:empty {
+  display: none;
 }
 #panel,
 #saves {

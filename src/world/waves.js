@@ -45,6 +45,7 @@ function stepWaves() {
         k = kind;
         if ((at -= n) < 0) break;
       }
+      if (W.mix.elite) k = 'elite'; // it leads its escorts in
       if (spawn(k)) {
         W.left--;
         W.mix[k]--;

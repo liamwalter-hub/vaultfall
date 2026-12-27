@@ -46,7 +46,8 @@
     "gate": 0.4,
     "firstWave": 0.9,
     "nextWave": 1.2,
-    "stationReach": 2.2
+    "stationReach": 2.2,
+    "wake": 2.6
   },
   "mission": {
     "id": "cell-zero",
@@ -55,13 +56,22 @@
     "rooms": {
       "cell": {
         "name": "Cell Zero",
+        "story": [
+          "You wake on the floor of a cell. You don't remember being put in it.",
+          "There is no name on the door, and no crime. Only a date.",
+          "Somewhere far below, something is humming."
+        ],
+        "teach": {
+          "touch": "Touch the left side of the screen and slide to move. Follow the arrows out.",
+          "keys": "Move with W, A, S and D. Follow the arrows out."
+        },
         "hello": "Follow the lights",
         "w": 13,
         "d": 11,
         "pillars": [],
         "pillarR": 1.1,
         "hatches": [],
-        "doors": [{ "side": "far", "at": 0, "to": "row", "on": true }],
+        "doors": [{ "side": "far", "at": 0, "to": "row", "on": true, "lock": true }],
         "props": [
           ["pod", -4.9, -3.9, 45, 1, 1],
           ["computer", 4.6, -4.7, 0, 1.2, 0.6],
@@ -72,6 +82,11 @@
       },
       "row": {
         "name": "Cell Row",
+        "story": ["\"All inmates must return to their cells. All cells are currently open.\""],
+        "teach": {
+          "touch": "Hold the big button to fire. The small ones are your powers. Dodge when the floor glows.",
+          "keys": "Hold the left mouse button to fire. 1, 2 and 3 are your powers. Space dodges."
+        },
         "level": 1,
         "w": 34,
         "d": 13,
@@ -99,6 +114,7 @@
       },
       "guard": {
         "name": "Guard Post",
+        "story": ["The guards left in a hurry. The coffee is still warm."],
         "level": 2,
         "w": 24,
         "d": 18,
@@ -131,6 +147,7 @@
       },
       "infirmary": {
         "name": "Infirmary",
+        "story": ["\"The Infirmary is closed. Please be injured during opening hours.\""],
         "level": 2,
         "w": 17,
         "d": 15,
@@ -155,6 +172,9 @@
       },
       "station": {
         "name": "Safe Room",
+        "story": [
+          "Someone has scratched a note into the wall: LIFT STILL WORKS. SO DOES THE THING GUARDING IT."
+        ],
         "w": 14,
         "d": 12,
         "pillars": [],
@@ -175,6 +195,7 @@
       },
       "hall": {
         "name": "Containment Hall",
+        "story": ["These cells were built for the strong ones. They are empty too."],
         "level": 4,
         "w": 34,
         "d": 22,
@@ -205,11 +226,20 @@
           { "swarmer": 14, "shooter": 3 },
           { "swarmer": 14, "shooter": 2, "support": 1 },
           { "swarmer": 14, "shield": 3, "bruiser": 1 },
+          { "swarmer": 16, "shooter": 4, "shield": 2, "support": 1 },
           { "swarmer": 15, "shooter": 3, "bruiser": 2, "support": 1 }
         ]
       },
       "narrows": {
         "name": "The Narrows",
+        "story": ["The lift is just ahead. The machines seem to know that."],
+        "elite": {
+          "kind": "bruiser",
+          "name": "Elite Bruiser",
+          "mods": ["warded", "volatile"],
+          "escorts": ["shield"],
+          "tip": "Elite: beat the Shieldbearers tied to it to break its ward. Then stand clear when it falls, because it explodes."
+        },
         "level": 5,
         "w": 14,
         "d": 32,
@@ -239,11 +269,15 @@
           { "swarmer": 13, "shooter": 4 },
           { "swarmer": 16, "shield": 4 },
           { "swarmer": 12, "shooter": 5, "shield": 2, "support": 1 },
-          { "swarmer": 14, "shooter": 2, "shield": 2, "bruiser": 3 }
+          { "swarmer": 14, "shooter": 2, "shield": 2, "bruiser": 3 },
+          { "elite": 1, "shield": 3, "swarmer": 8 }
         ]
       },
       "lift": {
         "name": "Lift Hall",
+        "story": ["\"A riot has been detected in the Lift Hall. Size of riot: one.\""],
+        "checkpoint": true,
+        "camera": 1.25,
         "level": 6,
         "w": 32,
         "d": 24,
@@ -270,14 +304,12 @@
           ["computer", -3.4, -11.3, 0, 1.2, 0.6],
           ["computer", 3.4, -11.3, 0, 1.2, 0.6]
         ],
-        "waves": [
-          { "swarmer": 18, "shooter": 3 },
-          { "swarmer": 16, "shield": 3, "bruiser": 2, "support": 1 },
-          { "swarmer": 22, "shooter": 6, "support": 1 },
-          { "swarmer": 16, "shooter": 3, "shield": 4, "bruiser": 4 },
-          { "swarmer": 20, "shooter": 5, "shield": 3, "bruiser": 4, "support": 2 }
-        ]
+        "waves": [{ "breaker": 1 }]
       }
+    },
+    "ending": {
+      "title": "Cell Zero is behind you",
+      "text": "The lift climbs. A stranger's voice crackles over its radio: \"If you're not a guard, I could really use a hand.\""
     }
   }
 }

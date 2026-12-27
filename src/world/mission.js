@@ -7,14 +7,14 @@ import { clearField, placeHero, finished } from '../core/flow.js';
 import { play, buzz } from '../core/audio.js';
 import { puff, ring } from '../core/fx.js';
 import { mend } from '../combat/powers.js';
-import { say, tip } from '../ui/hud.js';
+import { say, tip, tell } from '../ui/hud.js';
 import { SET, fill, has, most, need, words } from '../core/levels.js';
 import { doorAt, showRoom } from './room.js';
 import { store } from '../core/saves.js';
 
 // run is the part that is saved. It is only brought up to date at safe moments (entering a room,
 // clearing it, using a station), so coming back mid-fight restarts that one fight fairly.
-const M = { slot: 0, save: null, run: null, going: null, t: 0, near: false, open: false };
+const M = { slot: 0, save: null, run: null, going: null, t: 0, near: false, open: false, waking: false };
 
 const newRun = () => ({
   id: DATA.mission.id,
@@ -64,7 +64,7 @@ function startMission(slot, save, fresh = false) {
 function leaveMission() {
   keep();
   M.run = M.save = M.going = null;
-  M.near = false;
+  M.near = M.waking = false;
   S.fade = 0;
 }
 function enter(id, from) {
@@ -99,19 +99,36 @@ function enter(id, from) {
     gap: DATA.doors.firstWave,
   });
   M.near = false;
-  const first = room.station?.kind === 'checkpoint' && r.checkpoint?.room !== id;
+  const first = (room.checkpoint || room.station?.kind === 'checkpoint') && r.checkpoint?.room !== id;
   if (first) checkpoint(room);
+  if (!r.cleared.includes(id) || !room.waves.length) story(id, room);
   say(first ? 'Checkpoint' : M.open && room.hello ? room.hello : room.name);
   S.skip = true;
   keep();
 }
+// a few lines the first time a save reaches a room, and what to press the first time it matters
+function story(id, room) {
+  const flags = M.save.story.flags;
+  if (flags['saw-' + id]) return;
+  flags['saw-' + id] = true;
+  if (id === DATA.mission.start) {
+    S.fade = 1;
+    M.waking = true;
+    H.wake = true;
+    play('hum');
+  }
+  for (const t of room.story || []) tell(t);
+  if (room.teach) tell(room.teach[S.mode], true);
+}
 function checkpoint({ station }) {
-  const r = M.run;
+  const r = M.run,
+    { x, z } = station || H;
   H.hp = most();
   H.heals = DATA.healing.charges;
+  Object.assign(r, { hp: H.hp, heals: H.heals });
   r.checkpoint = { room: r.room, from: r.from, cleared: [...r.cleared], used: [...r.used] };
-  ring(1, station.x, station.z, 0.5, 5, 0.9, C.gold, 1.3);
-  ring(3, station.x, station.z, 1, 5, 1.1, C.gold, 1);
+  ring(1, x, z, 0.5, 5, 0.9, C.gold, 1.3);
+  ring(3, x, z, 1, 5, 1.1, C.gold, 1);
   play('heal');
 }
 function roomClear() {
@@ -161,11 +178,11 @@ function levelUp() {
   buzz(50);
 }
 // explains a new kind of robot, once for each save
-function meet(kind) {
+function meet(kind, text) {
   const flags = M.save?.story.flags;
   if (!M.run || flags['met-' + kind]) return;
   flags['met-' + kind] = true;
-  tip(DATA.enemies[kind].tip);
+  tip(text);
 }
 // After a defeat: back to the checkpoint, or to the first room if there isn't one yet.
 function fallBack() {
@@ -217,7 +234,8 @@ function stepMission() {
     else enter(to, M.run.room);
     return true;
   }
-  S.fade = Math.max(0, S.fade - DT / D.fade);
+  S.fade = Math.max(0, S.fade - DT / (M.waking ? D.wake : D.fade));
+  if (!S.fade) M.waking = false;
   if (!M.open) return false;
   const room = DATA.room,
     st = room.station;

@@ -1,11 +1,13 @@
 {
   "version": "stage1-1",
-  "build": "0.5.0",
+  "build": "0.6.0",
   "camera": {
     "pitch": 50,
     "fov": 38,
     "distance": 17,
     "lead": 1.6,
+    "lean": 0.5,
+    "leanMax": 3.2,
     "follow": 6,
     "edge": 4.5
   },

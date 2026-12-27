@@ -30,7 +30,13 @@ let oh = -1,
   ox = -1,
   ol = -1,
   tipT = 0;
-const tips = [];
+const tips = [],
+  leadEl = $('#lead'),
+  leadI = $('#lead i'),
+  leadName = $('#lead span');
+let lead = null,
+  lh = -1,
+  ls = null;
 function say(t) {
   callEl.textContent = t;
   callEl.classList.remove('on');
@@ -39,7 +45,14 @@ function say(t) {
 }
 // a sentence of help, shown for a few seconds; several wait their turn
 function tip(text) {
-  tips.push(text);
+  // help comes before any story still waiting, and hurries along a line that is showing
+  const at = tips.findIndex((t) => t.story);
+  tips.splice(at < 0 ? tips.length : at, 0, { text });
+  if (tipEl.classList.contains('story')) tipT = Math.min(tipT, 1.5);
+}
+// a line of the story, or a first lesson in the controls; dropped if the hero has already moved on
+function tell(text, lesson = false) {
+  tips.push({ text, room: DATA.room, story: !lesson });
 }
 function hushTips() {
   tips.length = tipT = 0;
@@ -49,9 +62,32 @@ function showTips(dt) {
   if (S.state !== 'play' || (tipT -= dt) > 0) return;
   if (tipT > -0.4) return tipEl.classList.remove('on'); // a short gap between one and the next
   if (!tips.length) return;
-  tipEl.textContent = tips.shift();
+  const t = tips.shift();
+  if (t.room && t.room !== DATA.room) return;
+  tipEl.textContent = t.text;
+  tipEl.classList.toggle('story', !!t.story);
   tipEl.classList.add('on');
   tipT = DATA.feel.tipTime;
+}
+// the elite's or boss's health, in place of the line about the room
+function leader() {
+  const e = S.lead;
+  if (e !== lead) {
+    lead = e;
+    lh = -1;
+    leadEl.hidden = !e;
+    waveEl.hidden = !!e;
+    if (e) {
+      leadName.textContent = e.mods
+        ? `${e.D.name}: ${e.mods.map((m) => DATA.modifiers[m].name).join(', ')}`
+        : e.D.name;
+      leadEl.style.setProperty('--marks', e.D.boss ? e.D.phases.length + 1 : 1);
+    }
+  }
+  if (!e) return;
+  const h = Math.ceil(clamp(e.hp / e.max, 0, 1) * 400) / 400;
+  if (h !== lh) leadI.style.transform = `scaleX(${(lh = h)})`;
+  if (e.safe !== ls) leadEl.classList.toggle('safe', (ls = e.safe));
 }
 function hud(dt, pulled) {
   buttons();
@@ -77,6 +113,7 @@ function hud(dt, pulled) {
       ? DATA.room.name
       : `${DATA.room.name}, wave ${W.n} of ${W.of}`;
   if (w !== ow) waveEl.textContent = ow = w;
+  leader();
   if (S.state !== 'pause') S.hurtV = Math.max(0, S.hurtV - dt * 3);
   const v = DATA.toggles.flashes
     ? Math.round(Math.max(S.hurtV * 0.8, h < 0.3 && S.state === 'play' ? 0.3 : 0) * 20) / 20
@@ -126,4 +163,4 @@ function hud(dt, pulled) {
   }
 }
 
-export { statsEl, say, tip, hushTips, hud };
+export { statsEl, say, tip, tell, hushTips, hud };

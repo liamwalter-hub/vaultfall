@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0, 27 December 2026
+
+- Cell Zero now has a beginning and an end: you wake in the cell, each room has a line of story, and the lift takes you out.
+- The Warden Breaker, a boss with three phases, holds the Lift Hall in place of its five waves.
+- The first elite, at the end of the Narrows: a big Bruiser that is Warded by its Shieldbearers and explodes when it falls.
+- The Lift Hall door is a second checkpoint, so losing to the boss puts you straight back in front of it.
+- Containment Hall has one more wave.
+- First lessons in the controls, shown once for each save.
+- Saves have not changed. A run from 0.5.0 carries on where it was.
+
 ## 0.5.0, 27 December 2026
 
 - Levels 1 to 5. Every robot beaten gives experience, and each level adds health, damage and a new power.

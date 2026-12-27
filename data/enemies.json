@@ -94,6 +94,100 @@
       "wardTime": 7,
       "rest": 0.6,
       "again": 3.5
+    },
+    "breaker": {
+      "name": "Warden Breaker",
+      "boss": true,
+      "tip": "It can't turn once it charges. Get a column between you, and it will stun itself.",
+      "health": 4500,
+      "xp": 60,
+      "height": 4,
+      "hit": 28,
+      "speed": 2.6,
+      "radius": 1.7,
+      "mass": 60,
+      "turn": 1.9,
+      "again": 0.7,
+      "helpers": 2,
+      "stunned": 1.5,
+      "fall": 2.4,
+      "phases": [0.667, 0.333],
+      "haste": [1, 1.1, 1.25],
+      "says": [
+        "",
+        "",
+        "It has started to shell you. Keep moving, and watch the floor.",
+        "Dodge through the ring, or get well clear before it spreads."
+      ],
+      "calls": [{ "swarmer": 7 }, { "swarmer": 6, "shooter": 2 }],
+      "drop": {
+        "name": "Warden Breaker landing",
+        "at": -1,
+        "time": 1.2,
+        "radius": 3.4,
+        "hit": 25,
+        "rest": 1.2
+      },
+      "slam": {
+        "name": "Warden Breaker slam",
+        "near": 4.4,
+        "ahead": 2.6,
+        "windUp": 0.95,
+        "radius": 3.3,
+        "hit": 28,
+        "rest": 1.1
+      },
+      "ram": {
+        "name": "Warden Breaker charge",
+        "windUp": 1.15,
+        "lock": 0.4,
+        "speed": 17,
+        "length": 17,
+        "least": 4,
+        "half": 1.8,
+        "hit": 34,
+        "push": 16,
+        "rest": 1,
+        "stun": 3.2,
+        "again": 6
+      },
+      "volley": {
+        "name": "Warden Breaker shell",
+        "from": 2,
+        "windUp": 0.7,
+        "shells": 4,
+        "more": 2,
+        "gap": 0.28,
+        "spread": 5,
+        "fall": 1.1,
+        "radius": 1.9,
+        "hit": 25,
+        "rest": 0.9,
+        "again": 8
+      },
+      "shock": {
+        "name": "Warden Breaker shockwave",
+        "from": 3,
+        "near": 8,
+        "windUp": 1.35,
+        "reach": 9.5,
+        "speed": 9,
+        "width": 0.45,
+        "hit": 25,
+        "rest": 1.2,
+        "again": 9
+      },
+      "roar": { "time": 1.7, "reach": 7, "push": 14, "orbs": 2 }
     }
+  },
+  "elite": {
+    "size": 1.3,
+    "health": 400,
+    "hit": 20,
+    "xp": 50
+  },
+  "modifiers": {
+    "warded": { "name": "Warded", "daze": 1.6 },
+    "volatile": { "name": "Volatile", "delay": 1.4, "radius": 4, "hit": 25, "robots": 40 }
   }
 }

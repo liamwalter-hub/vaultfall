@@ -1,7 +1,7 @@
 // Start-up and the game loop.
 import { DATA } from './core/data.js';
 import { measure, stats } from './ui/perf.js';
-import { S, W, H, en, cd, wells, shots, flares } from './core/state.js';
+import { S, W, H, en, cd, wells, shots, flares, strikes, shocks } from './core/state.js';
 import { DT, $ } from './core/util.js';
 import { step } from './core/step.js';
 import { setMode, I, press } from './core/input.js';
@@ -94,6 +94,8 @@ window.VF = {
   wells,
   shots,
   flares,
+  strikes,
+  shocks,
   DATA,
   step,
   draw,

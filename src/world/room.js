@@ -53,6 +53,12 @@ function build(room) {
       if (door) return;
       b.box(0.1, 0.12, 2.5, L.dangerLight, k * (xSide - 0.34), 3.3, z, 0, 1);
     });
+  for (const { at, lock } of room.doors || []) {
+    if (!lock) continue; // a heavy lock beside a door in the far wall
+    b.box(0.62, 0.95, 0.24, '#59656f', at + 1.95, 1.45, zFar + 0.42);
+    b.box(0.1, 0.5, 0.14, '#c98a1c', at + 1.95, 1.5, zFar + 0.6);
+    b.box(0.3, 0.07, 0.1, L.onLight, at + 1.95, 1.12, zFar + 0.56, 0, 1);
+  }
   /* the near side is only a low kerb, so nothing hides the hero */
   const near = d / 2 + gap;
   let a = -xSide;
