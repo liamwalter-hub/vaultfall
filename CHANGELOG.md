@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1, 27 December 2026
+
+- Juno and Brannoch are introduced properly: how you meet, who they are, and why you keep going back into the Vault. The end of Cell Zero leads into it.
+- If you had already met them, they introduce themselves again once. Later conversations, your answers there, gear and repairs are kept.
+- Fixed: on a touch screen, the tap that started a conversation also skipped its first line. The same tap could press something on a page it opened, or on the defeat screen.
+- The crew no longer take any work to draw while you are in a mission.
+
 ## 0.8.0, 27 December 2026
 
 - The *Stubborn Mercy*: a ship to walk around between missions, open once Cell Zero has been finished. Everything on board can also be done from its menu.

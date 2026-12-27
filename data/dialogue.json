@@ -13,16 +13,23 @@
       "retreat": ["Juno: \"Leaving while you can still walk. That's most of my career.\""]
     },
     "scenes": {
-      "juno-hello": {
+      "juno-meet": {
         "with": "juno",
         "steps": [
-          ["juno", "You're the one from the lift. I was expecting a guard. You're better. Probably."],
+          [
+            "",
+            "The lift stops at the Vault's docks. A fallen beam has pinned a small ship's hatch shut. Someone inside is swearing at it."
+          ],
+          ["", "You lift the beam away. The hatch opens, and the voice from the radio turns out to have a face."],
           [
             "juno",
-            "Juno Pell. This is the Stubborn Mercy. She has one good engine, and we don't discuss the other."
+            "An hour I've been pushing at that. Thank you. I'm Juno Pell, and you're standing in my ship, the Stubborn Mercy."
           ],
-          ["juno", "I came to rob the place. I'd like it understood that the breakout wasn't me."],
-          ["juno", "So. What were you in for?"],
+          [
+            "juno",
+            "I'm a smuggler. I came to rob this prison, and then every cell in it opened. That part wasn't me."
+          ],
+          ["juno", "Which makes you a prisoner, or you were yesterday. So. What were you in for?"],
           {
             "ask": [
               {
@@ -45,21 +52,27 @@
               }
             ]
           },
+          { "look": "brannoch" },
           [
             "juno",
-            "We're clamped to the dock and short of parts. See Brannoch. He looks busy, but he likes being asked."
-          ]
+            "You freed my ship, so there's a bunk on her if you want it. That's Brannoch, who mends things. Go and say hello."
+          ],
+          ["brannoch", "I can hear you, Juno."]
         ]
       },
-      "brannoch-hello": {
+      "brannoch-meet": {
         "with": "brannoch",
         "steps": [
+          ["", "A broad man in a leather apron wipes his hand clean before he offers it to you."],
           [
             "brannoch",
-            "Mind the cable. And that one. Brannoch Oda. I keep her flying, mostly by asking nicely."
+            "Brannoch Oda. I only came aboard last night. The engine was broken and nobody told me to leave, so I'm the engineer."
           ],
-          ["brannoch", "I was a smith for the Wardens. Twenty years of making doors that stay shut."],
-          ["brannoch", "Then last night I opened one I'd been told to leave alone."],
+          [
+            "brannoch",
+            "You should hear this from me. I worked here. Twenty years a smith for the Wardens, making doors that stay shut."
+          ],
+          ["brannoch", "Then last night I opened one I'd been told to leave alone. So I can't go back either."],
           {
             "ask": [
               {
@@ -86,13 +99,17 @@
           },
           [
             "brannoch",
-            "Bring me Scrap and I'll put this ship right. What I can't use, Juno will try to sell."
+            "Now, our trouble. One engine's dead, and the dock won't let go of us. The parts we need are down in the Vault."
+          ],
+          [
+            "brannoch",
+            "You can fight those machines and we can't. Bring me the Scrap, and I'll put this ship right."
           ]
         ]
       },
       "lifeboat": {
         "with": "juno",
-        "if": { "after": ["juno-hello", "brannoch-hello"], "scrap": 10 },
+        "if": { "after": ["juno-meet", "brannoch-meet"], "scrap": 10 },
         "steps": [
           [
             "juno",
@@ -160,7 +177,7 @@
       },
       "brannoch-door": {
         "with": "brannoch",
-        "if": { "after": ["juno-hello"], "since": "brannoch-hello" },
+        "if": { "after": ["juno-meet"], "since": "brannoch-meet" },
         "steps": [
           {
             "if": { "flag": { "juno-told": "truth" } },
@@ -245,7 +262,7 @@
       },
       "coffee-brannoch": {
         "with": "brannoch",
-        "if": { "after": ["brannoch-hello"], "fitted": "coffee" },
+        "if": { "after": ["brannoch-meet"], "fitted": "coffee" },
         "steps": [
           ["brannoch", "Coffee works. The first cup was yours. Then Juno found it."],
           ["brannoch", "The second was yours too. I'm less sorry about that one."]
