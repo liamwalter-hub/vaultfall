@@ -197,6 +197,7 @@ function topple(e) {
   go(e, 'die', e.D.fall);
   W.left = 0;
   W.mix = {};
+  W.then = null;
   for (const l of [shots, bolts, strikes, shocks]) for (const o of l) o.on = false;
   for (const o of en) if (o.on && o !== e) kill(o);
   for (const o of strikes) o.on = false;

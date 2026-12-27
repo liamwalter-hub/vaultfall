@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1, 27 December 2026
+
+- After the Safe Room, most waves come in two packs. The second arrives when the first is nearly beaten.
+- In the Containment Hall and the Narrows, Shooters spread out around you, so one Sunwell can't catch them all.
+- The Warden Breaker has a third less health, and leaves shorter gaps between attacks. Every warning still lasts at least 0.7 seconds.
+- Everything up to the Safe Room, your powers and the endless fight are unchanged. So are saves.
+
 ## 0.6.0, 27 December 2026
 
 - Cell Zero now has a beginning and an end: you wake in the cell, each room has a line of story, and the lift takes you out.

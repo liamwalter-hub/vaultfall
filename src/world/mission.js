@@ -96,6 +96,7 @@ function enter(id, from) {
     of: room.waves.length,
     n: 0,
     left: 0,
+    then: null,
     gap: DATA.doors.firstWave,
   });
   M.near = false;
