@@ -6,6 +6,7 @@ import { $ } from './util.js';
 import { pause, resume } from './flow.js';
 import { named } from './levels.js';
 import { closePanel } from '../ui/tuning.js';
+import { useCard } from '../ui/gear.js';
 
 const I = {
     mx: 0,
@@ -76,7 +77,7 @@ function press(b, aim = false, x = 0, z = 0, d = 1) {
 root.addEventListener(
   'pointerdown',
   (e) => {
-    if (e.target.closest('.cover,#menu')) {
+    if (e.target.closest('.cover,#menu,#loot')) {
       if (e.pointerType === 'touch') setMode('touch');
       return;
     }
@@ -223,12 +224,17 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (S.state !== 'play') return;
-  if (/^(Key[WASDQER]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
+  if (e.code === 'KeyG') {
+    pause('gear');
+    return;
+  }
+  if (/^(Key[WASDQERF]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
     e.preventDefault();
     setMode('keys');
   } else return;
   if (e.repeat) return;
   keys.add(e.code);
+  if (e.code === 'KeyF') return useCard();
   const k = KEY[e.code];
   if (k) press(k);
 });

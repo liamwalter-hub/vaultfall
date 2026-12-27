@@ -1,13 +1,15 @@
 // Levels, what they unlock, and which powers are in hand.
 import { DATA } from './data.js';
 import { H } from './state.js';
+import { G, total } from './gear.js';
 
 const SET = DATA.sets.starfire,
   SLOTS = 3;
 // how much stronger a level is than level 1; heroes and robots grow alike
 const scale = (level) => DATA.levels.growth ** (level - 1);
-const healthAt = (level) => Math.round(DATA.hero.health * scale(level));
-const most = () => healthAt(H.level); // the hero's full health
+const healthAt = (level, body = 1) => Math.round(DATA.hero.health * scale(level) * body);
+const healthIn = (level, worn) => healthAt(level, total(worn).body); // with a set of gear on
+const most = () => healthAt(H.level, G.body); // the hero's full health
 const need = (level) => Math.round(DATA.levels.first * level ** DATA.levels.curve); // experience to the next level
 
 const has = (id, level = H.level) => H.free || DATA[id].unlock <= level;
@@ -41,4 +43,4 @@ const named = (b) => (b === 'ult' ? H.ult : /^p\d$/.test(b) ? H.slots[b[1]] : b)
 // a power's description, with its own numbers filled in
 const words = (id) => DATA[id].says.replace(/\{(\w+)\}/g, (_, k) => DATA[id][k]);
 
-export { SET, words, scale, healthAt, most, need, has, tidy, fill, equip, named };
+export { SET, words, scale, healthIn, most, need, has, tidy, fill, equip, named };

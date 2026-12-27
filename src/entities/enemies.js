@@ -11,6 +11,7 @@ import { play } from '../core/audio.js';
 import { scale } from '../core/levels.js';
 import { meet } from '../world/mission.js';
 import { land, stepBoss } from './boss.js';
+import { G } from '../core/gear.js';
 
 let count = 0;
 
@@ -201,7 +202,7 @@ function stepEnemy(e) {
       spark(e.x + rnd(-0.3, 0.3), rnd(0.4, 1.3), e.z + rnd(-0.3, 0.3), 0, 2, 0, C.ember, 0.35, 0.35);
     if (e.burnT <= 0) {
       e.burnT = 1;
-      const d = Math.round((DATA.burn.total / DATA.burn.time) * scale(H.level));
+      const d = Math.round((DATA.burn.total / DATA.burn.time) * scale(H.level) * (1 + G.damage));
       wound(e, d);
       number(e.x, 1.5, e.z, d, C.ember, 0.6, 0.5);
       if (e.hp <= 0) {

@@ -6,6 +6,8 @@ import { btn } from '../core/input.js';
 import { M } from '../world/mission.js';
 import { most, need } from '../core/levels.js';
 import { buttons } from './loadout.js';
+import { stepCard } from './gear.js';
+import { wait } from '../core/gear.js';
 
 const hpEl = $('#hp'),
   hpI = $('#hp i'),
@@ -92,6 +94,7 @@ function leader() {
 function hud(dt, pulled) {
   buttons();
   showTips(dt);
+  stepCard(dt);
   const h = clamp(H.hp / most(), 0, 1);
   if (h !== oh) {
     oh = h;
@@ -132,18 +135,19 @@ function hud(dt, pulled) {
     if (!k) continue;
     const b = btn[p],
       c = Math.max(0, cd[k]),
-      q = Math.ceil((c / DATA[k].cooldown) * 40) / 40,
+      q = Math.ceil((c / wait(k)) * 40) / 40,
       t = c > 0 ? (c < 1 ? c.toFixed(1) : String(Math.ceil(c))) : '';
     if (q !== b.q) {
       b.q = q;
       b.el.style.setProperty('--cd', Math.min(1, q));
     }
     if (t !== b.txt) b.num.textContent = b.txt = t;
-    if (c > 0 !== b.cool) {
-      b.cool = c > 0;
+    const back = k === 'flash' && H.backT > 0; // a second press goes back
+    if ((c > 0 && !back) !== b.cool) {
+      b.cool = c > 0 && !back;
       b.el.classList.toggle('cool', b.cool);
     }
-    const cb = k === 'nova' && pulled && c <= 0;
+    const cb = back || (k === 'nova' && pulled && c <= 0);
     if (cb !== b.combo) {
       b.combo = cb;
       b.el.classList.toggle('combo', cb);
@@ -153,7 +157,7 @@ function hud(dt, pulled) {
     // fills up as it charges, then empties during the flight
     const b = btn.ult,
       full = H.charge >= 1,
-      q = Math.ceil((H.fly > 0 ? 1 - H.fly / DATA[H.ult].duration : 1 - H.charge) * 40) / 40;
+      q = Math.ceil((H.fly > 0 ? Math.max(0, 1 - H.fly / DATA[H.ult].duration) : 1 - H.charge) * 40) / 40;
     if (q !== b.q) b.el.style.setProperty('--cd', (b.q = q));
     if (full !== b.combo) {
       b.combo = full;

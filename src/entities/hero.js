@@ -7,6 +7,8 @@ import { cast, fireSpark } from '../combat/powers.js';
 import { DATA } from '../core/data.js';
 import { spark } from '../core/fx.js';
 import { collide } from '../world/collision.js';
+import { G } from '../core/gear.js';
+import { letGo, tow } from '../combat/effects.js';
 
 function stepHero() {
   H.px = H.x;
@@ -43,13 +45,16 @@ function stepHero() {
     H.x += H.vx * DT;
     H.z += H.vz * DT;
     H.a = Math.atan2(H.ddx, H.ddz);
+    tow();
     spark(H.x, 0.8, H.z, 0, 0.3, 0, C.star, 0.8, 0.25);
     if (H.dodge <= 0) {
+      letGo();
       H.vx = I.mx * DATA.hero.speed;
       H.vz = I.mz * DATA.hero.speed;
     }
   } else {
-    const s = DATA.hero.speed * (flying ? DATA.super.speed : I.fire ? DATA.hero.attackMove : 1);
+    const s =
+      DATA.hero.speed * (1 + G.speed) * (flying ? DATA.super.speed : I.fire ? DATA.hero.attackMove : 1);
     H.vx += (I.mx * s - H.vx) * 0.3;
     H.vz += (I.mz * s - H.vz) * 0.3;
     const q = Math.exp(-9 * DT);
@@ -60,7 +65,7 @@ function stepHero() {
     let shot = false;
     if (I.fire && H.spark <= 0) {
       shot = fireSpark();
-      if (shot) H.spark = DATA.spark.every;
+      if (shot) H.spark = DATA.spark.every / (1 + G.rate);
     }
     if (H.punch <= 0 && H.spark <= 0.05 && hyp(I.mx, I.mz) > 0.1)
       H.a = angLerp(H.a, Math.atan2(I.mx, I.mz), 0.25);

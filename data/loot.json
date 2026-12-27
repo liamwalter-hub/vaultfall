@@ -1,0 +1,245 @@
+{
+  "loot": {
+    "slots": {
+      "focus": {
+        "name": "Focus",
+        "main": "damage",
+        "more": ["crit", "flare", "recharge"],
+        "items": ["Lens", "Prism", "Core"]
+      },
+      "suit": {
+        "name": "Suit",
+        "main": "health",
+        "more": ["armour", "mend", "recharge"],
+        "items": ["Coat", "Harness", "Plate"]
+      },
+      "gauntlets": {
+        "name": "Gauntlets",
+        "main": "spark",
+        "more": ["rate", "crit", "charge"],
+        "items": ["Gloves", "Grips", "Cuffs"]
+      },
+      "boots": {
+        "name": "Boots",
+        "main": "speed",
+        "more": ["dodge", "armour", "health"],
+        "items": ["Boots", "Treads", "Striders"]
+      },
+      "relic": {
+        "name": "Relic",
+        "main": "recharge",
+        "more": ["flare", "charge", "damage"],
+        "items": ["Keepsake", "Shard", "Token"]
+      }
+    },
+    "props": {
+      "damage": { "says": "damage", "range": [4, 7] },
+      "health": { "says": "health", "range": [5, 10] },
+      "spark": { "says": "Spark damage", "range": [8, 14] },
+      "speed": { "says": "movement speed", "range": [3, 6] },
+      "recharge": { "says": "power recharge", "range": [3, 6] },
+      "crit": { "says": "critical chance", "range": [2, 5] },
+      "flare": { "says": "Flare damage", "range": [6, 12] },
+      "charge": { "says": "ultimate charge", "range": [8, 15] },
+      "rate": { "says": "Spark speed", "range": [4, 8] },
+      "dodge": { "says": "dodge recharge", "range": [8, 14] },
+      "armour": { "says": "protection", "range": [2, 5] },
+      "mend": { "says": "healing", "range": [10, 20] }
+    },
+    "rarities": [
+      {
+        "id": "salvaged",
+        "name": "Salvaged",
+        "weight": 60,
+        "props": 1,
+        "strength": 1,
+        "scrap": 1,
+        "colour": "#b9c4cd",
+        "beam": 0.9
+      },
+      {
+        "id": "refined",
+        "name": "Refined",
+        "weight": 27,
+        "props": 2,
+        "strength": 1.1,
+        "scrap": 3,
+        "colour": "#5aa9ff",
+        "beam": 1.6
+      },
+      {
+        "id": "prototype",
+        "name": "Prototype",
+        "weight": 10,
+        "props": 3,
+        "strength": 1.25,
+        "scrap": 8,
+        "colour": "#b78cff",
+        "beam": 2.4
+      },
+      {
+        "id": "relic",
+        "name": "Relic-grade",
+        "weight": 2.7,
+        "props": 3,
+        "strength": 1.35,
+        "scrap": 25,
+        "colour": "#ffcf5a",
+        "beam": 3.6
+      },
+      {
+        "id": "forged",
+        "name": "Vault-forged",
+        "weight": 0.3,
+        "props": 3,
+        "strength": 1.5,
+        "scrap": 60,
+        "colour": "#ff3d68",
+        "beam": 5
+      }
+    ],
+    "drops": {
+      "chance": 0.01,
+      "sure": 60,
+      "start": 40,
+      "elite": 1,
+      "boss": 3,
+      "bossLeast": "prototype",
+      "first": "relic",
+      "luck": 40,
+      "newSlot": 0.6,
+      "bag": 40,
+      "reach": 2.6,
+      "pull": 11,
+      "wait": 0.5,
+      "card": 7,
+      "cardNext": 2.5
+    },
+    "tip": "You found gear. Wear it from the card at the top, or open Pause, Gear.",
+    "effects": {
+      "late": {
+        "name": "Boots of the Late Arrival",
+        "slot": "boots",
+        "rarity": "relic",
+        "says": "Dodging through robots drags them behind you, and counts as a pull. Set them alight for a Flare.",
+        "reach": 0.7
+      },
+      "back": {
+        "name": "Second Thoughts",
+        "slot": "boots",
+        "rarity": "relic",
+        "needs": "flash",
+        "says": "For {time} seconds after a Flashstep, press it again to burst back to where you started.",
+        "time": 3
+      },
+      "halo": {
+        "name": "Cracked Halo",
+        "slot": "relic",
+        "rarity": "relic",
+        "needs": "corona",
+        "says": "A Corona burns around you all the time, at half strength. It doesn't need a button.",
+        "share": 0.5
+      },
+      "sun": {
+        "name": "Impatient Sun",
+        "slot": "relic",
+        "rarity": "relic",
+        "needs": "well",
+        "says": "Sunwell sets off its own Flare as it bursts, but takes half as long again to recharge.",
+        "wait": 1.5
+      },
+      "mirror": {
+        "name": "Two-Way Mirror",
+        "slot": "focus",
+        "rarity": "relic",
+        "needs": "nova",
+        "says": "Nova Lance fires behind you as well as in front."
+      },
+      "crowd": {
+        "name": "Full House",
+        "slot": "focus",
+        "rarity": "relic",
+        "needs": "nova",
+        "says": "Nova Lance does {each}% more damage for each extra robot it hits, up to {most}%.",
+        "each": 10,
+        "most": 100
+      },
+      "comet": {
+        "name": "Tall Order",
+        "slot": "focus",
+        "rarity": "relic",
+        "needs": "comet",
+        "says": "If Comet Fall beats {beats} or more robots, it is ready again at once.",
+        "beats": 3
+      },
+      "hungry": {
+        "name": "Hungry Knuckles",
+        "slot": "gauntlets",
+        "rarity": "relic",
+        "says": "Every Spark that hits brings all your powers back {time} seconds sooner.",
+        "time": 0.15
+      },
+      "gossip": {
+        "name": "Idle Gossip",
+        "slot": "gauntlets",
+        "rarity": "relic",
+        "says": "Sparks jump to one more robot close by, for {share}% of the damage.",
+        "share": 60,
+        "reach": 4.5
+      },
+      "fuse": {
+        "name": "Short Fuse",
+        "slot": "suit",
+        "rarity": "relic",
+        "says": "When something hurts you, everything near you bursts into flame. Works every {every} seconds.",
+        "every": 3,
+        "radius": 4.5,
+        "damage": 15,
+        "knock": 6
+      },
+      "kindle": {
+        "name": "Kindling Coat",
+        "slot": "suit",
+        "rarity": "relic",
+        "says": "Each Flare heals you {heal} health for every robot it catches, up to {most}.",
+        "heal": 1.5,
+        "most": 12
+      },
+      "regret": {
+        "name": "Warden's Regret",
+        "slot": "suit",
+        "rarity": "forged",
+        "says": "Every Flare goes off twice, but you have {cost}% less health.",
+        "cost": 25,
+        "again": 0.45
+      },
+      "parting": {
+        "name": "Parting Gift",
+        "slot": "gauntlets",
+        "rarity": "forged",
+        "says": "Robots that are beaten while burning explode, and set fire to whatever is beside them.",
+        "delay": 0.18,
+        "radius": 2.6,
+        "damage": 18,
+        "knock": 6
+      },
+      "star": {
+        "name": "Sleepless Star",
+        "slot": "relic",
+        "rarity": "forged",
+        "needs": "super",
+        "says": "Every robot you beat during Supergiant keeps you flying {time} seconds longer, up to {most} extra.",
+        "time": 0.5,
+        "most": 6
+      },
+      "rent": {
+        "name": "Rent Due",
+        "slot": "boots",
+        "rarity": "forged",
+        "says": "Dodge comes back almost at once, but each one in a fight costs {cost}% of your health.",
+        "wait": 0.4,
+        "cost": 4
+      }
+    }
+  }
+}

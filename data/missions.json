@@ -247,7 +247,7 @@
           "escorts": ["shield"],
           "tip": "Elite: beat the Shieldbearers tied to it to break its ward. Then stand clear when it falls, because it explodes."
         },
-        "level": 5,
+        "level": 6,
         "spread": 9,
         "w": 14,
         "d": 32,
@@ -292,7 +292,7 @@
         "story": ["\"A riot has been detected in the Lift Hall. Size of riot: one.\""],
         "checkpoint": true,
         "camera": 1.25,
-        "level": 6,
+        "level": 7,
         "w": 32,
         "d": 24,
         "pillars": [

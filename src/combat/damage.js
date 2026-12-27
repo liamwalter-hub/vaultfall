@@ -8,6 +8,9 @@ import { scale } from '../core/levels.js';
 import { earn } from '../world/mission.js';
 import { strike } from './strikes.js';
 import { topple } from '../entities/boss.js';
+import { G } from '../core/gear.js';
+import { spoils } from '../world/loot.js';
+import { flareUp, kindle, lastLonger, part } from './effects.js';
 
 const alive = () => {
   let n = 0;
@@ -32,7 +35,7 @@ function wound(e, dmg) {
   }
   e.hp = Math.max(e.floor, e.hp - dmg + soaked);
   if (H.ult && H.fly <= 0 && H.charge < 1) {
-    H.charge = Math.min(1, H.charge + all / scale(H.level) / DATA[H.ult].charge);
+    H.charge = Math.min(1, H.charge + (all / scale(H.level) / DATA[H.ult].charge) * (1 + G.charge));
     if (H.charge === 1) {
       play('full');
       buzz(30);
@@ -47,10 +50,10 @@ function hitEnemy(e, base, dx, dz, knock, heavy, above = false) {
     puff(e.x - dx * e.D.radius, 1.2, e.z - dz * e.D.radius, 4, 4, e.mods ? C.ward : C.white, 0.25, 0.2);
     return;
   }
-  const crit = Math.random() < DATA.hero.critChance,
+  const crit = Math.random() < DATA.hero.critChance + G.crit,
     warded = e.ward > 0,
     blocked = !above && guarded(e) && facing(e, dx, dz);
-  let dmg = base * scale(H.level) * (crit ? DATA.hero.critMult : 1);
+  let dmg = base * scale(H.level) * (1 + G.damage) * (crit ? DATA.hero.critMult : 1);
   const stunned = e.D.boss && e.open > 0;
   if (stunned) dmg *= e.D.stunned;
   if (blocked) {
@@ -92,6 +95,9 @@ function kill(e) {
   e.on = false;
   W.kills++;
   earn(e.D.xp);
+  spoils(e);
+  part(e);
+  lastLonger();
   const b = e.k === 'bruiser';
   puff(e.x, 0.7, e.z, b ? 26 : 11, b ? 8 : 6, C.ember, b ? 0.5 : 0.34, 0.55);
   puff(e.x, 0.7, e.z, b ? 8 : 4, 3, C.white, 0.3, 0.3);
@@ -123,7 +129,7 @@ function dropOrb(x, z) {
 function hurt(d, name, dx = 0, dz = 0) {
   if (H.inv > 0 || H.mercy > 0 || H.dead) return false;
   const big = d > 12;
-  d = Math.round(d * scale(W.level));
+  d = Math.round(d * scale(W.level) * (1 - G.armour));
   S.lastHit = name;
   if (!DATA.toggles.safe) H.hp -= d;
   H.mercy = DATA.hero.mercy;
@@ -146,6 +152,7 @@ function hurt(d, name, dx = 0, dz = 0) {
     S.state = 'down';
     S.downT = 0.9;
   }
+  flareUp();
   return true;
 }
 /* Pull + Burn on one enemy sets off a Flare. It uses up both effects on everyone it covers, so one tight crowd gives one big blast. */
@@ -163,12 +170,10 @@ function combos() {
       }
     }
     if (!best) return;
-    const f = flares.find((f) => !f.on);
-    if (f) {
-      f.on = true;
-      f.x = best.x;
-      f.z = best.z;
-      f.t = DATA.flare.delay;
+    // Warden's Regret adds a second one, a moment later
+    for (const late of G.fx.regret ? [0, G.fx.regret.again] : [0]) {
+      const f = flares.find((f) => !f.on);
+      if (f) Object.assign(f, { on: true, x: best.x, z: best.z, t: DATA.flare.delay + late });
     }
     for (const o of en)
       if (o.on && hyp(o.x - best.x, o.z - best.z) < DATA.flare.radius) {
@@ -211,7 +216,7 @@ function stepFlares() {
       shake(0.7);
       buzz(60);
       number(f.x, 3, f.z, -1, C.gold, 1.7, 1);
-      blast(f.x, f.z, D.radius, D.damage, D.knock, true);
+      kindle(blast(f.x, f.z, D.radius, D.damage * (1 + G.flare), D.knock, true));
       stop(DATA.feel.freezeFlare);
     }
   }

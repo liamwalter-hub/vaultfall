@@ -11,6 +11,8 @@ import { say, tip, tell } from '../ui/hud.js';
 import { SET, fill, has, most, need, words } from '../core/levels.js';
 import { doorAt, showRoom } from './room.js';
 import { store } from '../core/saves.js';
+import { wear } from '../core/gear.js';
+import { gather } from './loot.js';
 
 // run is the part that is saved. It is only brought up to date at safe moments (entering a room,
 // clearing it, using a station), so coming back mid-fight restarts that one fight fairly.
@@ -29,6 +31,7 @@ const newRun = () => ({
   kills: 0,
   flares: 0,
   defeats: 0,
+  found: 0,
   checkpoint: null,
 });
 const isOpen = () => M.run.cleared.includes(M.run.room);
@@ -42,6 +45,7 @@ function keep() {
   // levels are never taken back, even if this fight is
   Object.assign(M.save.hero, { level: H.level, xp: H.xp });
   Object.assign(M.save.loadout, { powers: [...H.slots], ultimate: H.ult || null });
+  M.save.gear.equipped = { ...H.gear };
   M.save.mission = r;
   store(M.slot, M.save);
 }
@@ -55,6 +59,7 @@ function startMission(slot, save, fresh = false) {
     slots: [...save.loadout.powers],
   });
   H.ult = has(SET.ultimate) ? SET.ultimate : '';
+  wear(save.gear.equipped);
   M.run = (!fresh && save.mission) || newRun();
   const r = M.run;
   Object.assign(H, { hp: r.hp, heals: r.heals, charge: r.charge });
@@ -62,12 +67,14 @@ function startMission(slot, save, fresh = false) {
   enter(r.room, r.from);
 }
 function leaveMission() {
+  gather();
   keep();
   M.run = M.save = M.going = null;
   M.near = M.waking = false;
   S.fade = 0;
 }
 function enter(id, from) {
+  gather();
   const r = M.run,
     room = DATA.mission.rooms[id];
   // health as it is on the way in, which is what a return to this fight should start with
@@ -191,6 +198,7 @@ function fallBack() {
     c = r.checkpoint;
   r.defeats++;
   M.open = false;
+  gather();
   Object.assign(r, {
     room: c ? c.room : DATA.mission.start,
     from: c ? c.from : '',
@@ -205,6 +213,7 @@ function fallBack() {
   keep();
 }
 function complete() {
+  gather();
   keep();
   const r = M.run,
     done = M.save.story.missionsDone;

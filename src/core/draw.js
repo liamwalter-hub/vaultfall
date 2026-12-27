@@ -1,6 +1,21 @@
 // Draws one frame, smoothing between game steps.
 import { lerp, clamp, C } from './util.js';
-import { H, S, en, cd, wells, fx, bolts, shots, orbs, coronas, comets, strikes, shocks } from './state.js';
+import {
+  H,
+  S,
+  en,
+  cd,
+  wells,
+  fx,
+  bolts,
+  shots,
+  orbs,
+  coronas,
+  comets,
+  strikes,
+  shocks,
+  drops,
+} from './state.js';
 import {
   fxBegin,
   decal,
@@ -28,13 +43,15 @@ import {
   boltM,
   shotM,
   orbM,
+  gearM,
 } from '../entities/models.js';
 import { robotPose } from '../entities/robotpose.js';
 import { drawBoss, hideBoss } from '../entities/bossmodel.js';
 import { escorts } from '../entities/enemies.js';
 import { hud } from '../ui/hud.js';
 import { guarded } from '../combat/damage.js';
-import { cometAt } from '../combat/starfire.js';
+import { cometAt, halo } from '../combat/starfire.js';
+import { G, rarity } from './gear.js';
 import { M } from '../world/mission.js';
 import { doorAt, gates } from '../world/room.js';
 
@@ -275,6 +292,7 @@ function draw(al, dt) {
     if (b === 'nova') {
       const L = DATA.nova.length / 2;
       decal(6, hx + x * L, hz + z * L, DATA.nova.halfWidth, L, a + Math.PI, col, 0.7);
+      if (G.fx.mirror) decal(6, hx - x * L, hz - z * L, DATA.nova.halfWidth, L, a, col, 0.7);
     }
     if (b === 'flash') {
       const L = DATA.flash.distance;
@@ -333,6 +351,18 @@ function draw(al, dt) {
     decal(1, c.x, c.z, r * 1.06, r * 1.06, 0, C.ember, 0.7 * fade);
     flames(c.x, c.z, r, 1.5, S.clock % 100, fade);
   }
+  if (halo.on && !H.dead) {
+    const r = DATA.corona.radius;
+    decal(5, hx, hz, r, r, 0, C.ember, 0.14, S.clock % 100);
+    decal(1, hx, hz, r * 1.06, r * 1.06, 0, C.ember, 0.45);
+    flames(hx, hz, r, 0.7, S.clock % 100, 0.6);
+  }
+  if (H.backT > 0 && !H.dead) {
+    // Second Thoughts: where the next Flashstep goes back to
+    const k = H.backT / DATA.loot.effects.back.time;
+    decal(4, H.backX, H.backZ, 1.1, 1.1, now * 3, C.star, 0.9);
+    decal(3, H.backX, H.backZ, 1.6 * k, 1.6 * k, 0, C.star, 0.8);
+  }
   for (const c of comets) {
     if (!c.on) continue;
     const r = DATA.comet.radius,
@@ -373,24 +403,32 @@ function draw(al, dt) {
     m.visible = S.beamT > 0;
     if (m.visible) {
       const t = S.beamT / 0.3;
-      m.position.set(S.beamX, 0.95 + S.beamY, S.beamZ);
-      m.rotation.set(Math.atan(S.beamY / DATA.nova.length), S.beamA, 0);
-      m.scale.set(m.userData.w * t, m.userData.w * t, DATA.nova.length);
+      // with Two-Way Mirror it is one long level beam, starting as far behind as it reaches ahead
+      const L = DATA.nova.length,
+        back = S.beamBoth ? L : 0;
+      m.position.set(
+        S.beamX - Math.sin(S.beamA) * back,
+        0.95 + (back ? S.beamY * 0.5 : S.beamY),
+        S.beamZ - Math.cos(S.beamA) * back,
+      );
+      m.rotation.set(back ? 0 : Math.atan(S.beamY / L), S.beamA, 0);
+      m.scale.set(m.userData.w * t, m.userData.w * t, L + back);
       m.material.opacity = 0.35 + 0.65 * t;
     }
   }
   if (S.beamT > 0) {
     const L = DATA.nova.length / 2;
-    decal(
-      6,
-      S.beamX + Math.sin(S.beamA) * L,
-      S.beamZ + Math.cos(S.beamA) * L,
-      1.3,
-      L,
-      S.beamA + Math.PI,
-      C.star,
-      S.beamT * 2,
-    );
+    for (const s of S.beamBoth ? [1, -1] : [1])
+      decal(
+        6,
+        S.beamX + Math.sin(S.beamA) * L * s,
+        S.beamZ + Math.cos(S.beamA) * L * s,
+        1.3,
+        L,
+        S.beamA + (s > 0 ? Math.PI : 0),
+        C.star,
+        S.beamT * 2,
+      );
   }
   let n = 0;
   for (const b of bolts)
@@ -412,6 +450,24 @@ function draw(al, dt) {
         decal(3, o.x, o.z, 1, 1, 0, C.heal, 0.8),
         decal(1, o.x, o.z, 0.55, 0.55, 0, C.heal, 0.9));
   done(orbM, n);
+  /* gear: a turning block under a column of light. The better it is, the taller the light and the more rings. */
+  n = 0;
+  for (const d of drops) {
+    if (!d.on || d.t < 0) continue;
+    const r = rarity(d.item),
+      rank = DATA.loot.rarities.indexOf(r),
+      up = clamp(d.t * 4, 0, 1),
+      paint = (k) => gearM.instanceColor.setXYZ(n++, ...r.tint.map((c) => c * k));
+    put(gearM, n, d.x, 0.55 + Math.sin(S.clock * 3 + d.x) * 0.08, d.z, S.clock * 1.8, 0.36, 0.36, 0.36, 0.6);
+    paint(1.2);
+    put(gearM, n, d.x, (r.beam * up) / 2, d.z, S.clock, 0.07, r.beam * up, 0.07);
+    paint(1);
+    decal(3, d.x, d.z, 1.3, 1.3, 0, r.tint, 0.9);
+    decal(1, d.x, d.z, 0.7, 0.7, 0, r.tint, 1);
+    if (rank > 1) decal(1, d.x, d.z, 0.95, 0.95, 0, r.tint, 0.8);
+    if (rank > 2) decal(4, d.x, d.z, 1.4, 1.4, S.clock * 2, r.tint, 1);
+  }
+  done(gearM, n, gearM.instanceColor);
   stepParticles(sim);
   drawNumbers(sim);
   fxEnd();

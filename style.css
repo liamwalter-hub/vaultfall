@@ -170,6 +170,138 @@ canvas {
   left: calc(var(--l) + var(--in) + 276px * var(--s));
   right: 23vw;
 }
+.up {
+  color: #7fe0a0;
+}
+.down {
+  color: #ff9a7a;
+}
+.new {
+  color: var(--gold);
+}
+.even {
+  color: var(--dim);
+}
+/* gear just found: top left, clear of both thumbs */
+#loot {
+  position: absolute;
+  left: var(--l);
+  top: calc(var(--t) + 76px);
+  width: min(300px, 33vw);
+  display: none;
+  align-items: stretch;
+  border: 2px solid var(--q);
+  border-radius: 12px;
+  background: #0f161ee8;
+  overflow: hidden;
+  z-index: 3;
+}
+.lefty #loot {
+  left: auto;
+  right: var(--r);
+}
+#loot.on {
+  display: flex;
+}
+#loot button {
+  font: inherit;
+  color: var(--ink);
+  border: 0;
+  background: none;
+  text-align: left;
+}
+#lootSee {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  padding: 7px 8px;
+}
+#lootPic {
+  flex: none;
+  width: 26px;
+  color: var(--q);
+}
+#lootText {
+  font-size: 13px;
+  line-height: 1.25;
+}
+#lootText b,
+#lootText em {
+  display: block;
+  font-size: 14px;
+  font-style: normal;
+}
+#lootText b {
+  color: var(--q);
+}
+#lootText p {
+  margin: 2px 0 0;
+}
+#loot #lootAct {
+  flex: none;
+  min-width: 64px;
+  padding: 0 8px;
+  background: #24323f;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+#lootAct kbd {
+  display: none;
+  font: inherit;
+  color: var(--dim);
+}
+.keys #lootAct kbd {
+  display: block;
+}
+.props {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #2c3b49;
+  font-size: 14px;
+}
+.item > i {
+  color: var(--q);
+}
+.item svg {
+  width: 34px;
+  display: block;
+}
+.item b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--q);
+}
+.item small,
+.item em {
+  display: block;
+  font-size: 14px;
+  font-style: normal;
+}
+.item small {
+  color: var(--dim);
+}
+.item p {
+  margin: 3px 0;
+}
+.item.none {
+  align-items: center;
+  color: var(--dim);
+}
+.item .acts {
+  margin: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
 #tip.on {
   opacity: 1;
 }
@@ -381,6 +513,7 @@ canvas {
 }
 .title .hud,
 .title .btn,
+.title #loot,
 .title #menu {
   visibility: hidden;
 }
