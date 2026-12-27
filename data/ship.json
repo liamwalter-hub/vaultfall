@@ -8,6 +8,7 @@
     "talkCamera": { "pitch": 17, "distance": 6.6, "height": 0.62 },
     "room": {
       "name": "The Stubborn Mercy",
+      "mood": "ship",
       "ship": true,
       "w": 17,
       "d": 10,

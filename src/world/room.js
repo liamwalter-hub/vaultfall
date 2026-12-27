@@ -4,6 +4,8 @@ import { DATA } from '../core/data.js';
 import { scene, matte } from '../core/scene.js';
 import { loadPicture } from '../core/pack.js';
 import { builder, floor, toned } from './build.js';
+import { dressRoom, lampPicker, lights, moodOf, setMood, stepMood } from './mood.js';
+import { paintMarks } from './marks.js';
 import { furnish } from './shipmodel.js';
 import * as T from '../../vendor/three-0.187.0.min.js';
 
@@ -13,7 +15,10 @@ function build(room) {
   const { w, d, pillars, pillarR, props = [] } = room,
     group = new T.Group(),
     b = builder(),
-    L = { ...VAULT, ...room.look }, // a place can have its own colours and walls
+    l = builder(), // the lights that flicker, turn or breathe
+    mood = moodOf(room),
+    lamp = lampPicker(mood),
+    L = { ...VAULT, ...mood.look, ...room.look }, // a place can have its own colours and walls
     gap = L.wallDepth;
   let turnOf = 0;
   // fills a straight run with wall pieces, stretched slightly so they always fit
@@ -41,7 +46,7 @@ function build(room) {
   const zFar = -d / 2 - gap,
     xSide = w / 2 + gap;
   side(-xSide, xSide, on('far'), (n, x, s, door) => {
-    b.add(n, x, 0, zFar, 0, s, 1, 1);
+    b.add(n, x, 0, zFar, 0, s, 1, 1, lamp());
     if (n !== 'doorway') return;
     b.box(3, 3, 0.1, '#080b0f', x, 1.5, zFar - 0.95);
     if (door) return;
@@ -49,7 +54,7 @@ function build(room) {
   });
   for (const k of [-1, 1])
     side(zFar, d / 2 + gap, on(k < 0 ? 'left' : 'right'), (n, z, s, door) => {
-      b.add(n, k * xSide, 0, z, (-k * Math.PI) / 2, s, 1, 1);
+      b.add(n, k * xSide, 0, z, (-k * Math.PI) / 2, s, 1, 1, lamp());
       if (n !== 'doorway') return;
       b.box(0.1, 3, 3, '#080b0f', k * (xSide + 0.95), 1.5, z);
       if (door) return;
@@ -75,12 +80,14 @@ function build(room) {
   b.box(w + 2 * gap, 0.06, gap, '#2b3640', 0, 0.02, -d / 2 - gap / 2);
   for (const k of [-1, 1]) b.box(gap, 0.06, d + gap, '#2b3640', (k * (w + gap)) / 2, 0.02, 0);
   /* columns are containment cores: low enough to see over, lit so they are easy to find */
-  for (const [x, z] of pillars) {
-    const s = (pillarR * 1.08) / 1.198;
-    b.add('base', x, 0, z, 0, s, 1.3, s, L.coolLight);
-    b.add('core', x, 0.36, z, 0.3, 1.45, 1.25, 1.45, L.coolLight);
-    b.box(0.75, 0.1, 0.75, L.coolLight, x, 1.12, z, 0.3, 1);
-  }
+  pillars.forEach(([x, z], i) => {
+    const s = (pillarR * 1.08) / 1.198,
+      out = mood.broken.includes(i); // whatever was in it has gone
+    b.add('base', x, 0, z, 0, s, 1.3, s, out ? '#ff5a28' : L.coolLight);
+    b.add('core', x, 0.36, z, 0.3, 1.45, out ? 0.8 : 1.25, 1.45, out ? '#5a1c10' : L.coolLight);
+    if (out) b.box(0.75, 0.1, 0.75, '#0a0c0e', x, 0.76, z, 0.3);
+    else b.box(0.75, 0.1, 0.75, L.coolLight, x, 1.12, z, 0.3, 1);
+  });
   for (const [name, x, z, turn, scale] of props)
     if (name) b.add(name, x, 0, z, (turn * Math.PI) / 180, scale);
   const st = room.station;
@@ -89,6 +96,8 @@ function build(room) {
     b.add('base', st.x, 0, st.z, 0, 0.75, 0.8, 0.75, c);
     b.add('vessel', st.x, 0.24, st.z, 0, 2.2, 2, 2.2, c);
   }
+  dressRoom(room, mood, b, l, gap);
+  group.add(l.mesh(lights));
   const paint = L.tone && toned(L.tone);
   group.add(b.mesh(paint));
   const extras = room.ship ? furnish(room, paint) : {}; // parts that can be shown or hidden
@@ -123,11 +132,17 @@ function build(room) {
       }
       pool(0, 0, 9, L.floorPool);
       for (const [x, z] of places(room)) pool(x * 1.04, z * 1.06, 3.4, L.dangerLight + '90');
-      for (const [x, z] of pillars) {
-        pool(x, z, 3, L.coolLight + 'a0');
+      for (const p of mood.pools) pool(...p);
+      pillars.forEach(([x, z], i) => {
+        if (!mood.broken.includes(i)) pool(x, z, 3, L.coolLight + 'a0');
         pool(x, z, pillarR * 1.5, '#0c1117c0');
-      }
+      });
       for (const [, x, z, , , size] of props) pool(x, z, size * 1.9, '#0c1117a0');
+      g.save();
+      g.scale(m, m);
+      g.translate(w / 2, d / 2);
+      paintMarks(g, mood.marks);
+      g.restore();
     }),
   );
 
@@ -190,6 +205,7 @@ function showRoom(room, isOpen = true) {
   shown.group.visible = true;
   shown.down = isOpen ? 1 : 0;
   gates(isOpen, 0);
+  setMood(room);
 }
 function gates(isOpen, dt) {
   if (!shown?.gates) return;
@@ -199,10 +215,12 @@ function gates(isOpen, dt) {
   shown.open.visible = isOpen;
   shown.shut.visible = !isOpen;
 }
+// once a frame: the alarm dies down when the room is clear
+const stir = (dt) => stepMood(!shown.shut?.visible, dt);
 // shows or hides a part of the room in view
 function fitted(id, on) {
   if (shown.extras[id]) shown.extras[id].visible = on;
 }
 showRoom(DATA.arena);
 
-export { hatches, doorAt, showRoom, gates, fitted };
+export { hatches, doorAt, showRoom, gates, stir, fitted };

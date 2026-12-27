@@ -173,7 +173,8 @@ const pv = new Float32Array(PN * 3),
   pl = new Float32Array(PN),
   pm = new Float32Array(PN),
   pk = new Float32Array(PN * 3),
-  pz = new Float32Array(PN);
+  pz = new Float32Array(PN),
+  pf = new Float32Array(PN); // how hard each one falls; less than nothing means it rises
 let pi = 0;
 const pg = new T.BufferGeometry();
 for (const [k, a, s] of [
@@ -197,7 +198,7 @@ const parts = new T.Points(pg, partMat);
 parts.frustumCulled = false;
 parts.renderOrder = 4;
 scene.add(parts);
-function spark(x, y, z, vx, vy, vz, col, size, life) {
+function spark(x, y, z, vx, vy, vz, col, size, life, fall = 5) {
   const i = pi,
     j = i * 3;
   pi = (pi + 1) % PN;
@@ -211,6 +212,7 @@ function spark(x, y, z, vx, vy, vz, col, size, life) {
   pk[j + 1] = col[1];
   pk[j + 2] = col[2];
   pz[i] = size;
+  pf[i] = fall;
   pl[i] = pm[i] = life;
 }
 function puff(x, y, z, n, sp, col, size = 0.3, life = 0.5) {
@@ -352,7 +354,7 @@ function stepParticles(sim) {
         k = Math.max(0, pl[i] / pm[i]),
         dr = 1 - 2.4 * sim;
       pv[j] *= dr;
-      pv[j + 1] = pv[j + 1] * dr - 5 * sim;
+      pv[j + 1] = pv[j + 1] * dr - pf[i] * sim;
       pv[j + 2] *= dr;
       pp[j] += pv[j] * sim;
       pp[j + 1] = Math.max(0.05, pp[j + 1] + pv[j + 1] * sim);

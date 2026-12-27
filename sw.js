@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.8.2';
+const VERSION = '0.9.0';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -22,6 +22,7 @@ const FILES = [
   'data/looks.json',
   'data/loot.json',
   'data/missions.json',
+  'data/moods.json',
   'data/powers.json',
   'data/settings.json',
   'data/ship.json',
@@ -71,7 +72,9 @@ const FILES = [
   'src/world/build.js',
   'src/world/collision.js',
   'src/world/loot.js',
+  'src/world/marks.js',
   'src/world/mission.js',
+  'src/world/mood.js',
   'src/world/room.js',
   'src/world/shapes.js',
   'src/world/ship.js',

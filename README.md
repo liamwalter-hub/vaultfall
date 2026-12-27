@@ -19,6 +19,7 @@ There is no build step, but the game must be served, not opened as a file:
 | `data/enemies.json` | Every robot, the elite and its modifiers, and the boss with each of its attacks |
 | `data/loot.json` | Gear: slots, qualities, how often it drops, and every special effect |
 | `data/ship.json` | The ship: its room, who and what is where, and every repair with its cost |
+| `data/moods.json` | How each room looks: its light, alarms, floor marks, wreckage and what is in the air |
 | `data/dialogue.json` | Every conversation and choice, and when each can happen. `src/world/story.js` explains the conditions |
 | `src/` | The game's code |
 | `vendor/` | Three.js 0.187.0, minified and unchanged (MIT licence) |

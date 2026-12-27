@@ -1,6 +1,7 @@
 {
   "arena": {
     "name": "Endless fight",
+    "mood": "arena",
     "w": 30,
     "d": 22,
     "pillars": [
@@ -62,6 +63,7 @@
     "rooms": {
       "cell": {
         "name": "Cell Zero",
+        "mood": "cell",
         "story": [
           "You wake on the floor of a cell. You don't remember being put in it.",
           "There is no name on the door, and no crime. Only a date.",
@@ -88,6 +90,7 @@
       },
       "row": {
         "name": "Cell Row",
+        "mood": "row",
         "story": ["\"All inmates must return to their cells. All cells are currently open.\""],
         "teach": {
           "touch": "Hold the big button to fire. The small ones are your powers. Dodge when the floor glows.",
@@ -120,6 +123,7 @@
       },
       "guard": {
         "name": "Guard Post",
+        "mood": "guard",
         "story": ["The guards left in a hurry. The coffee is still warm."],
         "level": 2,
         "w": 24,
@@ -153,6 +157,7 @@
       },
       "infirmary": {
         "name": "Infirmary",
+        "mood": "infirmary",
         "story": ["\"The Infirmary is closed. Please be injured during opening hours.\""],
         "level": 2,
         "w": 17,
@@ -178,6 +183,7 @@
       },
       "station": {
         "name": "Safe Room",
+        "mood": "station",
         "story": [
           "Someone has scratched a note into the wall: LIFT STILL WORKS. SO DOES THE THING GUARDING IT."
         ],
@@ -209,6 +215,7 @@
       },
       "hall": {
         "name": "Containment Hall",
+        "mood": "hall",
         "story": ["These cells were built for the strong ones. They are empty too."],
         "level": 4,
         "spread": 9,
@@ -247,6 +254,7 @@
       },
       "narrows": {
         "name": "The Narrows",
+        "mood": "narrows",
         "story": ["The lift is just ahead. The machines seem to know that."],
         "elite": {
           "kind": "bruiser",
@@ -297,6 +305,7 @@
       },
       "lift": {
         "name": "Lift Hall",
+        "mood": "lift",
         "story": ["\"A riot has been detected in the Lift Hall. Size of riot: one.\""],
         "checkpoint": true,
         "camera": 1.25,
