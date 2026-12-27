@@ -59,6 +59,7 @@ function pause() {
 }
 function resume() {
   if (S.state !== 'pause') return;
+  unsure();
   $('#panel').classList.remove('on');
   S.state = 'play';
   audioOn();
@@ -67,4 +68,36 @@ function resume() {
   if (document.activeElement) document.activeElement.blur();
 }
 
-export { reset, begin, pause, resume };
+// Exit asks twice, because leaving ends the fight. Browsers only let a page close itself in some cases,
+// such as an installed app, so if the window is still here we show a farewell screen instead.
+let sure = 0;
+function exit() {
+  if (S.state !== 'pause') return;
+  const b = $('#exit');
+  if (!sure) {
+    b.textContent = 'Tap again to exit';
+    sure = setTimeout(unsure, 3000);
+    return;
+  }
+  unsure();
+  toTitle();
+  $('#start').classList.remove('on');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  window.close();
+  setTimeout(() => $('#bye').classList.add('on'), 300); // only seen if the window did not close
+}
+function unsure() {
+  clearTimeout(sure);
+  sure = 0;
+  $('#exit').textContent = 'Exit Game';
+}
+function toTitle() {
+  reset();
+  S.state = 'title';
+  root.classList.add('title');
+  $('#panel').classList.remove('on');
+  $('#bye').classList.remove('on');
+  $('#start').classList.add('on');
+}
+
+export { reset, begin, pause, resume, exit, toTitle };

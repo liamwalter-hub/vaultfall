@@ -347,6 +347,9 @@ dd {
   font-size: 22px;
   flex: 1;
 }
+#panel #exit {
+  padding: 0 16px;
+}
 #panel .go {
   min-height: 48px;
   font-size: 17px;
@@ -470,4 +473,23 @@ input:focus-visible {
 }
 [hidden] {
   display: none !important;
+}
+#bye {
+  background: #0b1016;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  text-align: center;
+}
+#bye h2 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.1;
+}
+#bye p {
+  margin: 0;
+  font-size: 18px;
+  max-width: 32em;
 }

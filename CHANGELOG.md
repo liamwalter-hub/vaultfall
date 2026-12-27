@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1, 27 December 2026
+
+- Added Exit Game to the pause menu.
+
 ## 0.2.0, 27 December 2026
 
 - Split the single-file combat test into folders, with every balance number in `data/`.

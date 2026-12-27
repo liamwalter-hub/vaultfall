@@ -6,7 +6,7 @@ import { DT, $ } from './core/util.js';
 import { step } from './core/step.js';
 import { releaseAll, setMode, I, press } from './core/input.js';
 import { draw } from './core/draw.js';
-import { begin, resume, pause, reset } from './core/flow.js';
+import { begin, resume, pause, reset, exit, toTitle } from './core/flow.js';
 import { resize, root, canvas, coarse, R } from './core/scene.js';
 import { applied } from './ui/tuning.js';
 import { spawn } from './entities/enemies.js';
@@ -58,6 +58,8 @@ $('#go').onclick = begin;
 $('#again').onclick = begin;
 $('#resume').onclick = resume;
 $('#menu').onclick = pause;
+$('#exit').onclick = exit;
+$('#back').onclick = toTitle;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
