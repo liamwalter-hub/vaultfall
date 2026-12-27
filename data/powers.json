@@ -1,0 +1,47 @@
+{
+  "spark": {
+    "damage": 10,
+    "every": 0.4,
+    "speed": 24,
+    "knock": 2.2,
+    "radius": 0.28
+  },
+  "nova": {
+    "damage": 30,
+    "cooldown": 5,
+    "length": 14,
+    "halfWidth": 0.8,
+    "knock": 6
+  },
+  "flash": {
+    "damage": 30,
+    "cooldown": 7,
+    "distance": 6,
+    "radius": 2.9,
+    "knock": 11,
+    "invulnerable": 0.2
+  },
+  "well": {
+    "damage": 30,
+    "cooldown": 8,
+    "range": 9,
+    "pullRadius": 5.5,
+    "pullSpeed": 9,
+    "duration": 2.2,
+    "burstRadius": 3,
+    "knock": 8
+  },
+  "burn": {
+    "total": 16,
+    "time": 4
+  },
+  "pull": {
+    "linger": 1
+  },
+  "flare": {
+    "damage": 40,
+    "radius": 3.8,
+    "delay": 0.1,
+    "knock": 12
+  }
+}

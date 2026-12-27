@@ -1,0 +1,37 @@
+{
+  "version": "stage1-1",
+  "build": "0.2.0",
+  "camera": {
+    "pitch": 50,
+    "fov": 38,
+    "distance": 17,
+    "lead": 1.6,
+    "follow": 6,
+    "edge": 4.5
+  },
+  "feel": {
+    "freezeHeavy": 50,
+    "freezeFlare": 60,
+    "knock": 1,
+    "shake": 1,
+    "volume": 0.7,
+    "buttons": 1
+  },
+  "budget": {
+    "scaleMin": 1,
+    "scaleMaxTouch": 1.5,
+    "scaleMaxLaptop": 2,
+    "particlesTouch": 500,
+    "particlesLaptop": 1500,
+    "enemyPool": 60
+  },
+  "toggles": {
+    "shake": true,
+    "flashes": true,
+    "vibration": true,
+    "sound": true,
+    "autoScale": true,
+    "saver": false,
+    "safe": false
+  }
+}

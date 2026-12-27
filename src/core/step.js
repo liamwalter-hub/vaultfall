@@ -1,0 +1,24 @@
+// One step of the game, run 60 times a second.
+import { S, W } from './state.js';
+import { DT } from './util.js';
+import { stepHero } from '../entities/hero.js';
+import { stepWells } from '../combat/powers.js';
+import { combos, stepFlares } from '../combat/damage.js';
+import { stepShots, stepOrbs } from '../entities/projectiles.js';
+import { stepCrowd } from '../entities/enemies.js';
+import { stepWaves } from '../world/waves.js';
+
+function step() {
+  S.clock += DT;
+  W.time += DT;
+  stepHero();
+  stepWells();
+  combos();
+  stepFlares();
+  stepShots();
+  stepOrbs();
+  stepCrowd();
+  stepWaves();
+}
+
+export { step };

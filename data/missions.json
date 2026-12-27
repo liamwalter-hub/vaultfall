@@ -1,0 +1,28 @@
+{
+  "room": {
+    "w": 30,
+    "d": 22,
+    "pillars": [
+      [-7, -4],
+      [7, -4],
+      [-7, 4.5],
+      [7, 4.5]
+    ],
+    "pillarR": 1.1
+  },
+  "waves": {
+    "first": 8,
+    "perWave": 3,
+    "maxAlive": 30,
+    "maxAttackers": 4,
+    "gap": 2.2,
+    "spawnEvery": 0.22,
+    "shooterFrom": 2,
+    "shooterShare": 0.2,
+    "bruiserFrom": 3,
+    "bruiserEvery": 2,
+    "bruiserMax": 5,
+    "orbChance": 0.08,
+    "orbHeal": 12
+  }
+}

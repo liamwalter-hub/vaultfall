@@ -1,0 +1,48 @@
+{
+  "enemies": {
+    "swarmer": {
+      "name": "Swarmer lunge",
+      "health": 25,
+      "hit": 6,
+      "speed": 4.3,
+      "radius": 0.42,
+      "mass": 1,
+      "engage": 8,
+      "strike": 2.7,
+      "windUp": 0.4,
+      "lungeSpeed": 11,
+      "lungeTime": 0.24,
+      "rest": 0.6,
+      "again": 1.1
+    },
+    "shooter": {
+      "name": "Shooter bolt",
+      "health": 20,
+      "hit": 8,
+      "speed": 3.2,
+      "radius": 0.42,
+      "mass": 1,
+      "engage": 10,
+      "keep": 7.5,
+      "windUp": 0.6,
+      "shotSpeed": 9.5,
+      "rest": 0.7,
+      "again": 1.8
+    },
+    "bruiser": {
+      "name": "Bruiser slam",
+      "health": 120,
+      "hit": 18,
+      "speed": 2.4,
+      "radius": 0.85,
+      "mass": 3,
+      "engage": 8,
+      "strike": 3.1,
+      "windUp": 0.95,
+      "slamRadius": 2.4,
+      "reach": 2.4,
+      "rest": 1.1,
+      "again": 1.4
+    }
+  }
+}

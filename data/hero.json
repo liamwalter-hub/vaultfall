@@ -1,0 +1,19 @@
+{
+  "hero": {
+    "health": 100,
+    "speed": 6,
+    "radius": 0.42,
+    "attackMove": 0.9,
+    "critChance": 0.05,
+    "critMult": 1.5,
+    "mercy": 0.25,
+    "aimCone": 60,
+    "aimRange": 10.5
+  },
+  "dodge": {
+    "distance": 4,
+    "time": 0.2,
+    "invulnerable": 0.25,
+    "cooldown": 2.5
+  }
+}
