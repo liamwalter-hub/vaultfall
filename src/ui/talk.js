@@ -27,20 +27,21 @@ function talkTo(who) {
   steps = scene ? [...DATA.dialogue.scenes[scene].steps] : [[who, chat(who)]];
   releaseAll();
   hushTips();
-  look(who);
+  // the two stand side by side, facing the camera a little
+  const c = crew[who];
+  placeHero(c.x + 1.5, c.z + 0.25, -Math.PI / 2 + 0.35);
+  look(c.x + 0.75, c.z);
   S.state = 'talk';
   root.classList.add('talking');
   box.classList.add('on');
   next();
 }
-// the two stand side by side, facing the camera a little, and the picture cuts to them
-function look(who) {
-  const c = crew[who];
-  if (!c) return;
-  placeHero(c.x + 1.5, c.z + 0.25, -Math.PI / 2 + 0.35);
-  S.talk = { x: c.x + 0.75, z: c.z };
+// the picture cuts to another place on board. Nobody moves.
+function look(x, z) {
+  S.talk = { x, z };
   S.fade = 0.8;
 }
+const lookAt = (c) => c && look(c.x, c.z);
 function next() {
   asking = null;
   picks.replaceChildren();
@@ -52,7 +53,7 @@ function next() {
     return next();
   }
   if (s.look) {
-    look(s.look);
+    lookAt(crew[s.look]);
     return next();
   }
   if (s.ask) return ask(s.ask);
@@ -104,7 +105,7 @@ function skip() {
   let last = null;
   while (steps.length && !steps[0].ask) {
     const s = steps.shift();
-    if (s.look) look(s.look);
+    if (s.look) lookAt(crew[s.look]);
     else if (!s.then) last = s;
     else if (fits(s.if)) steps.unshift(...s.then);
   }

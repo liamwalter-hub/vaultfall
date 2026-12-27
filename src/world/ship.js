@@ -44,7 +44,7 @@ function enterShip(slot, save) {
   f.trips ||= 1;
   f.back = '';
   keep();
-  if (nextScene('juno') === 'juno-meet') return talkTo('juno');
+  if (nextScene('juno') === 'juno-intro') return talkTo('juno');
   say(D.room.name);
   if (lines) tell(lines[f.trips % lines.length]);
 }
