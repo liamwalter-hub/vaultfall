@@ -98,10 +98,12 @@ function tidyGear(raw) {
     const item = Object.hasOwn(from, s) && tidyItem(from[s]);
     if (item && item.slot === s) worn[s] = item;
   }
+  const list = (v, most) => (Array.isArray(v) ? v : []).map(tidyItem).filter(Boolean).slice(0, most);
   const count = (v, most, or) => (Number.isFinite(v) ? clamp(Math.round(v), 0, most) : or);
   return {
     equipped: worn,
-    bag: (Array.isArray(raw?.bag) ? raw.bag : []).map(tidyItem).filter(Boolean).slice(0, L.drops.bag),
+    bag: list(raw?.bag, L.drops.bag),
+    offer: list(raw?.offer, L.drops.offer), // three to choose from, after a job
     luck: count(raw?.luck, L.drops.luck, 0),
     since: count(raw?.since, L.drops.sure, L.drops.start),
   };

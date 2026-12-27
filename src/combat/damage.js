@@ -8,6 +8,7 @@ import { scale } from '../core/levels.js';
 import { earn } from '../world/mission.js';
 import { strike } from './strikes.js';
 import { topple } from '../entities/boss.js';
+import { spawn } from '../entities/enemies.js';
 import { G } from '../core/gear.js';
 import { spoils } from '../world/loot.js';
 import { flareUp, kindle, lastLonger, part } from './effects.js';
@@ -113,6 +114,8 @@ function kill(e) {
     const V = DATA.modifiers.volatile;
     if (e.mods.includes('volatile')) strike(e.x, e.z, V.radius, V.delay, V.hit, V.name, false, V.robots);
     dropOrb(e.x, e.z);
+    if (e.mods.includes('splitting'))
+      for (let i = 0; i < DATA.modifiers.splitting.into; i++) spawn(e.k, [e.x + (i ? 1 : -1), e.z]);
   } else if (Math.random() < DATA.waves.orbChance) dropOrb(e.x, e.z);
 }
 function dropOrb(x, z) {

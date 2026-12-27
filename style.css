@@ -755,8 +755,65 @@ dd {
   color: var(--star);
   font-style: italic;
 }
-#epilogue:empty {
+#epilogue:empty,
+#offer:empty {
   display: none;
+}
+#over {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+#over.choosing {
+  gap: 6px;
+  padding: 8px var(--r) 8px var(--l);
+  justify-content: safe center;
+}
+#over.choosing h2 {
+  font-size: 26px;
+}
+#over.choosing p {
+  font-size: 15px;
+}
+#offer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(820px, 94%);
+}
+#offer button {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  display: flex;
+  gap: 8px;
+  text-align: left;
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid var(--q);
+  background: #131b24f2;
+  color: var(--ink);
+}
+#offer i {
+  color: var(--q);
+}
+#offer svg {
+  width: 28px;
+  display: block;
+}
+#offer b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--q);
+}
+#offer small {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+}
+#offer button p {
+  margin: 4px 0;
+  font-size: 14px;
 }
 #panel,
 #saves {

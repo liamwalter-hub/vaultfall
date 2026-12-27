@@ -1,4 +1,5 @@
-// The ship's crew: the hero's model in other clothes, with hair, tools and so on made here. Built the first time they are met.
+// The ship's crew and the people you rescue: the hero's model in other clothes, with hair, tools and so on made here.
+// Built the first time they are met.
 import * as T from '../../vendor/three-0.187.0.min.js';
 import { DATA } from '../core/data.js';
 import { scene } from '../core/scene.js';
@@ -121,6 +122,38 @@ const EXTRAS = {
       0,
     );
   },
+  // people from the Vault, in what they had on
+  inmate(on, L) {
+    on('Head').solid(new T.SphereGeometry(0.086, 12, 10).scale(1, 0.7, 0.75), L.hair, 0, -0.02, 0.06);
+    on('spine_03').box(0.2, 0.09, 0.02, L.patch, 0, 0.1, -0.15);
+    shoes(on, L.gloves);
+  },
+  cook(on, L) {
+    on('Head').solid(new T.CylinderGeometry(0.115, 0.095, 0.13, 12), L.apron, 0, 0.23, 0);
+    on('spine_02').solid(
+      new T.CylinderGeometry(0.155, 0.175, 0.36, 10, 1, false, -0.85, 1.7).scale(1, 1, 0.92),
+      L.apron,
+      0,
+      0.05,
+      0.012,
+    );
+    on('pelvis').solid(
+      new T.CylinderGeometry(0.18, 0.23, 0.36, 12, 1, false, -1.25, 2.5),
+      L.apron,
+      0,
+      -0.12,
+      0,
+    );
+    shoes(on, L.gloves);
+  },
+  warden(on, L) {
+    const head = on('Head');
+    head.solid(new T.CylinderGeometry(0.125, 0.11, 0.07, 12), L.coat, 0, 0.2, 0);
+    head.solid(new T.CylinderGeometry(0.08, 0.1, 0.02, 12).scale(1, 1, 0.8), L.strap, 0, 0.17, 0.1);
+    for (const k of 'lr')
+      on('upperarm_' + k).solid(new T.SphereGeometry(0.1, 12, 6, 0, Math.PI * 2, 0, 1.6), L.steel, 0, 0, 0);
+    shoes(on, L.strap);
+  },
 };
 
 const made = {};
@@ -146,11 +179,11 @@ function crewModel(id) {
   }
   rig.stand(L.offset);
   return (made[id] = {
-    step(x, z, a, dt) {
+    step(x, z, a, dt, running) {
       if (!group.parent) scene.add(group);
       group.position.set(x, 0, z);
       group.rotation.y = a;
-      rig.stand(dt);
+      rig.stand(dt, running);
     },
     // taken right out of the scene, so that nobody's bones are worked out during a fight
     hide() {

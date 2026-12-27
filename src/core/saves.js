@@ -3,8 +3,9 @@ import { DATA } from './data.js';
 import { clamp } from './util.js';
 import { SET, healthIn, scale, tidy } from './levels.js';
 import { tidyGear } from './gear.js';
+import { ZERO, isMission, plan } from '../world/plan.js';
 
-const VERSION = 4, // raise this when the format changes, and add a step to MIGRATE
+const VERSION = 5, // raise this when the format changes, and add a step to MIGRATE
   SLOTS = [1, 2, 3],
   // MIGRATE[n] turns a version n save into version n + 1
   MIGRATE = {
@@ -25,6 +26,23 @@ const VERSION = 4, // raise this when the format changes, and add a step to MIGR
         ? { ...s.mission, home: false, scrap: 0, bank: { level: s.hero?.level, xp: s.hero?.xp } }
         : null,
     }),
+    // Before there were other missions, ordinary properties were half as strong. What people own keeps its worth.
+    4: (s) => {
+      const twice = (i) =>
+          isMap(i) && Array.isArray(i.props)
+            ? { ...i, props: i.props.map((p) => (Array.isArray(p) ? [p[0], p[1] * 2] : p)) }
+            : i,
+        g = isMap(s.gear) ? s.gear : {},
+        worn = isMap(g.equipped) ? g.equipped : {};
+      return {
+        ...s,
+        gear: {
+          ...g,
+          equipped: Object.fromEntries(Object.entries(worn).map(([k, i]) => [k, twice(i)])),
+          bag: Array.isArray(g.bag) ? g.bag.map(twice) : [],
+        },
+      };
+    },
   },
   TAG = 'VAULTFALL';
 
@@ -88,9 +106,15 @@ function check(raw) {
 }
 // A mission that no longer matches the game's rooms is dropped, and the rest of the save is kept.
 function checkRun(r, health, hero) {
-  const rooms = DATA.mission.rooms,
+  if (!isMap(r) || typeof r.id !== 'string' || !isMission(r.id)) return null;
+  const whole = (v, most) => (Number.isInteger(v) ? clamp(v, 1, most) : 1),
+    about =
+      r.id === ZERO.id
+        ? { id: r.id, seed: 0, level: 1 }
+        : { id: r.id, seed: whole(r.seed, 2147483646), level: whole(r.level, 99) },
+    { rooms } = plan(about),
     real = (id) => typeof id === 'string' && Object.hasOwn(rooms, id);
-  if (!isMap(r) || r.id !== DATA.mission.id || !real(r.room)) return null;
+  if (!real(r.room)) return null;
   const c = isMap(r.checkpoint) && real(r.checkpoint.room) ? r.checkpoint : null,
     count = (v) => Math.round(num(v, 0, 1e9, 0));
   const place = (p) => ({
@@ -100,7 +124,7 @@ function checkRun(r, health, hero) {
     used: words(p.used, real),
   });
   return {
-    id: r.id,
+    ...about,
     ...place(r),
     hp: num(r.hp, 1, health, health),
     heals: Math.round(num(r.heals, 0, DATA.healing.charges, 0)),

@@ -3,7 +3,7 @@ import { $ } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { H, S } from '../core/state.js';
 import { L, SLOTS, RANK, compare, effectOf, kindOf, nameOf, rarity, score, special } from '../core/gear.js';
-import { change, scrap } from '../world/loot.js';
+import { change, choose, scrap } from '../world/loot.js';
 import { M, hasShip } from '../world/mission.js';
 
 const LINE =
@@ -235,4 +235,33 @@ function gearPage() {
   $('#list').scrollTop = at;
 }
 
-export { found, refreshCard, hushCard, stepCard, useCard, gearPage };
+/* after a job: three to choose from, on the last screen. The way out waits until one is taken. */
+function offerPage() {
+  const box = $('#offer'),
+    list = M.save?.gear.offer || [];
+  $('#again').hidden = $('#overTitle').hidden = list.length > 0;
+  $('#over').classList.toggle('choosing', list.length > 0);
+  box.replaceChildren(
+    ...list.map((item) => {
+      const b = make('button'),
+        pic = make('i'),
+        text = make('div');
+      b.style.setProperty('--q', rarity(item).colour);
+      pic.innerHTML = icon(item.slot);
+      text.append(make('b', nameOf(item)), make('small', kindOf(item)));
+      if (item.effect) text.append(make('p', effectOf(item)));
+      text.append(lines(item));
+      const worn = H.gear[item.slot];
+      if (worn?.effect) text.append(make('small', `Goes in your bag. You're wearing ${nameOf(worn)}.`));
+      b.append(pic, text);
+      b.onclick = () => {
+        choose(item);
+        offerPage();
+        $('#sum').textContent = `${nameOf(item)} is ${H.gear[item.slot] === item ? 'on' : 'in your bag'}.`;
+      };
+      return b;
+    }),
+  );
+}
+
+export { offerPage, found, refreshCard, hushCard, stepCard, useCard, gearPage };

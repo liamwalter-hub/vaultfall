@@ -29,7 +29,8 @@ import { enterShip, leaveShip } from '../world/ship.js';
 import { SET, most } from './levels.js';
 import { nameOf, trial, wear } from './gear.js';
 import { gather } from '../world/loot.js';
-import { hushCard } from '../ui/gear.js';
+import { hushCard, offerPage } from '../ui/gear.js';
+import { rescued } from '../world/people.js';
 import { hushTips } from '../ui/hud.js';
 import { refreshTitle } from '../ui/title.js';
 import { openPanel, closePanel } from '../ui/tuning.js';
@@ -87,6 +88,7 @@ function reset() {
     n: 0,
     left: 0,
     then: null,
+    chase: null,
     gap: 0.8,
     kills: 0,
     flares: 0,
@@ -108,17 +110,19 @@ function beginEndless() {
   leaveMission();
   start();
 }
-function beginMission(slot, save, fresh) {
+function beginMission(slot, save, fresh, id) {
   gather();
   if (M.run) keep(); // experience from the run being left still counts
   start();
-  startMission(slot, save, fresh);
+  startMission(slot, save, fresh, id);
 }
 // picks up a save where it was left: in the middle of a mission, on the ship, or at the very beginning
 function carryOn(slot, save) {
   if (!hasShip(save) || (save.mission && !save.mission.home)) return beginMission(slot, save);
   start();
   enterShip(slot, save);
+  // closed the game before choosing? The three are still waiting.
+  if (save.gear.offer.length) chooseOne();
 }
 function toShip() {
   retreat();
@@ -168,7 +172,10 @@ function ending(title, text, button, story = '') {
   $('#epilogue').textContent = story;
   $('#again').textContent = button;
   $('#over').classList.add('on');
+  offerPage();
 }
+// the three to choose from, on their own, for anyone who closed the game before choosing
+const chooseOne = () => ending('Choose one', '', 'Back to the ship', DATA.loot.drops.offerSays);
 function defeated() {
   if (!M.run) {
     ending(
@@ -216,12 +223,14 @@ function lossText({ items, scrap, xp, kept }) {
 function finished(r, first) {
   S.fade = 0;
   const gear = r.found ? `, ${r.found} piece${r.found === 1 ? '' : 's'} of gear` : '',
+    [out, all] = rescued(r),
+    saved = all ? ` You got out ${out} of the ${all} people locked in.` : '',
     falls = r.defeats ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}` : ', never went down';
-  const { title, text, again } = DATA.mission.ending;
+  const { title, text, again, button } = DATA.mission.ending;
   ending(
     title,
-    `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${gear}${falls}.`,
-    first ? 'Find the voice' : 'Back to the ship',
+    `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${gear}${falls}.${saved}`,
+    first && button ? button : 'Back to the ship',
     first ? text : again,
   );
 }

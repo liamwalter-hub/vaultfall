@@ -1,10 +1,9 @@
 {
   "levels": {
-    "cap": 5,
+    "cap": 7,
     "growth": 1.1,
-    "first": 300,
-    "curve": 1.5,
-    "pace": 10,
+    "needs": [28, 560, 1560, 2400, 3350, 4400],
+    "pace": 0.55,
     "mend": 0.5
   },
   "hero": {
@@ -18,14 +17,6 @@
     "aimCone": 60,
     "aimRange": 10.5
   },
-  "dodge": {
-    "distance": 4,
-    "time": 0.2,
-    "invulnerable": 0.25,
-    "cooldown": 2.5
-  },
-  "healing": {
-    "charges": 1,
-    "amount": 50
-  }
+  "dodge": { "distance": 4, "time": 0.2, "invulnerable": 0.25, "cooldown": 2.5 },
+  "healing": { "charges": 1, "amount": 50 }
 }

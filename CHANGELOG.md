@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0, 27 December 2026
+
+- Three new missions, picked at the ship's helm and opened one after another: *The Night Shift* (Purge: clear everything, then break its leader), *Visiting Hours* (Rescue: let people out, then hold the bay while they get away) and *Lost Property* (Salvage: take what you came for, then run while the level comes down).
+- The rooms change on every run: which ones you get, their order, which way round they are, the side rooms, who is in them and the elite at the end. A run keeps its rooms if you close the game or are beaten.
+- Eleven new rooms, each with its own light, damage and furniture.
+- Elites can have two of six modifiers. The new ones are Frenzied, Splitting, Phasing and Magnetic.
+- Finishing one of the new missions gives you a choice of one from three pieces of gear. The first time, all three have a special effect.
+- Loot is rarer and matters more: fewer ordinary drops, each worth twice as much, and most special effects are bolder. The first elite no longer gives a special item, but the first boss still does.
+- Levels come more slowly, and the most is now 7. Cell Zero takes a new hero to about level 3, and the rest of Starfire unlocks in the missions after it. The second half of Cell Zero is a little easier to match.
+- Juno and Brannoch have seven new conversations about the new work, with three choices that are remembered.
+- Rent Due no longer charges for dodging while you run for the way out.
+- Saves are now version 5. Older saves carry on where they were, with their level, and the gear in them is raised to the new values.
+
 ## 0.9.0, 27 December 2026
 
 - The Vault looks like a prison that has just been broken out of. Red alarm lamps turn on the walls and their light sweeps across the rooms. The alarm dies down when a room is clear.

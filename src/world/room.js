@@ -7,7 +7,82 @@ import { builder, floor, toned } from './build.js';
 import { dressRoom, lampPicker, lights, moodOf, setMood, stepMood } from './mood.js';
 import { paintMarks } from './marks.js';
 import { furnish } from './shipmodel.js';
+import { TAU } from '../core/util.js';
 import * as T from '../../vendor/three-0.187.0.min.js';
+
+/* what stands in the middle of a room, for something to get behind. Low enough to see over. */
+const LOOKS = {
+  // boxes, stacked in a hurry. Plain ones, because the detailed crate has too many corners to use by the dozen.
+  stack(b, L, x, z, r, i) {
+    [
+      [-0.46, -0.4, 0.38, 0.1, '#5f6b75'],
+      [0.48, -0.36, 0.38, -0.12, '#7a5a3e'],
+      [-0.4, 0.5, 0.38, 0.22, '#6c5136'],
+      [0.5, 0.48, 0.38, 0.05, '#55636b'],
+      [0.04, 0.02, 1.12, 0.5, '#7d8a94'],
+    ].forEach(([dx, dz, y, turn, colour], k) => {
+      const s = r * (k > 3 ? 0.86 : 0.82),
+        at = [x + dx * r, z + dz * r],
+        a = turn + i * 0.4;
+      b.box(s, 0.74, s, colour, at[0], y, at[1], a);
+      b.box(s * 1.04, 0.09, s * 1.04, '#2c353d', at[0], y - 0.3, at[1], a);
+      b.box(s * 1.04, 0.09, s * 1.04, '#2c353d', at[0], y + 0.31, at[1], a);
+      b.box(s * 0.2, 0.7, s * 1.05, k % 2 ? '#c98a1c' : '#3a454e', at[0], y, at[1], a);
+    });
+  },
+  // a tank with a warm band round it
+  boiler(b, L, x, z, r) {
+    b.solid(new T.CylinderGeometry(r, r * 1.06, 0.25, 18), '#2f3942', x, 0.12, z);
+    b.solid(new T.CylinderGeometry(r * 0.86, r * 0.86, 1.15, 18), '#6f7d86', x, 0.8, z);
+    b.solid(new T.CylinderGeometry(r * 0.89, r * 0.89, 0.14, 18), L.coolLight, x, 0.72, z, 0, 0.8);
+    b.solid(new T.SphereGeometry(r * 0.86, 18, 6, 0, TAU, 0, 1.35).scale(1, 0.38, 1), '#84929b', x, 1.36, z);
+    b.solid(new T.CylinderGeometry(0.1, 0.1, 0.5, 8), '#a06a35', x + r * 0.4, 1.7, z);
+    b.solid(new T.TorusGeometry(0.2, 0.045, 6, 12).rotateX(Math.PI / 2), '#c2452a', x + r * 0.4, 1.92, z);
+  },
+  // a press that stamps out robot parts
+  press(b, L, x, z, r) {
+    b.box(r * 1.75, 0.55, r * 1.55, '#39444e', x, 0.27, z);
+    b.box(r * 1.45, 0.1, r * 1.25, L.coolLight, x, 0.59, z, 0, 0.55);
+    for (const k of [-1, 1]) b.box(0.22, 0.8, r * 1.1, '#66737f', x + k * r * 0.74, 0.92, z);
+    b.box(r * 1.75, 0.4, r * 1.25, '#7d8a94', x, 1.42, z);
+    b.box(r * 1.77, 0.1, r * 1.27, '#c98a1c', x, 1.3, z);
+    b.box(r * 0.8, 0.45, r * 0.7, '#2a333b', x, 1.02, z);
+  },
+  // two seats, with glass between them
+  booth(b, L, x, z, r) {
+    b.box(r * 1.9, 0.75, 0.7, '#4a5560', x, 0.37, z);
+    b.box(r * 1.95, 0.08, 0.95, '#8b98a2', x, 0.79, z);
+    b.box(r * 1.8, 0.85, 0.07, '#5f93a8', x, 1.24, z, 0, 0.3);
+    b.box(r * 1.9, 0.08, 0.14, '#c2ccd4', x, 1.7, z);
+    for (const k of [-1, 1]) {
+      b.box(0.1, 0.95, 0.14, '#c2ccd4', x + k * r * 0.94, 1.22, z);
+      b.solid(new T.CylinderGeometry(0.3, 0.3, 0.12, 12), '#b5642c', x, 0.5, z + k * r * 0.85);
+      b.solid(new T.CylinderGeometry(0.07, 0.07, 0.5, 8), '#2f3942', x, 0.25, z + k * r * 0.85);
+    }
+  },
+};
+/* what is there until you use it, and gone afterwards */
+const KEEPS = {
+  // a cell made of light
+  captive(b, L, x, z) {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      b.box(0.05, 2.2, 0.05, L.onLight, x + Math.cos(a) * 0.82, 1.2, z + Math.sin(a) * 0.82, 0, 0.9);
+    }
+    for (const y of [0.2, 2.3])
+      b.solid(new T.TorusGeometry(0.82, 0.06, 6, 24).rotateX(Math.PI / 2), '#c2ccd4', x, y, z);
+  },
+  cache(b, L, x, z) {
+    b.add('chest', x, 0.2, z, 0, 1.5, 1.5, 1.5, L.onLight);
+  },
+  // a crate that somebody has been very careful with
+  prize(b, L, x, z) {
+    b.box(1.15, 0.8, 0.85, '#7a5a3a', x, 0.72, z, 0.2);
+    b.box(1.2, 0.1, 0.9, L.onLight, x, 0.72, z, 0.2, 0.9);
+    b.box(0.12, 0.84, 0.9, '#3a3f45', x - 0.36, 0.72, z - 0.07, 0.2);
+    b.box(0.12, 0.84, 0.9, '#3a3f45', x + 0.36, 0.72, z + 0.07, 0.2);
+  },
+};
 
 const VAULT = DATA.looks.vault,
   tiles = await loadPicture('floor.webp');
@@ -83,6 +158,7 @@ function build(room) {
   pillars.forEach(([x, z], i) => {
     const s = (pillarR * 1.08) / 1.198,
       out = mood.broken.includes(i); // whatever was in it has gone
+    if (room.pillarLook) return LOOKS[room.pillarLook](b, L, x, z, pillarR, i);
     b.add('base', x, 0, z, 0, s, 1.3, s, out ? '#ff5a28' : L.coolLight);
     b.add('core', x, 0.36, z, 0.3, 1.45, out ? 0.8 : 1.25, 1.45, out ? '#5a1c10' : L.coolLight);
     if (out) b.box(0.75, 0.1, 0.75, '#0a0c0e', x, 0.76, z, 0.3);
@@ -91,7 +167,9 @@ function build(room) {
   for (const [name, x, z, turn, scale] of props)
     if (name) b.add(name, x, 0, z, (turn * Math.PI) / 180, scale);
   const st = room.station;
-  if (st) {
+  const keeps = st && KEEPS[st.kind]; // somebody or something held here
+  if (keeps) b.add('base', st.x, 0, st.z, 0, 0.8, 0.7, 0.8, L.onLight);
+  else if (st) {
     const c = st.kind === 'heal' ? L.healLight : L.onLight;
     b.add('base', st.x, 0, st.z, 0, 0.75, 0.8, 0.75, c);
     b.add('vessel', st.x, 0.24, st.z, 0, 2.2, 2, 2.2, c);
@@ -101,6 +179,11 @@ function build(room) {
   const paint = L.tone && toned(L.tone);
   group.add(b.mesh(paint));
   const extras = room.ship ? furnish(room, paint) : {}; // parts that can be shown or hidden
+  if (keeps) {
+    const k = builder();
+    keeps(k, L, st.x, st.z);
+    extras.locked = k.mesh(paint || undefined);
+  }
   for (const part of Object.values(extras)) group.add(part);
 
   group.add(
@@ -158,7 +241,7 @@ function build(room) {
         turn = Math.atan2(-ox, -oz),
         wx = x + ox * gap,
         wz = z + oz * gap;
-      const colour = q.heal ? L.healLight : q.on ? L.onLight : L.backLight;
+      const colour = q.find === 'heal' || q.heal ? L.healLight : q.on || q.find ? L.onLight : L.backLight;
       if (q.side === 'near') g.box(3.2, 0.9, 0.3, '#59656f', wx, 0.45, wz);
       else g.add('door', wx, 0, wz, turn, 1.12);
       lights.forEach((l, i) => {
@@ -221,6 +304,19 @@ const stir = (dt) => stepMood(!shown.shut?.visible, dt);
 function fitted(id, on) {
   if (shown.extras[id]) shown.extras[id].visible = on;
 }
+// lets go of rooms from missions that are over, which would otherwise pile up in the phone's memory
+function tidyRooms() {
+  const keep = [DATA.arena, DATA.ship.room, ...Object.values(DATA.mission.rooms)];
+  for (const [room, r] of built) {
+    if (keep.includes(room) || r === shown) continue;
+    r.group.traverse((o) => {
+      o.geometry?.dispose();
+      if (o.userData.paint) for (const p of o.userData.paint) p.dispose();
+    });
+    r.group.removeFromParent();
+    built.delete(room);
+  }
+}
 showRoom(DATA.arena);
 
-export { hatches, doorAt, showRoom, gates, stir, fitted };
+export { hatches, doorAt, showRoom, gates, stir, fitted, tidyRooms };

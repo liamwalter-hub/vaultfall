@@ -1,7 +1,7 @@
 // Enemy behaviour. At most waves.maxAttackers may attack at once; the rest circle.
 import { en, H, S, shots, N, W } from '../core/state.js';
 import { hatches } from '../world/room.js';
-import { hyp, rnd, C, DT, clamp, angLerp } from '../core/util.js';
+import { hyp, rnd, C, DT, TAU, clamp, angLerp } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { puff, spark, number, ring, shake } from '../core/fx.js';
 import { V, cam } from '../core/scene.js';
@@ -14,27 +14,23 @@ import { land, stepBoss } from './boss.js';
 import { G } from '../core/gear.js';
 
 let count = 0;
+// the directions a Shooter fires in, measured from straight ahead
+const fanOf = ({ fan = 1 }) =>
+  Array.from({ length: fan }, (_, i) => ((i - (fan - 1) / 2) * DATA.elite.fanWide * Math.PI) / 180);
 
 // an ordinary robot made bigger and tougher, with two modifiers
-function eliteOf({ kind, name, tip }) {
+function eliteOf({ kind, name, tip, mods, tough = 1 }) {
   const D = DATA.enemies[kind],
-    { size, health, hit, xp } = DATA.elite;
-  return {
-    ...D,
-    name,
-    tip,
-    health,
-    hit,
-    xp,
-    height: D.height * size,
-    radius: D.radius * size,
-    slamRadius: D.slamRadius * size,
-    reach: D.reach * size,
-    strike: D.strike * size,
-  };
+    { size, health, hit, xp, fan } = DATA.elite,
+    e = { ...D, name, tip, health: health * tough, hit, xp: xp * tough };
+  for (const k of ['height', 'radius', 'slamRadius', 'reach', 'strike', 'lungeTime']) if (D[k]) e[k] *= size;
+  if (kind === 'shooter') e.fan = fan;
+  if (mods.includes('frenzied'))
+    for (const k of ['speed', 'windUp', 'rest', 'again']) e[k] *= DATA.modifiers.frenzied[k];
+  return e;
 }
 // Warded: nothing can hurt it until its escorts are beaten, including any still on their way in.
-const escorts = (e) => DATA.room.elite.escorts.includes(e.k) && !e.mods;
+const escorts = (e) => !!DATA.room.elite && DATA.room.elite.escorts.includes(e.k) && !e.mods;
 function stepWard(e) {
   const held = en.some((o) => o.on && escorts(o)) || DATA.room.elite.escorts.some((k) => W.mix[k] > 0);
   if (held === e.safe) return;
@@ -47,13 +43,45 @@ function stepWard(e) {
   shake(0.4);
   Object.assign(e, { st: 'rest', t: DATA.modifiers.warded.daze, token: false });
 }
-function spawn(k) {
+/* Phasing: it vanishes, and steps out beside the hero. Held in a Sunwell, it can't. */
+function phase(e) {
+  const P = DATA.modifiers.phasing;
+  if ((e.trick -= DT) > 0 || e.st !== 'move' || e.inWell || e.pull > 0) return;
+  e.trick = P.every * rnd(0.8, 1.2);
+  const a = rnd(TAU);
+  for (const there of [0, 1]) {
+    if (there) {
+      Object.assign(e, { x: H.x + Math.sin(a) * P.near, z: H.z + Math.cos(a) * P.near, vx: 0, vz: 0 });
+      collide(e, e.D.radius);
+      Object.assign(e, { px: e.x, pz: e.z, born: P.wait, again: P.wait });
+    }
+    ring(9, e.x, e.z, there ? 2 : 0.5, there ? 0.5 : 2, 0.35, C.star, 1);
+    puff(e.x, 1, e.z, 20, 6, C.star, 0.4, 0.45);
+  }
+  play('flash', 0.7, 0.7);
+}
+/* Magnetic: rings close in, then for a moment it drags the hero towards it */
+function magnet(e, ux, uz, m) {
+  const P = DATA.modifiers.magnetic,
+    was = e.trick;
+  e.trick -= DT;
+  if (was > 0 && e.trick <= 0) play('well', 0.8, 0.8);
+  if (e.trick <= 0 && Math.floor(was * 5) !== Math.floor(e.trick * 5))
+    ring(1, e.x, e.z, P.reach, 1, 0.55, C.ward, 1.1);
+  if (e.trick < -P.warn && m < P.reach && m > 2.2 && H.dodge <= 0 && H.fly <= 0) {
+    H.kx -= ux * P.pull * DT;
+    H.kz -= uz * P.pull * DT;
+  }
+  if (e.trick < -P.warn - P.time) e.trick = P.every * rnd(0.8, 1.2);
+}
+// "at" is a place to appear, instead of a hatch
+function spawn(k, at) {
   const e = en.find((e) => !e.on);
   if (!e) return false;
   const all = hatches(),
     far = (d) => hyp(d[0] - H.x, d[1] - H.z),
     ds = all.filter((d) => far(d) > 6),
-    d = ds[(Math.random() * ds.length) | 0] || all.reduce((a, b) => (far(b) > far(a) ? b : a)),
+    d = at || ds[(Math.random() * ds.length) | 0] || all.reduce((a, b) => (far(b) > far(a) ? b : a)),
     lead = k === 'elite' && DATA.room.elite,
     D = lead ? eliteOf(lead) : DATA.enemies[k],
     health = Math.round(D.health * scale(W.level));
@@ -85,6 +113,7 @@ function spawn(k) {
     wardT: 0,
     open: 0,
     mods: lead ? lead.mods : null,
+    trick: 2.5,
     safe: false,
     floor: 0,
     side: Math.random() < 0.5 ? 1 : -1,
@@ -100,6 +129,7 @@ function spawn(k) {
   e.a = Math.atan2(H.x - e.x, H.z - e.z);
   puff(e.x, 0.3, e.z, 4, 2, C.danger, 0.3, 0.4);
   if (D.tip) meet(k, D.tip);
+  if (lead) for (const m of lead.mods) if (!D.tip) meet('mod-' + m, DATA.modifiers[m].tip);
   return true;
 }
 const onScreen = (e) => {
@@ -218,6 +248,8 @@ function stepEnemy(e) {
   if (e.mods?.includes('warded')) stepWard(e);
   const ux = dx / m,
     uz = dz / m;
+  if (e.mods?.includes('phasing')) phase(e);
+  if (e.mods?.includes('magnetic')) magnet(e, ux, uz, m);
   let wx = 0,
     wz = 0,
     acc = 9;
@@ -304,14 +336,20 @@ function stepEnemy(e) {
       e.mz = e.k === 'bruiser' ? e.mz : Math.cos(e.a);
       if (e.k === 'support') ward(e);
       if (e.k === 'shooter') {
-        const b = shots.find((b) => !b.on);
-        if (b) {
-          b.on = true;
-          b.x = e.x + e.mx * 0.8;
-          b.z = e.z + e.mz * 0.8;
-          b.vx = e.mx * D.shotSpeed;
-          b.vz = e.mz * D.shotSpeed;
-          b.t = 2.4;
+        // an elite fires a whole fan of them
+        for (const turn of fanOf(D)) {
+          const b = shots.find((b) => !b.on);
+          if (!b) break;
+          const sx = Math.sin(e.a + turn),
+            sz = Math.cos(e.a + turn);
+          Object.assign(b, {
+            on: true,
+            x: e.x + sx * 0.8,
+            z: e.z + sz * 0.8,
+            vx: sx * D.shotSpeed,
+            vz: sz * D.shotSpeed,
+            t: 2.4,
+          });
         }
         play('shot', 0.8);
       }
@@ -411,4 +449,4 @@ function stepCrowd() {
   }
 }
 
-export { spawn, escorts, stepCrowd };
+export { spawn, escorts, fanOf, stepCrowd };

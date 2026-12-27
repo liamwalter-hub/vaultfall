@@ -406,6 +406,518 @@
         ["sparks", 7.6, 0.8, -0.6, 4.5],
         ["dust", 14]
       ]
+    },
+    "landing": {
+      "fog": "#0c0e12",
+      "sky": "#d6d2c8",
+      "ambient": 1.05,
+      "sun": 1.45,
+      "sunColour": "#ffe9cf",
+      "lamp": "#ffc27a",
+      "deadLamps": 0.35,
+      "alarm": 0.3,
+      "redLamps": 0.15,
+      "look": {
+        "floorLight": "#42413f",
+        "floorPool": "#b0906070",
+        "walls": ["wall4", "wallPlain", "wallLights"]
+      },
+      "beacons": [["far", 3.2]],
+      "pools": [
+        [0, 2.4, 4.6, "#ffcf8ab0"],
+        [3.6, -4, 3.2, "#4fc0b8a0"]
+      ],
+      "marks": [
+        ["ring", 0, 2.4, 2.2],
+        ["text", "LANDING", 0, 4.4, 1],
+        ["stripes", 0, -0.4, 5, 0.45],
+        ["scorch", -3.6, -1.4, 1.6],
+        ["paper", 2.6, -2.2, 1.8, 6]
+      ],
+      "bits": [
+        ["debris", -4.9, 1.6, 8, 0.8],
+        ["lantern", 4.9, -2.6],
+        ["cable", "far", -3, 1.6]
+      ],
+      "air": [
+        ["steam", -6.1, 0.8, 0.6, 0.4],
+        ["dust", 12]
+      ]
+    },
+    "mess": {
+      "fog": "#130f0a",
+      "sky": "#e6d6bc",
+      "ground": "#33291f",
+      "ambient": 1.15,
+      "sunColour": "#ffe6c2",
+      "alarm": 0.6,
+      "lamp": "#ffc678",
+      "redLamps": 0.25,
+      "deadLamps": 0.3,
+      "look": {
+        "floorLight": "#4a443c",
+        "floorPool": "#b8945c70",
+        "walls": ["wall5", "wallPlain", "wallWindow", "wall3"],
+        "coolLight": "#ffcf8a"
+      },
+      "beacons": [
+        ["far", -4],
+        ["far", 5]
+      ],
+      "pools": [
+        [1, 3, 4.4, "#ffb86890"],
+        [-6, -2, 4.2, "#ffb86880"],
+        [5, -7, 3.4, "#4fc0b8a0"]
+      ],
+      "marks": [
+        ["text", "MESS HALL", 0, 6.4, 1.3],
+        ["stain", -3, 0.8, 1.6],
+        ["stain", 4, 0.4, 1.1],
+        ["puddle", -9.6, 1.6, 1.8],
+        ["puddle", 9.4, 1.8, 1.2],
+        ["paper", -1.4, -4.4, 2.6, 14],
+        ["drag", 6.6, 3.8, 4.6, 14],
+        ["glass", -10, -4.6, 1.6, 34],
+        ["scorch", 11, -6, 1.8]
+      ],
+      "bits": [
+        ["chair", -8.6, 0.4, 40],
+        ["chair", -3.4, -3.8, 150],
+        ["chair", 3.6, 1.2, 250],
+        ["chair", 9.4, -3.4, 15],
+        ["chair", -1.4, 4.8, 310],
+        ["mug", -3.4, 1.02, -7.4],
+        ["mug", -2.7, 1.02, -7.7],
+        ["debris", 11.4, -6.8, 10, 1],
+        ["cable", "far", -3, 1.4]
+      ],
+      "air": [
+        ["wisp", -3.4, 1.3, -7.4, 0.16],
+        ["steam", 5, 1.2, -7.4, 0.5],
+        ["sparks", -3, 2.7, -8.4, 3],
+        ["dust", 12]
+      ]
+    },
+    "shop": {
+      "fog": "#110c0a",
+      "sky": "#d2c8c0",
+      "ground": "#30241e",
+      "ambient": 1.05,
+      "sunColour": "#ffe0c4",
+      "alarm": 0.8,
+      "lamp": "#ffb070",
+      "redLamps": 0.35,
+      "deadLamps": 0.3,
+      "look": {
+        "floorLight": "#3f3c3b",
+        "floorPool": "#a0745070",
+        "walls": ["wall1", "wall2", "wall4", "wall1", "wallLights"],
+        "coolLight": "#ff9a4a"
+      },
+      "beacons": [
+        ["far", -3],
+        ["right", -4]
+      ],
+      "pools": [
+        [-5, -3, 4, "#ff8a3a90"],
+        [5, -3, 4, "#ff8a3a90"],
+        [0, 4, 4, "#ff8a3a90"],
+        [-3.2, -7.6, 3, "#4fc0b8a0"]
+      ],
+      "marks": [
+        ["frame", -5, -3, 5, 4.6],
+        ["frame", 5, -3, 5, 4.6],
+        ["frame", 0, 4, 5, 4.6],
+        ["edge", -9.6, 0, 14],
+        ["text", "MACHINES", 8, 6.9, 1.1],
+        ["stain", -1.6, -0.6, 2],
+        ["stain", 7.6, 1.4, 1.6],
+        ["scorch", 2.2, -5.6, 2],
+        ["scorch", -9, 3.6, 1.5],
+        ["claws", 9.4, -6.4, 2.2, 70]
+      ],
+      "bits": [
+        ["debris", 10.6, 6, 16, 1.4],
+        ["debris", -6.4, -7.6, 14, 1.2],
+        ["panel", 3.8, 0.6, 30],
+        ["panel", -10.8, -1.6, 85],
+        ["pipe", "left", 6.4],
+        ["cable", "far", 0.2, 1.8],
+        ["cable", "far", 6, 1.2]
+      ],
+      "air": [
+        ["sparks", -5, 1.3, -2.2, 1.5],
+        ["sparks", 5, 1.3, -2.2, 2.2],
+        ["sparks", 0, 1.3, 4.8, 2.8],
+        ["smoke", -6.4, 0.2, -7.4, 0.5],
+        ["embers", 8]
+      ]
+    },
+    "yard": {
+      "fog": "#0a1220",
+      "sky": "#a8c4ee",
+      "ground": "#1e2638",
+      "ambient": 1.15,
+      "sun": 1.95,
+      "sunColour": "#cfe0ff",
+      "alarm": 0.55,
+      "lamp": "#cfe4ff",
+      "redLamps": 0.25,
+      "deadLamps": 0.25,
+      "look": {
+        "floorLight": "#434c5c",
+        "floorPool": "#9ab8e080",
+        "walls": ["wallWindow", "wallPlain", "wallWindow", "wall5"],
+        "coolLight": "#b8d4ff"
+      },
+      "beacons": [
+        ["far", -5],
+        ["far", 5]
+      ],
+      "pools": [
+        [0, 0, 8, "#a8c8ff70"],
+        [-12, 7, 4, "#7f98ab60"]
+      ],
+      "marks": [
+        ["ring", 0, 1, 5.6],
+        ["ring", 0, 1, 8.4],
+        ["text", "KEEP LEFT", 0, 8.6, 1.2],
+        ["arrow", -5.7, 1, 0.8],
+        ["cracks", 3, 2.6, 3.6],
+        ["claws", -11.4, -2.2, 3, 50],
+        ["drag", 10, -6.2, 5, 160],
+        ["scorch", -3.6, -6.6, 2.4],
+        ["puddle", 12.6, 2, 1.9]
+      ],
+      "bits": [
+        ["debris", 13.4, -9, 14, 1.3],
+        ["debris", -13.6, 8.6, 12, 1.1],
+        ["panel", -9.6, -8.2, 20],
+        ["cable", "far", 3, 1.4]
+      ],
+      "air": [
+        ["sparks", 3, 2.8, -10.9, 2.8],
+        ["dust", 20]
+      ]
+    },
+    "pumps": {
+      "fog": "#071312",
+      "sky": "#b2dcd4",
+      "ground": "#1c302c",
+      "ambient": 1.1,
+      "sunColour": "#dcfff4",
+      "alarm": 0.65,
+      "lamp": "#8fe8d4",
+      "redLamps": 0.3,
+      "deadLamps": 0.3,
+      "look": {
+        "floorLight": "#3a4745",
+        "floorPool": "#5fa89868",
+        "walls": ["wall2", "wall1", "wallPlain", "wall2"],
+        "coolLight": "#6fe0c8"
+      },
+      "beacons": [
+        ["far", 1],
+        ["left", 0.8]
+      ],
+      "pools": [
+        [-4, -4, 4.2, "#4fd8b890"],
+        [4.5, -2.5, 4.2, "#4fd8b890"],
+        [-1.5, 4, 4.2, "#4fd8b890"]
+      ],
+      "marks": [
+        ["puddle", 0.4, -1.2, 2.4],
+        ["puddle", 7.6, 3.4, 1.9],
+        ["puddle", -7.8, 1.4, 2],
+        ["puddle", -4.6, 7.4, 1.3],
+        ["ring", -4, -4, 2.4],
+        ["ring", 4.5, -2.5, 2.4],
+        ["ring", -1.5, 4, 2.4],
+        ["text", "PUMPS", 6.4, 8.6, 1.2],
+        ["cracks", 2, 0.6, 2],
+        ["scorch", 9, -7.6, 1.6]
+      ],
+      "bits": [
+        ["pipe", "left", -7],
+        ["pipe", "left", 8.4],
+        ["pipe", "right", 0.2],
+        ["pipe", "right", 7.6],
+        ["debris", 9.4, -8.4, 10, 1],
+        ["panel", -8.8, 5.8, 60],
+        ["cable", "far", -8.6, 1.5]
+      ],
+      "air": [
+        ["steam", -11.1, 0.9, 8.4, 0.14],
+        ["steam", 11.1, 0.9, 0.2, 0.18],
+        ["steam", -3.4, 1.8, -4, 0.35],
+        ["steam", 5.1, 1.8, -2.5, 0.4],
+        ["steam", -0.9, 1.8, 4, 0.38]
+      ]
+    },
+    "laundry": {
+      "fog": "#101318",
+      "sky": "#dfe6ee",
+      "ground": "#303640",
+      "ambient": 1.35,
+      "sun": 1.6,
+      "sunColour": "#f4f8ff",
+      "alarm": 0.35,
+      "lamp": "#eef6ff",
+      "redLamps": 0.15,
+      "deadLamps": 0.35,
+      "look": {
+        "floorLight": "#555d66",
+        "floorPool": "#c4d4e060",
+        "walls": ["wallPlain", "wall3", "wallPlain", "wall5"],
+        "coolLight": "#dcecff"
+      },
+      "beacons": [["far", 4]],
+      "pools": [
+        [-4.5, 1, 4, "#d4e8ff80"],
+        [4.5, -1, 4, "#d4e8ff80"],
+        [-4, -6, 3.4, "#8fd8c0a0"]
+      ],
+      "marks": [
+        ["puddle", -1, -0.6, 2.6],
+        ["puddle", 1.6, 1, 1.8],
+        ["puddle", 8.6, 2.4, 1.6],
+        ["puddle", -8.6, -3, 1.5],
+        ["text", "LAUNDRY", 0, 5.9, 1.15],
+        ["paper", 9, -4.6, 2.4, 14],
+        ["paper", -6.4, 4.2, 2, 10],
+        ["drag", -9.6, 2.6, 3.6, 100],
+        ["cracks", 6.6, 4.6, 1.8]
+      ],
+      "bits": [
+        ["bedroll", 9.8, -5.6, 24],
+        ["bedroll", -10.6, -4.8, 70],
+        ["tipped", 1.4, -5.4, 20],
+        ["pipe", "left", -3.6],
+        ["cable", "far", -3, 1.4]
+      ],
+      "air": [
+        ["steam", -3.9, 1.8, 1, 0.2],
+        ["steam", 5.1, 1.8, -1, 0.22],
+        ["steam", -12.1, 0.9, -3.6, 0.2],
+        ["steam", -4, 1.4, -6.2, 0.4],
+        ["dust", 10]
+      ]
+    },
+    "gallery": {
+      "fog": "#0f0c18",
+      "sky": "#c6c0e8",
+      "ground": "#292440",
+      "ambient": 1.1,
+      "sunColour": "#ece6ff",
+      "alarm": 0.7,
+      "lamp": "#c8bcff",
+      "redLamps": 0.35,
+      "deadLamps": 0.35,
+      "look": {
+        "floorLight": "#424050",
+        "floorPool": "#8a80c060",
+        "walls": ["wallWindow", "wall5", "wallPlain", "wallWindow"],
+        "coolLight": "#c0b4ff"
+      },
+      "beacons": [
+        ["far", -5],
+        ["far", 9],
+        ["far", 1.6]
+      ],
+      "pools": [
+        [-9, 0, 3.8, "#8fb8e890"],
+        [0, 0.6, 3.8, "#8fb8e890"],
+        [9, 0, 3.8, "#8fb8e890"],
+        [13, -5.6, 3.6, "#d8a84870"]
+      ],
+      "marks": [
+        ["stripes", 0, 3.6, 26, 0.3],
+        ["text", "NO TOUCHING", 0, 5.2, 1.1],
+        ["text", "1", -9, 2.6, 1.1],
+        ["text", "2", 0, 3, 0.9],
+        ["text", "3", 9, 2.6, 1.1],
+        ["glass", 1.2, 1.8, 2.2, 60],
+        ["glass", -7.6, -1.4, 1.6, 36],
+        ["scorch", 3.8, -2.6, 2.2],
+        ["claws", -4.6, 1.4, 2.6, 24],
+        ["drag", 12.4, 1.6, 4.6, 170],
+        ["paper", -13, 1.4, 2.4, 12]
+      ],
+      "bits": [
+        ["chair", -6.4, 2.2, 70],
+        ["chair", 3.2, 2.4, 200],
+        ["chair", 11.6, -2.4, 320],
+        ["debris", 3.6, -5.6, 12, 1.1],
+        ["panel", 5.6, -3.4, 35],
+        ["cable", "far", 3.2, 1.7]
+      ],
+      "air": [
+        ["sparks", 3.2, 2.4, -6.4, 2.1],
+        ["dust", 16]
+      ]
+    },
+    "bay": {
+      "fog": "#0e0f14",
+      "sky": "#d8d4cc",
+      "ground": "#2f2a26",
+      "ambient": 1.15,
+      "sunColour": "#ffecd2",
+      "alarm": 0.85,
+      "lamp": "#ffcb84",
+      "redLamps": 0.4,
+      "deadLamps": 0.2,
+      "look": {
+        "floorLight": "#434344",
+        "floorPool": "#b8986470",
+        "walls": ["wall4", "wallLights", "wall1", "wall4"]
+      },
+      "beacons": [
+        ["far", -5.6],
+        ["far", 4],
+        ["left", -8],
+        ["right", 1.6]
+      ],
+      "pools": [
+        [0, 2.5, 7, "#ffcf8a60"],
+        [12.6, -8, 4, "#5fe08a70"],
+        [-9, -9.6, 4, "#d8a84880"]
+      ],
+      "marks": [
+        ["frame", 0, 3, 15, 9],
+        ["stripes", 0, -1.9, 15, 0.6],
+        ["stripes", 0, 7.9, 15, 0.6],
+        ["text", "EVACUATION", 0, 3, 1.9],
+        ["arrow", -9, -6.4, 1.1],
+        ["cross", 12.6, -5, 1.4],
+        ["scorch", 9.4, 5.6, 2.6],
+        ["scorch", -11.6, -1.8, 2.2],
+        ["cracks", 4.6, 1, 3],
+        ["claws", -2.6, -7, 3, 10],
+        ["drag", 3.4, 6.4, 5.6, 6]
+      ],
+      "bits": [
+        ["debris", 13.8, 9, 14, 1.3],
+        ["debris", -13.8, -8.6, 12, 1.2],
+        ["panel", 11.4, 2.6, 60],
+        ["bedroll", 14, -6.2, 10],
+        ["lantern", 13.8, -9.4],
+        ["cable", "far", 4, 1.6]
+      ],
+      "air": [
+        ["fire", 13.6, 8.6, 0.9],
+        ["sparks", 4, 2.6, -10.9, 2.4],
+        ["steam", -15, 0.9, -8.6, 0.3],
+        ["embers", 9]
+      ]
+    },
+    "locker": {
+      "fog": "#0d0e10",
+      "sky": "#d8d2c0",
+      "ground": "#2c2822",
+      "ambient": 1,
+      "sun": 1.3,
+      "sunColour": "#ffe8c4",
+      "alarm": 0.5,
+      "lamp": "#ffd894",
+      "redLamps": 0.3,
+      "deadLamps": 0.5,
+      "look": { "floorLight": "#403e3a", "floorPool": "#90805860", "walls": ["wall3", "wall5", "wall3"] },
+      "beacons": [["far", 1.4]],
+      "pools": [[4, -3.2, 4, "#ffd070b0"]],
+      "marks": [
+        ["ring", 4, -3.2, 2],
+        ["text", "EVIDENCE", -1.4, 4.8, 1.2],
+        ["paper", -3, -2, 3, 18],
+        ["paper", 1.6, 2.2, 2, 9],
+        ["scorch", -6, -5, 1.6],
+        ["drag", 0.4, 0.6, 4, 150]
+      ],
+      "bits": [
+        ["panel", -5.4, -4.4, 15],
+        ["debris", -2.6, -6.2, 10, 1],
+        ["cable", "far", 3.4, 1.6]
+      ],
+      "air": [
+        ["sparks", 3.4, 2.5, -6.7, 3],
+        ["dust", 18]
+      ]
+    },
+    "solitary": {
+      "fog": "#07090e",
+      "sky": "#9fb0cc",
+      "ground": "#1c212c",
+      "ambient": 0.85,
+      "sun": 1.15,
+      "alarm": 0.6,
+      "calm": 0.6,
+      "lamp": "#a9c4e2",
+      "redLamps": 0.3,
+      "deadLamps": 0.6,
+      "look": { "floorLight": "#343b47", "floorPool": "#5f738850", "walls": ["wallPlain"] },
+      "beacons": [["far", 1.4]],
+      "pools": [[4, -3.2, 4.2, "#ffe0a0c0"]],
+      "marks": [
+        ["frame", 4, -3.2, 5, 4.6],
+        ["text", "ONE", 4, 0, 1],
+        ["claws", 0.4, -5.6, 2.2, 90],
+        ["claws", 0.4, -3.8, 2.2, 90],
+        ["scorch", -5.8, 3.8, 1.6],
+        ["puddle", -3.4, -2.6, 1.5],
+        ["cracks", -1.4, 2.6, 2]
+      ],
+      "bits": [
+        ["debris", -6.4, -5.6, 8, 0.8],
+        ["mug", 6.4, 0, -1.6],
+        ["cable", "far", 5.6, 1.3]
+      ],
+      "air": [["dust", 14]]
+    },
+    "store": {
+      "fog": "#110d08",
+      "sky": "#e2d0a8",
+      "ground": "#33291a",
+      "ambient": 1.05,
+      "sun": 1.5,
+      "sunColour": "#ffe2ae",
+      "alarm": 0.6,
+      "lamp": "#ffcf74",
+      "redLamps": 0.3,
+      "deadLamps": 0.35,
+      "look": {
+        "floorLight": "#484136",
+        "floorPool": "#c89c5070",
+        "walls": ["wall5", "wall3", "wall1", "wall3"]
+      },
+      "beacons": [
+        ["far", -4],
+        ["far", 4]
+      ],
+      "pools": [
+        [0, -4, 5, "#ffcc60c0"],
+        [-7, 0, 4, "#c08a4880"],
+        [7, 0, 4, "#c08a4880"]
+      ],
+      "marks": [
+        ["ring", 0, -4, 2.6],
+        ["stripes", 0, 5.6, 8, 0.5],
+        ["text", "NO EXIT WITH GOODS", 0, 7, 1.15],
+        ["paper", -4, 1.6, 3, 16],
+        ["paper", 5, 4, 2.4, 12],
+        ["drag", 9.6, -4.8, 4.6, 30],
+        ["cracks", -3, 3.2, 2.4],
+        ["scorch", 10.4, 5.2, 2.2]
+      ],
+      "bits": [
+        ["panel", -10.4, 5, 40],
+        ["debris", 10.6, 6, 12, 1.2],
+        ["debris", -11.4, -4.6, 10, 1],
+        ["cable", "far", -1.8, 1.4],
+        ["cable", "far", 12, 1.8]
+      ],
+      "air": [
+        ["sparks", 12, 2.4, -9.4, 2.6],
+        ["dust", 24]
+      ]
     }
   }
 }

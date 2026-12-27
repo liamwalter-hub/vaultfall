@@ -14,7 +14,7 @@ import { say, tell } from '../ui/hud.js';
 import { talkTo } from '../ui/talk.js';
 import { M, dress, keep } from './mission.js';
 import { fitted, showRoom } from './room.js';
-import { flags, nextScene, perk } from './story.js';
+import { fits, flags, nextScene, perk } from './story.js';
 
 const D = DATA.ship,
   crew = {}; // the people on board, by name: { x, z, a, body }
@@ -25,7 +25,7 @@ function enterShip(slot, save) {
   dress(slot, save);
   M.run = null;
   Object.assign(H, { hp: most(), heals: DATA.healing.charges, charge: 0 });
-  Object.assign(W, { on: false, n: 0, of: 0, left: 0, then: null });
+  Object.assign(W, { on: false, n: 0, of: 0, left: 0, then: null, chase: null });
   clearField();
   showRoom(D.room);
   refit();
@@ -40,13 +40,13 @@ function enterShip(slot, save) {
   }
   D.room.solid = Object.values(crew).map((c) => [c.x, c.z, 0.45]); // people don't stand in each other
   const f = flags(),
-    lines = DATA.dialogue.arrive[f.back];
+    lines = (DATA.dialogue.arrive[f.back] || []).filter((l) => fits(l.if));
   f.trips ||= 1;
   f.back = '';
   keep();
   if (nextScene('juno') === 'juno-intro') return talkTo('juno');
   say(D.room.name);
-  if (lines) tell(lines[f.trips % lines.length]);
+  if (lines.length) tell(lines[f.trips % lines.length].text);
 }
 // shows the upgrades that change how the ship looks
 const refit = () => Object.keys(D.upgrades).forEach((id) => fitted(id, !!perk(id)));

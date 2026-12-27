@@ -11,6 +11,7 @@ const parts = await Promise.all(
     'powers',
     'enemies',
     'missions',
+    'jobs',
     'settings',
     'looks',
     'loot',

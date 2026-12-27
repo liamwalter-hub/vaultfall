@@ -1,7 +1,7 @@
 // The special effects that gold and crimson gear carries. Each one acts only while G.fx holds it.
 // The simplest are a line or two in the power they change; the rest are here.
 import { DATA } from '../core/data.js';
-import { H, S, cd, en, gifts } from '../core/state.js';
+import { H, S, W, cd, en, gifts } from '../core/state.js';
 import { G } from '../core/gear.js';
 import { most, scale } from '../core/levels.js';
 import { C, DT, hyp } from '../core/util.js';
@@ -131,10 +131,10 @@ function lastLonger() {
   H.fly += more;
 }
 
-/* Rent Due: a dodge in a fight is paid for in health, but never with the last of it */
+/* Rent Due: a dodge in a fight is paid for in health, but never with the last of it. Running away is free. */
 function payRent() {
   const E = G.fx.rent;
-  if (!E || !en.some((e) => e.on)) return;
+  if (!E || W.chase || !en.some((e) => e.on)) return;
   const n = Math.min(Math.round((most() * E.cost) / 100), Math.ceil(H.hp) - 1);
   if (n < 1) return;
   H.hp -= n;
