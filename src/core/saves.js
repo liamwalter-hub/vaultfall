@@ -1,0 +1,181 @@
+// Three save slots on this device, each with a backup of the save before it, plus export and import.
+import { DATA } from './data.js';
+import { clamp } from './util.js';
+
+const VERSION = 1, // raise this when the format changes, and add a step to MIGRATE
+  SLOTS = [1, 2, 3],
+  // MIGRATE[n] turns a version n save into version n + 1
+  MIGRATE = {},
+  TAG = 'VAULTFALL';
+
+const blank = () => ({
+  version: VERSION,
+  saved: 0,
+  played: 0,
+  hero: { name: '', origin: 'cosmic', sets: ['starfire'], level: 1, xp: 0 },
+  loadout: { powers: ['nova', 'flash', 'well'], ultimate: null, branches: {} },
+  gear: { equipped: {}, bag: [] },
+  scrap: 0,
+  ship: { crew: [], upgrades: [] },
+  story: { act: 1, missionsDone: [], flags: {} },
+  mission: null,
+});
+
+/* Checks a save from storage or from a person, and returns a sound copy. Throws if it cannot be used. */
+const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const num = (v, least, most, or) => (Number.isFinite(v) ? clamp(v, least, most) : or);
+const words = (v, allowed) =>
+  Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && (!allowed || allowed(x))))] : [];
+function check(raw) {
+  if (!isMap(raw) || !Number.isInteger(raw.version)) throw new Error("That isn't a Vaultfall save.");
+  if (raw.version > VERSION)
+    throw new Error('That save is from a newer version of the game. Update this one first.');
+  let s = structuredClone(raw);
+  while (s.version < VERSION) {
+    if (!MIGRATE[s.version]) throw new Error('That save is too old to read.');
+    s = { ...MIGRATE[s.version](s), version: s.version + 1 };
+  }
+  const b = blank(),
+    part = (k) => ({ ...b[k], ...(isMap(s[k]) ? s[k] : {}) });
+  const out = {
+    ...b,
+    saved: num(s.saved, 0, 8e15, 0),
+    played: num(s.played, 0, 1e9, 0),
+    hero: part('hero'),
+    loadout: part('loadout'),
+    gear: part('gear'),
+    scrap: num(s.scrap, 0, 1e9, 0),
+    ship: part('ship'),
+    story: part('story'),
+    mission: checkRun(s.mission),
+  };
+  out.hero.level = Math.round(num(out.hero.level, 1, 30, 1));
+  out.hero.xp = num(out.hero.xp, 0, 1e9, 0);
+  out.story.missionsDone = words(out.story.missionsDone);
+  return out;
+}
+// A mission that no longer matches the game's rooms is dropped, and the rest of the save is kept.
+function checkRun(r) {
+  const rooms = DATA.mission.rooms,
+    real = (id) => typeof id === 'string' && Object.hasOwn(rooms, id);
+  if (!isMap(r) || r.id !== DATA.mission.id || !real(r.room)) return null;
+  const c = isMap(r.checkpoint) && real(r.checkpoint.room) ? r.checkpoint : null,
+    count = (v) => Math.round(num(v, 0, 1e9, 0));
+  const place = (p) => ({
+    room: p.room,
+    from: real(p.from) ? p.from : '',
+    cleared: words(p.cleared, real),
+    used: words(p.used, real),
+  });
+  return {
+    id: r.id,
+    ...place(r),
+    hp: num(r.hp, 1, DATA.hero.health, DATA.hero.health),
+    heals: Math.round(num(r.heals, 0, DATA.healing.charges, 0)),
+    time: num(r.time, 0, 1e9, 0),
+    kills: count(r.kills),
+    flares: count(r.flares),
+    defeats: count(r.defeats),
+    checkpoint: c && place(c),
+  };
+}
+
+/* storage: a copy in memory for the menus, and IndexedDB behind it */
+const saves = { 1: null, 2: null, 3: null },
+  health = { ok: true }; // ok turns false if this browser refuses to keep saves
+const done = (r) =>
+  new Promise((yes, no) => {
+    r.onsuccess = () => yes(r.result);
+    r.onerror = () => no(r.error);
+  });
+let db = null;
+async function openSaves() {
+  try {
+    const r = indexedDB.open('vaultfall-saves', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('saves');
+    db = await done(r);
+    db.onversionchange = () => db.close();
+    for (const n of SLOTS) {
+      const box = db.transaction('saves').objectStore('saves');
+      const [now, before] = await Promise.all([done(box.get(n)), done(box.get('backup' + n))]);
+      for (const raw of [now, before]) {
+        if (!raw || saves[n]) continue;
+        try {
+          saves[n] = check(raw);
+        } catch (e) {
+          console.warn('Save in slot ' + n + ' could not be read:', e.message);
+        }
+      }
+    }
+  } catch (e) {
+    health.ok = false;
+    console.warn('Saves are not available in this browser:', e);
+  }
+}
+function change(job) {
+  return new Promise((yes) => {
+    const fail = (e) => {
+      health.ok = false;
+      console.warn('Could not save:', e);
+      yes(false);
+    };
+    if (!db) return yes(false);
+    try {
+      const t = db.transaction('saves', 'readwrite');
+      t.oncomplete = () => {
+        health.ok = true;
+        yes(true);
+      };
+      t.onabort = () => fail(t.error);
+      job(t.objectStore('saves'));
+    } catch (e) {
+      fail(e);
+    }
+  });
+}
+function store(n, save) {
+  save.saved = Date.now();
+  const copy = structuredClone(save);
+  saves[n] = copy;
+  return change((box) => {
+    const was = box.get(n);
+    was.onsuccess = () => {
+      try {
+        if (was.result) box.put(check(was.result), 'backup' + n);
+      } catch {} // a broken save never replaces a good backup
+      box.put(copy, n);
+    };
+  });
+}
+function wipe(n) {
+  saves[n] = null;
+  return change((box) => {
+    box.delete(n);
+    box.delete('backup' + n);
+  });
+}
+const latest = () => SLOTS.filter((n) => saves[n]).sort((a, b) => saves[b].saved - saves[a].saved)[0] || 0;
+
+/* a save as text: a tag, a checksum that catches a bad copy, then the save itself */
+const sum = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+};
+function toText(save) {
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  const body = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '');
+  return `${TAG}.${sum(body)}.${body}.END`;
+}
+function fromText(text) {
+  const m = /VAULTFALL\.([0-9a-z]+)\.([\w-]+)\.END/.exec(String(text).replace(/\s/g, ''));
+  if (!m) throw new Error("That isn't a complete Vaultfall save code.");
+  if (sum(m[2]) !== m[1]) throw new Error('That code has been changed or cut short. Copy it again.');
+  const bytes = Uint8Array.from(atob(m[2].replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+  return check(JSON.parse(new TextDecoder().decode(bytes)));
+}
+
+export { SLOTS, saves, health, blank, check, openSaves, store, wipe, latest, toText, fromText };

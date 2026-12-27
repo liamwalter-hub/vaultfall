@@ -1,14 +1,31 @@
-// Starting, pausing, resuming and restarting.
+// Starting, pausing, resuming, defeat and leaving.
 import { en, bolts, shots, orbs, wells, flares, fx, cd, H, W, S } from './state.js';
 import { DATA } from './data.js';
 import { I, releaseAll } from './input.js';
 import { root } from './scene.js';
 import { audioOn, setVol, ac } from './audio.js';
 import { $ } from './util.js';
+import { showRoom } from '../world/room.js';
+import { M, startMission, leaveMission, fallBack } from '../world/mission.js';
+import { refreshTitle } from '../ui/title.js';
+import { openPanel, closePanel } from '../ui/tuning.js';
 
-function reset() {
+// empties the room of everything but the hero
+function clearField() {
   for (const l of [en, bolts, shots, orbs, wells, flares]) for (const o of l) o.on = false;
   for (const f of fx) f.t = 0;
+  H.target = null;
+  S.freeze = S.trauma = S.beamT = S.acc = 0;
+  I.queue = '';
+}
+function placeHero(x, z, a) {
+  Object.assign(H, { x, z, px: x, pz: z, a, vx: 0, vz: 0, kx: 0, kz: 0, dodge: 0, inv: 1 });
+  S.leadX = S.leadZ = 0;
+  S.snap = true;
+}
+// a fresh hero, in the arena
+function reset() {
+  clearField();
   for (const k in cd) cd[k] = 0;
   Object.assign(H, {
     x: 0,
@@ -21,29 +38,40 @@ function reset() {
     kz: 0,
     a: Math.PI,
     hp: DATA.hero.health,
+    heals: DATA.healing.charges,
     inv: 1,
     mercy: 0,
     dodge: 0,
     spark: 0,
     flash: 0,
     punch: 0,
-    target: null,
     dead: false,
   });
-  Object.assign(W, { n: 0, left: 0, b: 0, s: 0, gap: 0.8, kills: 0, flares: 0, time: 0 });
-  S.freeze = S.trauma = S.beamT = S.hurtV = S.acc = 0;
-  I.queue = '';
+  Object.assign(W, { on: true, of: 0, n: 0, left: 0, b: 0, s: 0, gap: 0.8, kills: 0, flares: 0, time: 0 });
+  S.hurtV = 0;
+  showRoom(DATA.arena);
 }
-function begin() {
+function start() {
   root.classList.remove('title');
+  for (const c of document.querySelectorAll('.cover')) c.classList.remove('on');
   audioOn();
   setVol();
   reset();
-  $('#start').classList.remove('on');
-  $('#over').classList.remove('on');
-  $('#panel').classList.remove('on');
   S.state = 'play';
   full();
+}
+function beginEndless() {
+  leaveMission();
+  start();
+}
+function beginMission(slot, save, fresh) {
+  start();
+  startMission(slot, save, fresh);
+}
+// carries on after a defeat, whichever kind of play it was
+function again() {
+  if (M.save) beginMission(M.slot, M.save);
+  else beginEndless();
 }
 function full() {
   if (S.mode !== 'touch' || document.fullscreenElement) return;
@@ -54,13 +82,13 @@ function pause() {
   if (S.state !== 'play') return;
   S.state = 'pause';
   releaseAll();
-  $('#panel').classList.add('on');
+  openPanel();
   if (ac) ac.suspend().catch(() => {});
 }
 function resume() {
   if (S.state !== 'pause') return;
   unsure();
-  $('#panel').classList.remove('on');
+  closePanel();
   S.state = 'play';
   audioOn();
   setVol();
@@ -68,8 +96,55 @@ function resume() {
   if (document.activeElement) document.activeElement.blur();
 }
 
-// Exit asks twice, because leaving ends the fight. Browsers only let a page close itself in some cases,
-// such as an installed app, so if the window is still here we show a farewell screen instead.
+/* the end of a fight: one screen, with words to suit */
+const clock = (t) => {
+  const m = Math.floor(t / 60),
+    s = Math.floor(t % 60);
+  return m ? `${m} min ${s} s` : `${s} s`;
+};
+const flareText = (n) => `${n} Flare${n === 1 ? '' : 's'}`;
+function ending(title, text, button) {
+  S.state = 'over';
+  releaseAll();
+  $('#over h2').textContent = title;
+  $('#sum').textContent = text;
+  $('#again').textContent = button;
+  $('#over').classList.add('on');
+}
+function defeated() {
+  if (!M.run) {
+    ending(
+      'You went down',
+      `Wave ${W.n}, ${W.kills} beaten, ${flareText(W.flares)}. Last hit: ${S.lastHit}.`,
+      'Go again',
+    );
+    return;
+  }
+  const where = DATA.room.name;
+  fallBack();
+  ending(
+    'You went down',
+    `${where}. Last hit: ${S.lastHit}. ` +
+      (M.run.checkpoint
+        ? 'Everything up to the checkpoint is safe.'
+        : "You hadn't reached the checkpoint yet, so the mission starts over."),
+    M.run.checkpoint ? 'Back to the checkpoint' : 'Try again',
+  );
+}
+function finished(r) {
+  S.fade = 0;
+  const falls = r.defeats
+    ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}`
+    : ', never went down';
+  ending(
+    'Cell Zero is behind you',
+    `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${falls}.`,
+    'Play it again',
+  );
+}
+
+// Exit asks twice. Browsers only let a page close itself in some cases, such as an installed app,
+// so if the window is still here we show a farewell screen instead.
 let sure = 0;
 function exit() {
   if (S.state !== 'pause') return;
@@ -92,12 +167,27 @@ function unsure() {
   $('#exit').textContent = 'Exit Game';
 }
 function toTitle() {
+  leaveMission();
   reset();
   S.state = 'title';
   root.classList.add('title');
-  $('#panel').classList.remove('on');
-  $('#bye').classList.remove('on');
+  for (const c of document.querySelectorAll('.cover')) c.classList.remove('on');
   $('#start').classList.add('on');
+  refreshTitle();
 }
 
-export { reset, begin, pause, resume, exit, toTitle };
+export {
+  reset,
+  clearField,
+  placeHero,
+  beginEndless,
+  beginMission,
+  again,
+  pause,
+  resume,
+  defeated,
+  finished,
+  exit,
+  toTitle,
+  clock,
+};

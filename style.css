@@ -1,6 +1,8 @@
 :root {
   color-scheme: dark;
   --s: 1;
+  --in: 0px;
+  --up: 0px;
   --ink: #eaf2f8;
   --dim: #a9bac8;
   --star: #9fd8ff;
@@ -217,10 +219,23 @@ canvas {
     0 0 22px #ffd873;
 }
 .touch .btn {
-  right: calc(var(--r) + (74px + var(--x) * 1px) * var(--s));
-  bottom: calc(var(--b) + (92px + var(--y) * 1px) * var(--s));
+  right: calc(var(--r) + var(--in) + (74px + var(--x) * 1px) * var(--s));
+  bottom: calc(var(--b) + var(--up) + (92px + var(--y) * 1px) * var(--s));
   width: calc(var(--d) * var(--s) * 1px);
   height: calc(var(--d) * var(--s) * 1px);
+}
+.touch.lefty .btn {
+  right: auto;
+  left: calc(var(--l) + var(--in) + (74px + var(--x) * 1px) * var(--s));
+  transform: translate(-50%, 50%);
+}
+.btn[data-b='heal'] {
+  color: #8ff0b0;
+}
+.btn[data-b='use'] {
+  border-color: #ffe9a0;
+  color: #ffe9a0;
+  box-shadow: 0 0 18px #ffe9a088;
 }
 .keys .btn {
   pointer-events: none;
@@ -229,6 +244,9 @@ canvas {
   bottom: 34px;
   width: 64px;
   height: 64px;
+}
+.keys .btn[data-b='use'] {
+  bottom: 140px;
 }
 .keys .btn kbd {
   display: block;
@@ -243,7 +261,18 @@ canvas {
 .keys #stick {
   display: none !important;
 }
+.nocount #stats {
+  display: none;
+}
+#fade {
+  position: absolute;
+  inset: 0;
+  background: #05080c;
+  opacity: 0;
+  pointer-events: none;
+}
 .title .hud,
+.title .btn,
 .title #menu {
   visibility: hidden;
 }
@@ -323,11 +352,13 @@ dd {
   margin: 0;
   font-size: 18px;
 }
-#panel {
+#panel,
+#saves {
   justify-content: flex-end;
   background: #0b101655;
 }
-#panel > div {
+#panel > div,
+#saves > div {
   width: min(460px, 64vw);
   height: 100%;
   background: var(--panel);
@@ -335,14 +366,19 @@ dd {
   flex-direction: column;
   padding-right: env(safe-area-inset-right);
 }
-#panel header {
+#saves > div {
+  width: min(620px, 86vw);
+}
+#panel header,
+#saves header {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 10px 16px;
   border-bottom: 1px solid #2c3b49;
 }
-#panel header h2 {
+#panel header h2,
+#saves header h2 {
   margin: 0;
   font-size: 22px;
   flex: 1;
@@ -350,12 +386,68 @@ dd {
 #panel #exit {
   padding: 0 16px;
 }
-#panel .go {
+#panel .go,
+#saves .go {
   min-height: 48px;
   font-size: 17px;
   padding: 0 24px;
 }
-#list {
+#tabs {
+  display: flex;
+  border-bottom: 1px solid #2c3b49;
+}
+#tabs button {
+  flex: 1;
+  font: inherit;
+  font-size: 16px;
+  min-height: 48px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--dim);
+}
+#tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--star);
+}
+.hint {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--dim);
+}
+#panel dl {
+  margin-top: 8px;
+}
+.slot {
+  padding: 12px 0;
+  border-bottom: 1px solid #2c3b49;
+}
+.slot p {
+  margin: 0;
+  font-size: 15px;
+}
+.slot b {
+  display: block;
+  font-size: 17px;
+  color: var(--star);
+}
+#note {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+}
+#where {
+  margin: 8px 0 0 !important;
+  font-size: 15px;
+}
+#update {
+  margin-top: 8px;
+}
+#over .acts {
+  justify-content: center;
+}
+#list,
+#saves .scroll {
   overflow-y: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -404,7 +496,10 @@ label.tog {
   gap: 8px;
   margin-top: 10px;
 }
-.acts button {
+.acts button:disabled {
+  opacity: 0.5;
+}
+.acts button:not(.go) {
   font: inherit;
   font-size: 15px;
   min-height: 48px;
@@ -416,6 +511,9 @@ label.tog {
 }
 #out {
   display: none;
+}
+#out,
+#code {
   width: 100%;
   height: 120px;
   margin-top: 10px;
@@ -459,6 +557,9 @@ input:focus-visible {
 
 .go:disabled {
   opacity: 0.6;
+}
+#start .go {
+  padding: 0 22px;
 }
 .go.second {
   background: #1d2935;

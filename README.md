@@ -2,7 +2,7 @@
 
 A solo superhero dungeon crawler that runs in a browser. Made for a phone held sideways, and playable on a laptop. No accounts, no adverts, no purchases, and it works offline once loaded.
 
-**Current stage:** 2, One proper mission. What you can play now is one Vault room with endless waves of robots.
+**Current stage:** 2, One proper mission. What you can play now is a mission of eight connected Vault rooms, with saves, and an endless fight.
 
 ## Running it on a computer
 
@@ -15,6 +15,7 @@ There is no build step, but the game must be served, not opened as a file:
 | Folder | Holds |
 |---|---|
 | `data/` | Every balance number, and the look of things in `looks.json`. Change these, not the code |
+| `data/missions.json` | The rooms: size, doors, where robots come in, and each wave |
 | `src/` | The game's code |
 | `vendor/` | Three.js 0.187.0, minified and unchanged (MIT licence) |
 | `tools/` | Scripts that made the model files. The game does not use them |
@@ -25,3 +26,7 @@ There is no build step, but the game must be served, not opened as a file:
 1. Raise `VERSION` in `sw.js` and `build` in `data/settings.json` to the same number.
 2. If files were added or removed, update the `FILES` list in `sw.js`.
 3. Add a line to `CHANGELOG.md`.
+
+## Changing what a save holds
+
+Saves live in the browser, so players have old ones. In `src/core/saves.js`, raise `VERSION` and add a step to `MIGRATE` that turns the previous version into the new one. Also add any new field to `check`, which decides what is kept.

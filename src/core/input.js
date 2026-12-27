@@ -1,8 +1,10 @@
 // Touch, mouse and keyboard. Everything ends up in I, so the game never needs to know which was used.
 import { S } from './state.js';
+import { DATA } from './data.js';
 import { root, coarse, V, cam } from './scene.js';
 import { $ } from './util.js';
 import { pause, resume } from './flow.js';
+import { closePanel } from '../ui/tuning.js';
 
 const I = {
     mx: 0,
@@ -25,6 +27,7 @@ const I = {
     pvd: 0,
   },
   keys = new Set();
+const INSTANT = ['dodge', 'heal', 'use']; // these act on touch, with nothing to aim
 function setMode(m) {
   if (m === S.mode) return;
   S.mode = m;
@@ -98,8 +101,8 @@ root.addEventListener(
         dy: 0,
       });
       if (k === 'attack') I.fire = true;
-      if (k === 'dodge') press('dodge');
-    } else if (e.clientX < root.clientWidth * 0.48 && stickId === null) {
+      if (INSTANT.includes(k)) press(k);
+    } else if (onStickSide(e.clientX / root.clientWidth) && stickId === null) {
       stickId = e.pointerId;
       sx = e.clientX;
       sy = e.clientY;
@@ -109,6 +112,7 @@ root.addEventListener(
   },
   { passive: false },
 );
+const onStickSide = (x) => (DATA.toggles.lefty ? x > 0.52 : x < 0.48);
 function stickMove(e) {
   let dx = e.clientX - sx,
     dy = e.clientY - sy;
@@ -141,7 +145,7 @@ addEventListener('pointermove', (e) => {
     return;
   }
   const h = held.get(e.pointerId);
-  if (!h || h.b === 'dodge') return;
+  if (!h || INSTANT.includes(h.b)) return;
   const dx = e.clientX - h.sx,
     dy = e.clientY - h.sy,
     m = Math.hypot(dx, dy);
@@ -182,7 +186,7 @@ function up(e) {
   if (h.b === 'attack') {
     I.fire = false;
     I.aim = false;
-  } else if (h.b !== 'dodge') {
+  } else if (!INSTANT.includes(h.b)) {
     I.preview = '';
     if (e.type === 'pointercancel') return;
     if (!h.drag) press(h.b);
@@ -203,15 +207,18 @@ const KEY = {
   Numpad2: 'flash',
   Numpad3: 'well',
   Space: 'dodge',
+  KeyQ: 'heal',
+  KeyE: 'use',
 };
 addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     if (S.state === 'play') pause();
     else if (S.state === 'pause') resume();
+    else closePanel();
     return;
   }
   if (S.state !== 'play') return;
-  if (/^(Key[WASD]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
+  if (/^(Key[WASDQE]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
     e.preventDefault();
     setMode('keys');
   } else return;
@@ -223,12 +230,12 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.code));
 for (const t of ['contextmenu', 'selectstart', 'gesturestart', 'dblclick'])
   document.addEventListener(t, (e) => {
-    if (e.target.id !== 'out') e.preventDefault();
+    if (!e.target.closest?.('textarea')) e.preventDefault(); // long-press must still offer Paste there
   });
 document.addEventListener(
   'touchmove',
   (e) => {
-    if (e.cancelable && (!e.target.closest || !e.target.closest('#list,#start>div'))) e.preventDefault();
+    if (e.cancelable && (!e.target.closest || !e.target.closest('.scroll'))) e.preventDefault();
   },
   { passive: false },
 );

@@ -4,10 +4,11 @@ import { I, mouseGround } from '../core/input.js';
 import { play, buzz } from '../core/audio.js';
 import { hyp, C, lerp, clamp, DT, rnd, TAU } from '../core/util.js';
 import { DATA } from '../core/data.js';
-import { puff, shake, stop, ring, spark } from '../core/fx.js';
+import { puff, shake, stop, ring, spark, number } from '../core/fx.js';
 import { aimDir, pickTarget } from './targeting.js';
 import { combos, hitEnemy, blast } from './damage.js';
 import { collide } from '../world/collision.js';
+import { use } from '../world/mission.js';
 
 function cast(b) {
   if (cd[b] > 0) {
@@ -18,6 +19,8 @@ function cast(b) {
     return;
   }
   I.queue = '';
+  if (b === 'heal') return heal();
+  if (b === 'use') return use();
   if (b === 'dodge') {
     let dx = I.mx,
       dz = I.mz,
@@ -117,6 +120,24 @@ function cast(b) {
     ring(1, w.x, w.z, DATA.well.pullRadius, 1, 0.4, C.gold, 1);
   }
 }
+function heal() {
+  if (H.heals <= 0 || H.hp >= DATA.hero.health) {
+    play('no', 0.5);
+    return;
+  }
+  H.heals--;
+  mend(DATA.healing.amount);
+}
+function mend(amount) {
+  const n = Math.round(Math.min(amount, DATA.hero.health - H.hp));
+  H.hp += n;
+  if (n) number(H.x, 2.1, H.z, n, C.heal, 1.2);
+  ring(1, H.x, H.z, 0.4, 2.6, 0.5, C.heal, 1.2);
+  ring(3, H.x, H.z, 1, 3, 0.6, C.heal, 1);
+  puff(H.x, 0.6, H.z, 26, 4, C.heal, 0.4, 0.7);
+  play('heal');
+  buzz(20);
+}
 function fireSpark() {
   let dx,
     dz,
@@ -201,4 +222,4 @@ function stepWells() {
   }
 }
 
-export { cast, fireSpark, stepWells };
+export { cast, mend, fireSpark, stepWells };

@@ -1,69 +1,66 @@
-// The room: Vault walls, doors, columns and floor, laid out from the numbers in data/missions.json.
+// The rooms: Vault walls, doors, columns and floor, laid out from the numbers in data/missions.json.
+// Hatches are where robots come in. Doors are where the hero goes through.
 import { DATA } from '../core/data.js';
-import { scene } from '../core/scene.js';
+import { scene, matte } from '../core/scene.js';
 import { loadPicture } from '../core/pack.js';
 import { builder, floor } from './build.js';
+import * as T from '../../vendor/three-0.187.0.min.js';
 
-const L = DATA.looks.vault;
-{
-  const { w, d, pillars, pillarR } = DATA.room,
+const L = DATA.looks.vault,
+  tiles = await loadPicture('floor.webp');
+function build(room) {
+  const { w, d, pillars, pillarR, props = [] } = room,
+    group = new T.Group(),
     b = builder(),
     gap = L.wallDepth;
   let turnOf = 0;
   // fills a straight run with wall pieces, stretched slightly so they always fit
   const run = (from, to, put) => {
+    if (to - from < 0.1) return;
     const n = Math.max(1, Math.round((to - from) / 4)),
       each = (to - from) / n;
     for (let i = 0; i < n; i++) put(L.walls[turnOf++ % L.walls.length], from + each * (i + 0.5), each / 4);
   };
-  // one side of the room: walls between the doors, and a doorway at each door
-  const side = (from, to, doorsAt, put) => {
+  // one side of the room: walls between the openings, and a doorway at each opening
+  const side = (from, to, openings, put) => {
     let a = from;
-    for (const x of doorsAt) {
+    for (const [x, door] of openings) {
       run(a, x - 2, put);
-      put('doorway', x, 1);
+      put('doorway', x, 1, door);
       a = x + 2;
     }
     run(a, to, put);
   };
-  const on = (test) => doors().filter(test);
+  const on = (which) =>
+    [
+      ...room.hatches.filter(([s]) => s === which).map(([, at]) => [at, false]),
+      ...(room.doors || []).filter((q) => q.side === which).map((q) => [q.at, true]),
+    ].sort((p, q) => p[0] - q[0]);
   const zFar = -d / 2 - gap,
     xSide = w / 2 + gap;
-  side(
-    -xSide,
-    xSide,
-    on(([, z]) => z < -d / 2 + 2)
-      .map(([x]) => x)
-      .sort((p, q) => p - q),
-    (n, x, s) => {
-      b.add(n, x, 0, zFar, 0, s, 1, 1);
-      if (n !== 'doorway') return;
-      b.box(3, 3, 0.1, '#080b0f', x, 1.5, zFar - 0.95);
-      b.box(2.5, 0.12, 0.1, L.dangerLight, x, 3.3, zFar + 0.34, 0, 1);
-    },
-  );
+  side(-xSide, xSide, on('far'), (n, x, s, door) => {
+    b.add(n, x, 0, zFar, 0, s, 1, 1);
+    if (n !== 'doorway') return;
+    b.box(3, 3, 0.1, '#080b0f', x, 1.5, zFar - 0.95);
+    if (door) return;
+    b.box(2.5, 0.12, 0.1, L.dangerLight, x, 3.3, zFar + 0.34, 0, 1);
+  });
   for (const k of [-1, 1])
-    side(
-      zFar,
-      d / 2 + gap,
-      on(([x, z]) => Math.sign(x) === k && Math.abs(x) > w / 2 - 2 && Math.abs(z) < d / 2 - 2).map(
-        ([, z]) => z,
-      ),
-      (n, z, s) => {
-        b.add(n, k * xSide, 0, z, (-k * Math.PI) / 2, s, 1, 1);
-        if (n !== 'doorway') return;
-        b.box(0.1, 3, 3, '#080b0f', k * (xSide + 0.95), 1.5, z);
-        b.box(0.1, 0.12, 2.5, L.dangerLight, k * (xSide - 0.34), 3.3, z, 0, 1);
-      },
-    );
+    side(zFar, d / 2 + gap, on(k < 0 ? 'left' : 'right'), (n, z, s, door) => {
+      b.add(n, k * xSide, 0, z, (-k * Math.PI) / 2, s, 1, 1);
+      if (n !== 'doorway') return;
+      b.box(0.1, 3, 3, '#080b0f', k * (xSide + 0.95), 1.5, z);
+      if (door) return;
+      b.box(0.1, 0.12, 2.5, L.dangerLight, k * (xSide - 0.34), 3.3, z, 0, 1);
+    });
   /* the near side is only a low kerb, so nothing hides the hero */
   const near = d / 2 + gap;
   let a = -xSide;
-  for (const x of [...on(([, z]) => z > d / 2 - 2).map(([x]) => x), Infinity]) {
+  for (const [x, door] of [...on('near'), [Infinity]]) {
     const end = Math.min(x - 1.7, xSide);
     b.box(end - a, 0.5, 0.7, '#66737f', (a + end) / 2, 0.25, near);
     b.box(end - a, 0.08, 0.8, '#aab6c0', (a + end) / 2, 0.52, near);
-    if (x < Infinity) b.box(3.2, 0.08, 0.2, L.dangerLight, x, 0.06, near, 0, 1);
+    if (x < Infinity && !door) b.box(3.2, 0.08, 0.2, L.dangerLight, x, 0.06, near, 0, 1);
     a = x + 1.7;
   }
   /* skirting between floor and wall, with vents and pipes for scale */
@@ -76,10 +73,17 @@ const L = DATA.looks.vault;
     b.add('core', x, 0.36, z, 0.3, 1.45, 1.25, 1.45, L.coolLight);
     b.box(0.75, 0.1, 0.75, L.coolLight, x, 1.12, z, 0.3, 1);
   }
-  scene.add(b.mesh());
+  for (const [name, x, z, turn, scale] of props) b.add(name, x, 0, z, (turn * Math.PI) / 180, scale);
+  const st = room.station;
+  if (st) {
+    const c = st.kind === 'heal' ? L.healLight : L.onLight;
+    b.add('base', st.x, 0, st.z, 0, 0.75, 0.8, 0.75, c);
+    b.add('vessel', st.x, 0.24, st.z, 0, 2.2, 2, 2.2, c);
+  }
+  group.add(b.mesh());
 
-  scene.add(
-    floor(w, d, await loadPicture('floor.webp'), (g, m, h) => {
+  group.add(
+    floor(w, d, tiles, (g, m, h) => {
       const W = w * m;
       g.fillStyle = L.floorLight;
       g.fillRect(0, 0, W, h);
@@ -106,23 +110,83 @@ const L = DATA.looks.vault;
         g.fillRect(0, 0, W, h);
       }
       pool(0, 0, 9, L.floorPool);
-      for (const [x, z] of doors()) pool(x * 1.04, z * 1.06, 3.4, L.dangerLight + '90');
+      for (const [x, z] of places(room)) pool(x * 1.04, z * 1.06, 3.4, L.dangerLight + '90');
       for (const [x, z] of pillars) {
         pool(x, z, 3, L.coolLight + 'a0');
         pool(x, z, pillarR * 1.5, '#0c1117c0');
       }
+      for (const [, x, z, , , size] of props) pool(x, z, size * 1.9, '#0c1117a0');
     }),
   );
-}
-function doors() {
-  const { w, d } = DATA.room;
-  return [
-    [-9, -d / 2 + 1],
-    [9, -d / 2 + 1],
-    [w / 2 - 1, 0],
-    [-w / 2 + 1, 0],
-    [0, d / 2 - 1],
-  ];
+
+  /* doors: gates that drop when the room is clear, and lights that change with them */
+  let gates = null,
+    shut = null,
+    open = null;
+  if (room.doors) {
+    const g = builder(),
+      lights = [builder(), builder()];
+    for (const q of room.doors) {
+      const [x, z, ox, oz] = doorAt(room, q),
+        turn = Math.atan2(-ox, -oz),
+        wx = x + ox * gap,
+        wz = z + oz * gap;
+      const colour = q.heal ? L.healLight : q.on ? L.onLight : L.backLight;
+      if (q.side === 'near') g.box(3.2, 0.9, 0.3, '#59656f', wx, 0.45, wz);
+      else g.add('door', wx, 0, wz, turn, 1.12);
+      lights.forEach((l, i) => {
+        const c = i ? colour : L.dangerLight;
+        if (q.side === 'near') l.box(3.2, 0.1, 0.4, c, wx, i ? 0.06 : 0.96, wz);
+        else l.box(2.5, 0.14, 0.12, c, wx - ox * 0.36, 3.3, wz - oz * 0.36, turn);
+      });
+    }
+    gates = g.mesh();
+    [shut, open] = lights.map((l) => l.mesh(matte));
+    group.add(gates, shut, open);
+  }
+  group.visible = false;
+  scene.add(group);
+  return { group, gates, shut, open, down: 0 };
 }
 
-export { doors };
+// where robots arrive, just inside each hatch
+function places({ w, d, hatches }) {
+  return hatches.map(([side, at]) =>
+    side === 'far'
+      ? [at, -d / 2 + 1]
+      : side === 'near'
+        ? [at, d / 2 - 1]
+        : [side === 'left' ? -w / 2 + 1 : w / 2 - 1, at],
+  );
+}
+const hatches = () => places(DATA.room);
+// the middle of a door on the edge of the floor, and the direction out through it
+function doorAt({ w, d }, { side, at }) {
+  if (side === 'far') return [at, -d / 2, 0, -1];
+  if (side === 'near') return [at, d / 2, 0, 1];
+  return side === 'left' ? [-w / 2, at, -1, 0] : [w / 2, at, 1, 0];
+}
+
+// Rooms are built the first time they are seen, then kept.
+const built = new Map();
+let shown = null;
+function showRoom(room, isOpen = true) {
+  DATA.room = room;
+  if (!built.has(room)) built.set(room, build(room));
+  if (shown) shown.group.visible = false;
+  shown = built.get(room);
+  shown.group.visible = true;
+  shown.down = isOpen ? 1 : 0;
+  gates(isOpen, 0);
+}
+function gates(isOpen, dt) {
+  if (!shown?.gates) return;
+  shown.down = Math.max(0, Math.min(1, shown.down + ((isOpen ? 1 : -1) * dt) / DATA.doors.gate));
+  shown.gates.visible = shown.down < 1;
+  shown.gates.scale.y = Math.max(0.01, 1 - shown.down);
+  shown.open.visible = isOpen;
+  shown.shut.visible = !isOpen;
+}
+showRoom(DATA.arena);
+
+export { hatches, doorAt, showRoom, gates };

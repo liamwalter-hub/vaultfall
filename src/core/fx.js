@@ -5,7 +5,7 @@ import { DATA } from './data.js';
 import { rnd, TAU, C, clamp } from './util.js';
 import { fx, S } from './state.js';
 
-/* ground effects: shadows, rings, markers and aim lines, all in one draw call */
+/* ground effects: shadows, rings, markers, aim lines, arrows (8) and crosses (9), all in one draw call */
 const G = 220,
   prem = {
     transparent: true,
@@ -27,7 +27,9 @@ const decMat = new T.ShaderMaterial({
   ...prem,
   vertexShader: `attribute vec4 aCol,aDat;varying vec4 c,d;varying vec2 p;void main(){c=aCol;d=aDat;p=vec2(position.x,-position.z);gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}`,
   fragmentShader: `varying vec4 c,d;varying vec2 p;void main(){float r=length(p),a=0.,k=d.x,t=d.y;
- if(k>5.5){float e=smoothstep(.8,.95,abs(p.x));a=(.22+e*.7)*(k>6.5?step(.45,fract(p.y*4.+.2)):1.)*smoothstep(1.,.7,p.y);}
+ if(k>8.5){a=max(step(abs(p.x),.2)*step(abs(p.y),.7),step(abs(p.y),.2)*step(abs(p.x),.7));}
+ else if(k>7.5){float q=p.y+abs(p.x)*.8;a=smoothstep(.1,.2,q)*smoothstep(.8,.7,q)*step(abs(p.x),.85);}
+ else if(k>5.5){float e=smoothstep(.8,.95,abs(p.x));a=(.22+e*.7)*(k>6.5?step(.45,fract(p.y*4.+.2)):1.)*smoothstep(1.,.7,p.y);}
  else{if(r>1.)discard;
  if(k<.5)a=smoothstep(1.,.35,r);
  else if(k<1.5)a=smoothstep(.55,.93,r)*smoothstep(1.,.95,r)*(1.-t);

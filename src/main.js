@@ -4,9 +4,12 @@ import { measure, stats } from './ui/perf.js';
 import { S, W, H, en, cd, wells, shots, flares } from './core/state.js';
 import { DT, $ } from './core/util.js';
 import { step } from './core/step.js';
-import { releaseAll, setMode, I, press } from './core/input.js';
+import { setMode, I, press } from './core/input.js';
 import { draw } from './core/draw.js';
-import { begin, resume, pause, reset, exit, toTitle } from './core/flow.js';
+import { beginEndless, again, pause, reset, exit, toTitle, defeated } from './core/flow.js';
+import { openSaves, saves } from './core/saves.js';
+import { M, keep } from './world/mission.js';
+import { refreshTitle } from './ui/title.js';
 import { resize, root, canvas, coarse, R } from './core/scene.js';
 import { applied } from './ui/tuning.js';
 import { spawn } from './entities/enemies.js';
@@ -20,7 +23,8 @@ function frame(t) {
   const gap = 1000 / (DATA.toggles.saver ? 30 : 60);
   if (t < due - 2) return;
   due = Math.max(due + gap, t - gap * 0.5);
-  if (!prev) {
+  if (!prev || S.skip) {
+    S.skip = false;
     prev = t;
     return;
   }
@@ -43,28 +47,27 @@ function frame(t) {
   }
   if (S.state === 'down') {
     S.downT -= dt;
-    if (S.downT <= 0) {
-      S.state = 'over';
-      $('#sum').textContent =
-        `Wave ${W.n}, ${W.kills} beaten, ${W.flares} Flare${W.flares === 1 ? '' : 's'}. Last hit: ${S.lastHit}.`;
-      $('#over').classList.add('on');
-      releaseAll();
-    }
+    if (S.downT <= 0) defeated();
   }
   draw(S.state === 'play' ? Math.min(1, S.acc / DT) : 1, dt);
   stats();
 }
-$('#go').onclick = begin;
-$('#again').onclick = begin;
-$('#resume').onclick = resume;
+$('#endless').onclick = beginEndless;
+$('#again').onclick = again;
+$('#overTitle').onclick = toTitle;
 $('#menu').onclick = pause;
 $('#exit').onclick = exit;
 $('#back').onclick = toTitle;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) leaving();
 });
+// Android may close a hidden page without warning, so save on the way out
+function leaving() {
+  pause();
+  keep();
+}
 addEventListener('blur', pause);
-addEventListener('pagehide', pause);
+addEventListener('pagehide', leaving);
 addEventListener('resize', resize);
 new ResizeObserver(resize).observe(root);
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -76,9 +79,9 @@ reset();
 applied();
 resize();
 requestAnimationFrame(frame);
-$('#go').textContent = 'Fight';
-$('#go').disabled = false;
-$('#ver').textContent = 'Version ' + DATA.build;
+await openSaves();
+refreshTitle();
+$('#go').disabled = $('#endless').disabled = false;
 
 // used by the automatic tests
 window.VF = {
@@ -99,4 +102,6 @@ window.VF = {
   reset,
   alive,
   info: R.info,
+  M,
+  saves,
 };

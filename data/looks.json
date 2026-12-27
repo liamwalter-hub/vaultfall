@@ -35,7 +35,10 @@
       "wallDepth": 0.55,
       "walls": ["wall1", "wallLights", "wall2", "wall3", "wallWindow", "wall5", "wall4", "wallLights"],
       "dangerLight": "#ff5a2c",
-      "coolLight": "#9fd0f5"
+      "coolLight": "#9fd0f5",
+      "onLight": "#ffc63d",
+      "backLight": "#7f98ab",
+      "healLight": "#5fe08a"
     }
   }
 }

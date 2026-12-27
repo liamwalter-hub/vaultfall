@@ -13,7 +13,7 @@ function clearShot(x0, z0, x1, z1, pad = 0.2) {
   return true;
 }
 function collide(o, r) {
-  const { w, d, pillars, pillarR } = DATA.room;
+  const { w, d, pillars, pillarR, props = [], station } = DATA.room;
   let hit = false;
   o.x = clamp(o.x, -w / 2 + r, w / 2 - r);
   o.z = clamp(o.z, -d / 2 + r, d / 2 - r);
@@ -29,7 +29,33 @@ function collide(o, r) {
       hit = true;
     }
   }
+  // crates and machines along the walls: they block walking, but are too low or too far aside to block shots
+  for (const [, x, z, , , size] of props) if (against(o, x, z, size + r, w, d)) hit = true;
+  if (station && bump(o, station.x, station.z, station.size + r)) hit = true;
   return hit;
+}
+// A prop stands with its back to the nearest wall. Anyone who lands behind it, by Flashstep or a knock,
+// is brought round to the front, so nobody can be trapped there.
+function against(o, x, z, near, w, d) {
+  const alongX = d / 2 - Math.abs(z) < w / 2 - Math.abs(x), // backed by the far or near wall
+    side = alongX ? o.x - x : o.z - z;
+  if (Math.abs(side) >= near) return false;
+  const k = alongX ? 'z' : 'x',
+    at = alongX ? z : x,
+    inward = -Math.sign(at),
+    front = at + inward * Math.sqrt(near * near - side * side);
+  if ((o[k] - front) * inward >= 0) return false;
+  o[k] = front;
+  return true;
+}
+function bump(o, x, z, near) {
+  const dx = o.x - x,
+    dz = o.z - z,
+    m = hyp(dx, dz) || 0.001;
+  if (m >= near) return false;
+  o.x = x + (dx / m) * near;
+  o.z = z + (dz / m) * near;
+  return true;
 }
 
 export { clearShot, collide };

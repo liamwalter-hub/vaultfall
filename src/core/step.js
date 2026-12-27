@@ -7,8 +7,10 @@ import { combos, stepFlares } from '../combat/damage.js';
 import { stepShots, stepOrbs } from '../entities/projectiles.js';
 import { stepCrowd } from '../entities/enemies.js';
 import { stepWaves } from '../world/waves.js';
+import { M, stepMission } from '../world/mission.js';
 
 function step() {
+  if (M.run && stepMission()) return; // between rooms, everything waits
   S.clock += DT;
   W.time += DT;
   stepHero();
