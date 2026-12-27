@@ -1,9 +1,11 @@
 // Health bar, wave text and power buttons.
 import { $, clamp } from '../core/util.js';
-import { H, W, S, cd, cdMax } from '../core/state.js';
+import { H, W, S, cd } from '../core/state.js';
 import { DATA } from '../core/data.js';
 import { btn } from '../core/input.js';
 import { M } from '../world/mission.js';
+import { most, need } from '../core/levels.js';
+import { buttons } from './loadout.js';
 
 const hpEl = $('#hp'),
   hpI = $('#hp i'),
@@ -13,25 +15,59 @@ const hpEl = $('#hp'),
   statsEl = $('#stats'),
   fadeEl = $('#fade'),
   healEl = btn.heal.el,
-  useEl = btn.use.el;
+  useEl = btn.use.el,
+  tipEl = $('#tip'),
+  xpEl = $('#xp'),
+  xpI = $('#xp i'),
+  levelEl = $('#level'),
+  SLOTS = ['p0', 'p1', 'p2', 'dodge'];
 let oh = -1,
   ow = '',
   ohv = -1,
   of = 0,
   oc = -1,
-  on = null;
+  on = null,
+  ox = -1,
+  ol = -1,
+  tipT = 0;
+const tips = [];
 function say(t) {
   callEl.textContent = t;
   callEl.classList.remove('on');
   void callEl.offsetWidth;
   callEl.classList.add('on');
 }
+// a sentence of help, shown for a few seconds; several wait their turn
+function tip(text) {
+  tips.push(text);
+}
+function hushTips() {
+  tips.length = tipT = 0;
+  tipEl.classList.remove('on');
+}
+function showTips(dt) {
+  if (S.state !== 'play' || (tipT -= dt) > 0) return;
+  if (tipT > -0.4) return tipEl.classList.remove('on'); // a short gap between one and the next
+  if (!tips.length) return;
+  tipEl.textContent = tips.shift();
+  tipEl.classList.add('on');
+  tipT = DATA.feel.tipTime;
+}
 function hud(dt, pulled) {
-  const h = clamp(H.hp / DATA.hero.health, 0, 1);
+  buttons();
+  showTips(dt);
+  const h = clamp(H.hp / most(), 0, 1);
   if (h !== oh) {
     oh = h;
     hpI.style.transform = `scaleX(${h})`;
     hpEl.classList.toggle('low', h < 0.3);
+  }
+  const x = !M.run ? 0 : H.level < DATA.levels.cap ? Math.floor((H.xp / need(H.level)) * 200) / 200 : 1;
+  if (x !== ox) xpI.style.transform = `scaleX(${(ox = x)})`;
+  const l = M.run ? H.level : 0;
+  if (l !== ol) {
+    levelEl.textContent = ol = l;
+    levelEl.hidden = xpEl.hidden = !l;
   }
   const w = !M.run
     ? W.n
@@ -54,10 +90,12 @@ function hud(dt, pulled) {
   }
   const near = !!M.run && M.near;
   if (near !== on) useEl.hidden = !(on = near);
-  for (const k in cd) {
-    const b = btn[k],
+  for (const p of SLOTS) {
+    const k = p === 'dodge' ? p : H.slots[p[1]];
+    if (!k) continue;
+    const b = btn[p],
       c = Math.max(0, cd[k]),
-      q = Math.ceil((c / cdMax[k]()) * 40) / 40,
+      q = Math.ceil((c / DATA[k].cooldown) * 40) / 40,
       t = c > 0 ? (c < 1 ? c.toFixed(1) : String(Math.ceil(c))) : '';
     if (q !== b.q) {
       b.q = q;
@@ -68,12 +106,24 @@ function hud(dt, pulled) {
       b.cool = c > 0;
       b.el.classList.toggle('cool', b.cool);
     }
+    const cb = k === 'nova' && pulled && c <= 0;
+    if (cb !== b.combo) {
+      b.combo = cb;
+      b.el.classList.toggle('combo', cb);
+    }
   }
-  const cb = pulled && cd.nova <= 0;
-  if (cb !== btn.nova.combo) {
-    btn.nova.combo = cb;
-    btn.nova.el.classList.toggle('combo', cb);
+  if (H.ult) {
+    // fills up as it charges, then empties during the flight
+    const b = btn.ult,
+      full = H.charge >= 1,
+      q = Math.ceil((H.fly > 0 ? 1 - H.fly / DATA[H.ult].duration : 1 - H.charge) * 40) / 40;
+    if (q !== b.q) b.el.style.setProperty('--cd', (b.q = q));
+    if (full !== b.combo) {
+      b.combo = full;
+      b.el.classList.toggle('combo', full);
+      b.el.classList.toggle('cool', !full);
+    }
   }
 }
 
-export { statsEl, say, hud };
+export { statsEl, say, tip, hushTips, hud };

@@ -1,11 +1,20 @@
 // Three save slots on this device, each with a backup of the save before it, plus export and import.
 import { DATA } from './data.js';
 import { clamp } from './util.js';
+import { SET, healthAt, scale, tidy } from './levels.js';
 
-const VERSION = 1, // raise this when the format changes, and add a step to MIGRATE
+const VERSION = 2, // raise this when the format changes, and add a step to MIGRATE
   SLOTS = [1, 2, 3],
   // MIGRATE[n] turns a version n save into version n + 1
-  MIGRATE = {},
+  MIGRATE = {
+    // Before levels existed, everyone had the first three powers. Start old heroes where the third unlocks,
+    // so nobody loses one, with the same share of their health.
+    1: (s) => {
+      const level = Math.max(...SET.powers.slice(0, 3).map((id) => DATA[id].unlock)),
+        up = (r) => (isMap(r) ? { ...r, hp: r.hp * scale(level) } : r);
+      return { ...s, hero: { ...(isMap(s.hero) ? s.hero : {}), level, xp: 0 }, mission: up(s.mission) };
+    },
+  },
   TAG = 'VAULTFALL';
 
 const blank = () => ({
@@ -13,7 +22,7 @@ const blank = () => ({
   saved: 0,
   played: 0,
   hero: { name: '', origin: 'cosmic', sets: ['starfire'], level: 1, xp: 0 },
-  loadout: { powers: ['nova', 'flash', 'well'], ultimate: null, branches: {} },
+  loadout: { powers: tidy([], 1), ultimate: null, branches: {} },
   gear: { equipped: {}, bag: [] },
   scrap: 0,
   ship: { crew: [], upgrades: [] },
@@ -47,15 +56,18 @@ function check(raw) {
     scrap: num(s.scrap, 0, 1e9, 0),
     ship: part('ship'),
     story: part('story'),
-    mission: checkRun(s.mission),
+    mission: null,
   };
-  out.hero.level = Math.round(num(out.hero.level, 1, 30, 1));
+  out.hero.level = Math.round(num(out.hero.level, 1, DATA.levels.cap, 1));
   out.hero.xp = num(out.hero.xp, 0, 1e9, 0);
+  out.loadout.powers = tidy(out.loadout.powers, out.hero.level);
+  if (!isMap(out.story.flags)) out.story.flags = {};
+  out.mission = checkRun(s.mission, healthAt(out.hero.level));
   out.story.missionsDone = words(out.story.missionsDone);
   return out;
 }
 // A mission that no longer matches the game's rooms is dropped, and the rest of the save is kept.
-function checkRun(r) {
+function checkRun(r, health) {
   const rooms = DATA.mission.rooms,
     real = (id) => typeof id === 'string' && Object.hasOwn(rooms, id);
   if (!isMap(r) || r.id !== DATA.mission.id || !real(r.room)) return null;
@@ -70,8 +82,9 @@ function checkRun(r) {
   return {
     id: r.id,
     ...place(r),
-    hp: num(r.hp, 1, DATA.hero.health, DATA.hero.health),
+    hp: num(r.hp, 1, health, health),
     heals: Math.round(num(r.heals, 0, DATA.healing.charges, 0)),
+    charge: num(r.charge, 0, 1, 0),
     time: num(r.time, 0, 1e9, 0),
     kills: count(r.kills),
     flares: count(r.flares),

@@ -1,13 +1,38 @@
 // Draws one frame, smoothing between game steps.
 import { lerp, clamp, C } from './util.js';
-import { H, S, en, cd, wells, fx, bolts, shots, orbs } from './state.js';
-import { fxBegin, decal, glyph, cell, sphere, beam, stepParticles, drawNumbers, fxEnd } from './fx.js';
+import { H, S, en, cd, wells, fx, bolts, shots, orbs, coronas, comets } from './state.js';
+import {
+  fxBegin,
+  decal,
+  glyph,
+  cell,
+  sphere,
+  flames,
+  beam,
+  stepParticles,
+  drawNumbers,
+  fxEnd,
+} from './fx.js';
 import { DATA } from './data.js';
 import { I } from './input.js';
 import { cam, glow, put, done, R, scene } from './scene.js';
-import { hero, heroMat, rig, hands, crowd, robots, boltM, shotM, orbM } from '../entities/models.js';
+import {
+  hero,
+  heroMat,
+  rig,
+  hands,
+  crowd,
+  robots,
+  plateM,
+  droneM,
+  boltM,
+  shotM,
+  orbM,
+} from '../entities/models.js';
 import { robotPose } from '../entities/robotpose.js';
 import { hud } from '../ui/hud.js';
+import { guarded } from '../combat/damage.js';
+import { cometAt } from '../combat/starfire.js';
 import { M } from '../world/mission.js';
 import { doorAt, gates } from '../world/room.js';
 
@@ -41,7 +66,8 @@ function draw(al, dt) {
   /* hero */
   const still = S.freeze > 0 ? 0 : sim; // everyone holds their pose during a hit freeze
   hero.visible = !H.dead;
-  hero.position.set(hx, 0, hz);
+  S.lift = lerp(S.lift, H.fly > 0.25 ? DATA.super.height : 0, 1 - Math.exp(-9 * still));
+  hero.position.set(hx, S.lift + (H.fly > 0 ? Math.sin(now * 5) * 0.06 : 0), hz);
   hero.rotation.set(rig.step(still), H.a, 0);
   heroMat.emissive.setHex(0xffffff);
   heroMat.userData.u.uRim.value.set(
@@ -55,7 +81,12 @@ function draw(al, dt) {
       sphere(m[12], m[13], m[14], 0.13 + p * 0.1, C.star, 0.75 + p * 0.6);
     }
   }
-  glow.position.set(hx, 2, hz);
+  if (H.fly > 0 && !H.dead) {
+    sphere(hx, S.lift + 1, hz, 1.25, C.gold, 0.4);
+    sphere(hx, S.lift + 1, hz, 1.05, C.star, 0.3);
+    decal(4, hx, hz, 1.5, 1.5, now * 4, C.gold, 0.8);
+  }
+  glow.position.set(hx, 2 + S.lift, hz);
   glow.intensity = DATA.toggles.flashes ? 26 + clamp(S.beamT * 90, 0, 22) + S.trauma * 18 : 26;
   /* shadows first, so everything else sits on top */
   if (!H.dead) {
@@ -81,24 +112,23 @@ function draw(al, dt) {
   }
   if (M.run) guide(hx, hz, sim);
   /* enemies */
-  let c0 = 0,
-    c1 = 0,
-    c2 = 0,
+  const count = { swarmer: 0, shooter: 0, bruiser: 0 };
+  let plates = 0,
+    drones = 0,
     pulled = false;
   for (const e of en) {
     if (!e.on) continue;
     const x = lerp(e.px, e.x, al),
       z = lerp(e.pz, e.z, al),
-      m = crowd[e.k],
-      n = e.k === 'swarmer' ? c0++ : e.k === 'shooter' ? c1++ : c2++;
+      look = e.k === 'support' ? DATA.looks.robots.support : robots[e.k].look;
     let s = clamp(1 - e.born / 0.4, 0.05, 1),
       sy = s,
       t = 0,
-      look = robots[e.k].look,
       y = look.hover && look.hover + Math.sin(now * 3 + e.i) * 0.08,
       r = 1,
       g = 1,
       b = 1;
+    if (look.tone) [r, g, b] = look.tone;
     if (e.pull > 0) pulled = true;
     if (e.st === 'wind') {
       const w = 1 - e.t / e.D.windUp;
@@ -127,6 +157,21 @@ function draw(al, dt) {
           0.4,
         );
       if (e.k === 'swarmer') decal(1, x, z, 1, 1, 0, C.danger, 0.9);
+      if (e.k === 'shield') {
+        // the bash goes straight ahead, as far as the lunge carries it
+        const L = (e.D.lungeSpeed * e.D.lungeTime + e.D.radius) / 2;
+        decal(
+          6,
+          x + Math.sin(e.a) * L,
+          z + Math.cos(e.a) * L,
+          0.6,
+          L,
+          e.a + Math.PI,
+          C.danger,
+          0.4 + w * 0.6,
+        );
+      }
+      if (e.k === 'support') decal(1, x, z, e.D.reach * w, e.D.reach * w, 0, C.ward, 0.35 + w * 0.5);
     } else if (e.st === 'act') {
       t = e.k === 'bruiser' ? 0.5 : 0.25;
       r = 2.6;
@@ -138,19 +183,62 @@ function draw(al, dt) {
       g += 0.35;
     }
     if (e.flash > 0 && DATA.toggles.flashes) r = g = b = 9;
-    robotPose(e, n, still);
+    if (e.ward > 0) sphere(x, y + e.D.height * 0.4, z, e.D.height * 0.48 + 0.1, C.ward, 0.85);
+    if (e.hp < e.max && e.D.health >= 40) {
+      const p = clamp(e.hp / e.max, 0, 1),
+        h = e.D.height + 0.15;
+      glyph(x, h, z, 0, 0, 1.5, 0.2, cell.bar, C.dark, 0.75);
+      glyph(x, h, z, -0.72 * (1 - p), 0, 1.44 * p, 0.13, cell.bar, C.danger, 1);
+    }
     s *= look.scale;
+    if (e.k === 'support') {
+      // turns faster as it gets ready to shield the others
+      put(
+        droneM,
+        drones,
+        x,
+        y,
+        z,
+        now * 1.6 + e.i + (e.st === 'wind' ? (1 - e.t / e.D.windUp) * 9 : 0),
+        s,
+        sy * look.scale,
+        s,
+        t,
+      );
+      droneM.instanceColor.setXYZ(drones++, r, g, b);
+      decal(4, x, z, 0.95, 0.95, now * 1.5, C.ward, 0.9);
+      continue;
+    }
+    if (e.k === 'shield') {
+      // held in front; swung out to the side while it is open
+      const up = guarded(e),
+        a = e.a + (up ? 0 : 1.5),
+        far = up ? (e.st === 'act' ? 1.1 : e.st === 'wind' ? 0.65 : 0.85) : 0.75,
+        q = up ? 1 : 0.45;
+      put(
+        plateM,
+        plates,
+        x + Math.sin(a) * far * s * 0.75,
+        up ? 0.95 : 0.7,
+        z + Math.cos(a) * far * s * 0.75,
+        a,
+        s * 0.75,
+        s * 0.75,
+        s * 0.75,
+        up ? 0 : 0.5,
+      );
+      plateM.instanceColor.setXYZ(plates++, r * q, g * q, b * q);
+      if (up) decal(4, x, z, 1.25, 1.25, e.a, C.danger, 0.35);
+    }
+    const m = crowd[e.k],
+      n = count[look.body || e.k]++;
+    robotPose(e, n, still);
     put(m, n, x, y, z, e.a, s, sy * look.scale, s, t);
     m.instanceColor.setXYZ(n, r, g, b);
-    if (e.hp < e.max && e.max > 50) {
-      const p = clamp(e.hp / e.max, 0, 1);
-      glyph(x, 2.75, z, 0, 0, 1.5, 0.2, cell.bar, C.dark, 0.75);
-      glyph(x, 2.75, z, -0.72 * (1 - p), 0, 1.44 * p, 0.13, cell.bar, C.danger, 1);
-    }
   }
-  done(crowd.swarmer, c0, crowd.swarmer.instanceColor, robots.swarmer.anim);
-  done(crowd.shooter, c1, crowd.shooter.instanceColor, robots.shooter.anim);
-  done(crowd.bruiser, c2, crowd.bruiser.instanceColor, robots.bruiser.anim);
+  for (const k in count) done(crowd[k], count[k], crowd[k].instanceColor, robots[k].anim);
+  done(plateM, plates, plateM.instanceColor);
+  done(droneM, drones, droneM.instanceColor);
   if (S.mode === 'touch' && H.target && H.target.on && !H.dead)
     decal(
       4,
@@ -192,6 +280,21 @@ function draw(al, dt) {
       );
       decal(3, hx + x * L, hz + z * L, 1.2, 1.2, 0, C.gold, 0.8);
     }
+    if (b === 'corona') decal(1, hx, hz, DATA.corona.radius, DATA.corona.radius, 0, col, 0.9);
+    if (b === 'comet') {
+      const L = DATA.comet.range * I.pvd;
+      decal(
+        1,
+        hx + x * L,
+        hz + z * L,
+        DATA.comet.radius,
+        DATA.comet.radius,
+        0,
+        cd[b] > 0 ? C.dim : C.gold,
+        0.9,
+      );
+      decal(3, hx + x * L, hz + z * L, 1.2, 1.2, 0, C.gold, 0.8);
+    }
   } else if (I.aim && S.state === 'play')
     decal(6, hx + I.ax * 3.5, hz + I.az * 3.5, 0.14, 3.5, Math.atan2(I.ax, I.az) + Math.PI, C.star, 0.6);
   /* power effects */
@@ -204,6 +307,26 @@ function draw(al, dt) {
     const pul = 0.5 + Math.sin(S.clock * 14) * 0.05 + (1 - w.t / DATA.well.duration) * 0.25;
     sphere(w.x, 1.1, w.z, pul * 0.6, C.white, 2);
     sphere(w.x, 1.1, w.z, pul * 1.4, C.gold, 1);
+  }
+  for (const c of coronas) {
+    if (!c.on) continue;
+    const D = DATA.corona,
+      k = clamp((D.duration - c.t) * 5, 0, 1),
+      fade = clamp(c.t * 3, 0, 1),
+      r = D.radius * k;
+    decal(5, c.x, c.z, r, r, 0, C.ember, 0.25 * fade, S.clock % 100);
+    decal(1, c.x, c.z, r * 1.06, r * 1.06, 0, C.ember, 0.7 * fade);
+    flames(c.x, c.z, r, 1.5, S.clock % 100, fade);
+  }
+  for (const c of comets) {
+    if (!c.on) continue;
+    const r = DATA.comet.radius,
+      k = 1 - c.t / DATA.comet.delay,
+      [x, y, z] = cometAt(c);
+    decal(4, c.x, c.z, r, r, k * 2, C.gold, 0.95);
+    decal(3, c.x, c.z, r * k, r * k, 0, C.gold, 0.9);
+    sphere(x, y, z, 0.5, C.white, 2);
+    sphere(x, y, z, 1, C.gold, 1);
   }
   for (const f of fx) {
     if (f.t <= 0) continue;
@@ -218,8 +341,8 @@ function draw(al, dt) {
     m.visible = S.beamT > 0;
     if (m.visible) {
       const t = S.beamT / 0.3;
-      m.position.set(S.beamX, 0.95, S.beamZ);
-      m.rotation.y = S.beamA;
+      m.position.set(S.beamX, 0.95 + S.beamY, S.beamZ);
+      m.rotation.set(Math.atan(S.beamY / DATA.nova.length), S.beamA, 0);
       m.scale.set(m.userData.w * t, m.userData.w * t, DATA.nova.length);
       m.material.opacity = 0.35 + 0.65 * t;
     }
@@ -240,7 +363,7 @@ function draw(al, dt) {
   let n = 0;
   for (const b of bolts)
     if (b.on)
-      (put(boltM, n++, b.x, 1, b.z, Math.atan2(b.vx, b.vz), 0.8, 0.8, 2.6),
+      (put(boltM, n++, b.x, 1 + (b.y * Math.max(0, b.t)) / 0.6, b.z, Math.atan2(b.vx, b.vz), 0.8, 0.8, 2.6),
         decal(3, b.x, b.z, 0.8, 0.8, 0, C.star, 0.6));
   done(boltM, n);
   n = 0;

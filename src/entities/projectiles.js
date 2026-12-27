@@ -6,6 +6,7 @@ import { clearShot } from '../world/collision.js';
 import { puff, number } from '../core/fx.js';
 import { hitEnemy, hurt } from '../combat/damage.js';
 import { play } from '../core/audio.js';
+import { most, scale } from '../core/levels.js';
 
 function stepShots() {
   for (const b of bolts) {
@@ -67,14 +68,15 @@ function stepOrbs() {
     const dx = H.x - o.x,
       dz = H.z - o.z,
       m = hyp(dx, dz);
-    if (m < 2.6 && H.hp < DATA.hero.health) {
+    if (m < 2.6 && H.hp < most()) {
       o.x += (dx / m) * 9 * DT;
       o.z += (dz / m) * 9 * DT;
     }
-    if (m < 0.7 && H.hp < DATA.hero.health) {
+    if (m < 0.7 && H.hp < most()) {
       o.on = false;
-      H.hp = Math.min(DATA.hero.health, H.hp + DATA.waves.orbHeal);
-      number(H.x, 2.1, H.z, DATA.waves.orbHeal, C.heal, 0.9);
+      const n = Math.round(DATA.waves.orbHeal * scale(H.level));
+      H.hp = Math.min(most(), H.hp + n);
+      number(H.x, 2.1, H.z, n, C.heal, 0.9);
       puff(H.x, 0.8, H.z, 10, 3, C.heal, 0.35, 0.5);
       play('orb');
     }

@@ -20,7 +20,7 @@ function refreshTitle() {
   $('#where').textContent = !health.ok
     ? "This browser won't keep saves. Export yours before you close the game."
     : s
-      ? `Slot ${n}: ${place(s)}, ${clock(s.played)} played`
+      ? `Slot ${n}: level ${s.hero.level}, ${place(s)}, ${clock(s.played)} played`
       : 'New game, saved in slot 1';
   drawSlots();
 }
@@ -58,7 +58,10 @@ function drawSlots() {
       name.textContent = 'Slot ' + n;
       const when =
         s && new Date(s.saved).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-      text.append(name, s ? `${place(s)}, ${clock(s.played)} played. Saved ${when}` : 'Empty');
+      text.append(
+        name,
+        s ? `Level ${s.hero.level}, ${place(s)}, ${clock(s.played)} played. Saved ${when}` : 'Empty',
+      );
       const acts = document.createElement('div');
       acts.className = 'acts';
       acts.append(button(s ? (s.mission ? 'Continue' : 'Play') : 'New game', () => playSlot(n)));

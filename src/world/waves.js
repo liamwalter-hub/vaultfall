@@ -12,18 +12,24 @@ function nextWave() {
   const n = ++W.n;
   W.spawn = 0;
   if (W.of) {
-    const { swarmer = 0, shooter = 0, bruiser = 0 } = DATA.room.waves[n - 1];
-    W.b = bruiser;
-    W.s = shooter;
-    W.left = swarmer + shooter + bruiser;
+    W.mix = { ...DATA.room.waves[n - 1] };
+    W.left = Object.values(W.mix).reduce((a, b) => a + b, 0);
     if (n > 1) play('wave', 0.6);
     return;
   }
   const D = DATA.waves,
-    total = D.first + D.perWave * (n - 1);
-  W.b = n >= D.bruiserFrom ? Math.min(D.bruiserMax, 1 + Math.floor((n - D.bruiserFrom) / D.bruiserEvery)) : 0;
-  W.s = n >= D.shooterFrom ? Math.round(total * D.shooterShare) : 0;
-  W.left = Math.max(W.b + W.s, total);
+    total = D.first + D.perWave * (n - 1),
+    // from one wave on, one more every so many waves, up to a limit
+    some = (from, every, most) => (n >= from ? Math.min(most, 1 + Math.floor((n - from) / every)) : 0);
+  const m = (W.mix = {
+    bruiser: some(D.bruiserFrom, D.bruiserEvery, D.bruiserMax),
+    shield: some(D.shieldFrom, D.shieldEvery, D.shieldMax),
+    support: some(D.supportFrom, D.supportEvery, D.supportMax),
+    shooter: n >= D.shooterFrom ? Math.round(total * D.shooterShare) : 0,
+  });
+  const special = m.bruiser + m.shield + m.support + m.shooter;
+  W.left = Math.max(special, total);
+  m.swarmer = W.left - special;
   say('Wave ' + n);
   play('wave', 0.8);
 }
@@ -33,12 +39,15 @@ function stepWaves() {
     W.spawn -= DT;
     if (W.spawn <= 0 && alive() < DATA.waves.maxAlive) {
       W.spawn = DATA.waves.spawnEvery;
-      let k = 'swarmer';
-      if (Math.random() < (W.b + W.s) / W.left) k = Math.random() < W.b / (W.b + W.s) ? 'bruiser' : 'shooter';
+      let at = Math.random() * W.left,
+        k = 'swarmer';
+      for (const [kind, n] of Object.entries(W.mix)) {
+        k = kind;
+        if ((at -= n) < 0) break;
+      }
       if (spawn(k)) {
         W.left--;
-        if (k === 'bruiser') W.b--;
-        if (k === 'shooter') W.s--;
+        W.mix[k]--;
       }
     }
     W.gap = W.of ? DATA.doors.nextWave : DATA.waves.gap;

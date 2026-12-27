@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -28,6 +28,7 @@ const FILES = [
   'src/boot.js',
   'src/combat/damage.js',
   'src/combat/powers.js',
+  'src/combat/starfire.js',
   'src/combat/targeting.js',
   'src/core/audio.js',
   'src/core/data.js',
@@ -35,6 +36,7 @@ const FILES = [
   'src/core/flow.js',
   'src/core/fx.js',
   'src/core/input.js',
+  'src/core/levels.js',
   'src/core/materials.js',
   'src/core/pack.js',
   'src/core/saves.js',
@@ -50,6 +52,7 @@ const FILES = [
   'src/entities/robotpose.js',
   'src/main.js',
   'src/ui/hud.js',
+  'src/ui/loadout.js',
   'src/ui/perf.js',
   'src/ui/title.js',
   'src/ui/tuning.js',

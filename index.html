@@ -21,40 +21,32 @@
       <div id="fade"></div>
       <div class="hud" id="stats"></div>
       <div class="hud" id="top">
+        <b id="level"></b>
         <div id="hp"><i></i></div>
+        <div id="xp"><i></i></div>
         <span id="wave"></span>
       </div>
       <div class="hud" id="call"></div>
+      <div class="hud" id="tip" role="status"></div>
       <div id="stick"><i></i></div>
-      <div class="btn" data-b="attack" style="--x: 0; --y: 0; --d: 98; --k: -2">
+      <div class="btn" data-b="attack" style="--x: 0; --y: 0; --d: 98; --k: -3">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" /></svg
         ><span>Spark</span><kbd>Mouse</kbd>
       </div>
-      <div class="btn" data-b="nova" style="--x: 108; --y: 12; --d: 66; --k: -1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-          <path d="M3 21L21 3M8 21L21 8M3 16L16 3" /></svg
-        ><span>Nova</span><b></b><kbd>1</kbd>
+      <div class="btn" data-b="p0" style="--x: 108; --y: 12; --d: 66; --k: -2">
+        <i></i><span></span><b></b><kbd>1</kbd>
       </div>
-      <div class="btn" data-b="flash" style="--x: 71; --y: 82; --d: 66; --k: 0">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M3 5l7 7-7 7M12 5l7 7-7 7" /></svg
-        ><span>Step</span><b></b><kbd>2</kbd>
+      <div class="btn" data-b="p1" style="--x: 71; --y: 82; --d: 66; --k: -1">
+        <i></i><span></span><b></b><kbd>2</kbd>
       </div>
-      <div class="btn" data-b="well" style="--x: -3; --y: 109; --d: 66; --k: 1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-          <circle cx="12" cy="12" r="3.4" fill="currentColor" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M5 19l2-2" /></svg
-        ><span>Sunwell</span><b></b><kbd>3</kbd>
+      <div class="btn" data-b="p2" style="--x: -3; --y: 109; --d: 66; --k: 0">
+        <i></i><span></span><b></b><kbd>3</kbd>
       </div>
-      <div class="btn" data-b="dodge" style="--x: 92; --y: -62; --d: 60; --k: 2">
+      <div class="btn" data-b="ult" style="--x: 158; --y: 112; --d: 74; --k: 3">
+        <i></i><span></span><b></b><kbd>R</kbd>
+      </div>
+      <div class="btn" data-b="dodge" style="--x: 92; --y: -62; --d: 60; --k: 1">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -66,7 +58,7 @@
           <path d="M4 17c2-9 9-11 15-8M14 4l5 5-6 4" /></svg
         ><span>Dodge</span><b></b><kbd>Space</kbd>
       </div>
-      <div class="btn" data-b="heal" style="--x: 166; --y: -62; --d: 58; --k: 3">
+      <div class="btn" data-b="heal" style="--x: 166; --y: -62; --d: 58; --k: 2">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg
         ><span>Heal</span><b></b><kbd>Q</kbd>
       </div>
@@ -89,7 +81,7 @@
             <dt>Powers</dt>
             <dd>Tap to auto-aim, or drag and release</dd>
             <dt>Flare</dt>
-            <dd>Sunwell gathers them. Fire Nova Lance through the crowd</dd>
+            <dd>Once you have Sunwell, gather them, then fire Nova Lance through the crowd</dd>
             <dt>Doors</dt>
             <dd>Clear the room, then walk through</dd>
           </dl>
@@ -99,11 +91,11 @@
             <dt>Mouse</dt>
             <dd>Aim, and hold left to fire</dd>
             <dt>1, 2, 3</dt>
-            <dd>Nova Lance, Flashstep, Sunwell</dd>
-            <dt>Space, Q, E</dt>
-            <dd>Dodge, heal, use</dd>
+            <dd>Your three powers</dd>
+            <dt>Space, Q, E, R</dt>
+            <dd>Dodge, heal, use, ultimate</dd>
             <dt>Flare</dt>
-            <dd>Sunwell gathers them. Fire Nova Lance through the crowd</dd>
+            <dd>Once you have Sunwell, gather them, then fire Nova Lance through the crowd</dd>
           </dl>
           <div class="acts">
             <button class="go" id="go" disabled>Loading</button>
@@ -154,11 +146,13 @@
           </header>
           <nav id="tabs">
             <button data-t="game">Game</button>
+            <button data-t="powers">Powers</button>
             <button data-t="settings">Settings</button>
             <button data-t="tuning">Tuning</button>
           </nav>
           <div id="list" class="scroll">
             <div id="pageGame"></div>
+            <div id="pagePowers"></div>
             <div id="pageSettings"></div>
             <div id="pageTuning"></div>
           </div>

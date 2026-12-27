@@ -1,18 +1,20 @@
 // Starting, pausing, resuming, defeat and leaving.
-import { en, bolts, shots, orbs, wells, flares, fx, cd, H, W, S } from './state.js';
+import { en, bolts, shots, orbs, wells, flares, coronas, comets, fx, cd, H, W, S } from './state.js';
 import { DATA } from './data.js';
 import { I, releaseAll } from './input.js';
 import { root } from './scene.js';
 import { audioOn, setVol, ac } from './audio.js';
 import { $ } from './util.js';
 import { showRoom } from '../world/room.js';
-import { M, startMission, leaveMission, fallBack } from '../world/mission.js';
+import { M, startMission, leaveMission, fallBack, keep } from '../world/mission.js';
+import { SET, most } from './levels.js';
+import { hushTips } from '../ui/hud.js';
 import { refreshTitle } from '../ui/title.js';
 import { openPanel, closePanel } from '../ui/tuning.js';
 
 // empties the room of everything but the hero
 function clearField() {
-  for (const l of [en, bolts, shots, orbs, wells, flares]) for (const o of l) o.on = false;
+  for (const l of [en, bolts, shots, orbs, wells, flares, coronas, comets]) for (const o of l) o.on = false;
   for (const f of fx) f.t = 0;
   H.target = null;
   S.freeze = S.trauma = S.beamT = S.acc = 0;
@@ -23,9 +25,13 @@ function placeHero(x, z, a) {
   S.leadX = S.leadZ = 0;
   S.snap = true;
 }
+const practice = SET.powers.slice(0, 3); // the powers in hand in the endless fight, until the page closes
 // a fresh hero, in the arena
 function reset() {
   clearField();
+  hushTips();
+  Object.assign(H, { free: true, level: 1, xp: 0, slots: practice, ult: SET.ultimate, charge: 0, fly: 0 });
+  S.lift = 0;
   for (const k in cd) cd[k] = 0;
   Object.assign(H, {
     x: 0,
@@ -37,7 +43,7 @@ function reset() {
     kx: 0,
     kz: 0,
     a: Math.PI,
-    hp: DATA.hero.health,
+    hp: most(),
     heals: DATA.healing.charges,
     inv: 1,
     mercy: 0,
@@ -47,7 +53,7 @@ function reset() {
     punch: 0,
     dead: false,
   });
-  Object.assign(W, { on: true, of: 0, n: 0, left: 0, b: 0, s: 0, gap: 0.8, kills: 0, flares: 0, time: 0 });
+  Object.assign(W, { on: true, level: 1, of: 0, n: 0, left: 0, gap: 0.8, kills: 0, flares: 0, time: 0 });
   S.hurtV = 0;
   showRoom(DATA.arena);
 }
@@ -65,6 +71,7 @@ function beginEndless() {
   start();
 }
 function beginMission(slot, save, fresh) {
+  if (M.run) keep(); // experience from the run being left still counts
   start();
   startMission(slot, save, fresh);
 }

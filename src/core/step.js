@@ -3,6 +3,7 @@ import { S, W } from './state.js';
 import { DT } from './util.js';
 import { stepHero } from '../entities/hero.js';
 import { stepWells } from '../combat/powers.js';
+import { stepCoronas, stepComets, stepSuper } from '../combat/starfire.js';
 import { combos, stepFlares } from '../combat/damage.js';
 import { stepShots, stepOrbs } from '../entities/projectiles.js';
 import { stepCrowd } from '../entities/enemies.js';
@@ -14,7 +15,10 @@ function step() {
   S.clock += DT;
   W.time += DT;
   stepHero();
+  stepSuper();
   stepWells();
+  stepCoronas();
+  stepComets();
   combos();
   stepFlares();
   stepShots();

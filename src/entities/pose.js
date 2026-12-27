@@ -38,7 +38,7 @@ function poser(pack, top, bones) {
     hip = new Float32Array(3),
     hipT = new Float32Array(3);
   const once = { name: '', t: 0, dur: 1, w: 0, full: false };
-  const was = { nova: 0, flash: 0, well: 0, dodge: 0, spark: 0, flashT: 0 };
+  const was = { nova: 0, flash: 0, well: 0, corona: 0, comet: 0, dodge: 0, fly: 0, spark: 0, flashT: 0 };
   let runT = 0,
     idleT = 0,
     runW = 0,
@@ -90,19 +90,18 @@ function poser(pack, top, bones) {
   };
   return (dt) => {
     // a cooldown that has just gone up means that power was just used
-    if (cd.nova > was.nova) start('nova');
-    if (cd.well > was.well) start('well');
-    if (cd.flash > was.flash) start('flash');
-    if (cd.dodge > was.dodge) start('dodge');
+    for (const k in cd) if (cd[k] > was[k]) start(k);
+    if (H.fly > was.fly) start('super');
     if (H.spark > was.spark) sparkT = 0;
     if (H.flash > was.flashT && !once.name) start('hurt');
-    for (const k of ['nova', 'well', 'flash', 'dodge']) was[k] = cd[k];
+    for (const k in cd) was[k] = cd[k];
+    was.fly = H.fly;
     was.spark = H.spark;
     was.flashT = H.flash;
 
     const speed = hyp(H.vx, H.vz),
       ease = (v) => 1 - Math.exp(-v * dt),
-      going = speed > 0.6 && H.dodge <= 0;
+      going = speed > 0.6 && H.dodge <= 0 && H.fly <= 0; // in flight the legs hang still
     runW = lerp(runW, going ? clamp(speed / DATA.hero.speed, 0.35, 1) : 0, ease(14));
     aimW = lerp(aimW, I.fire || H.punch > 0 ? 1 : 0, ease(I.fire ? 18 : 6));
     // legs follow the movement, chest follows the aim; past a right angle, run backwards instead
@@ -150,7 +149,7 @@ function poser(pack, top, bones) {
     bones.forEach((b, i) => b.quaternion.fromArray(now, i * 4));
     bones[at.pelvis].position.fromArray(hip);
     // twist: whole body by t, then the spine back by t
-    lean = lerp(lean, runW * L.lean, ease(10));
+    lean = lerp(lean, H.fly > 0 ? clamp(speed / DATA.hero.speed, 0, 1) * L.flyLean : runW * L.lean, ease(10));
     y.setFromAxisAngle(UP, t);
     bones[0].quaternion.premultiply(q.copy(top.quaternion).invert().multiply(y).multiply(top.quaternion));
     w.copy(top.quaternion).multiply(bones[0].quaternion).multiply(bones[at.pelvis].quaternion);
