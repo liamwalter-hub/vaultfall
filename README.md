@@ -2,7 +2,7 @@
 
 A solo superhero dungeon crawler that runs in a browser. Made for a phone held sideways, and playable on a laptop. No accounts, no adverts, no purchases, and it works offline once loaded.
 
-**Current stage:** 2, One proper mission. What you can play now is a mission of eight connected Vault rooms, with saves, and an endless fight.
+**Current stage:** 2, One proper mission. What you can play now is a mission of eight connected Vault rooms, with levels, a choice of powers and saves, and an endless fight.
 
 ## Running it on a computer
 

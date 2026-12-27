@@ -19,10 +19,11 @@ function stepHero() {
     I.mx = x / m;
     I.mz = z / m;
   }
+  const flying = H.fly > 0;
   for (const k in cd)
     if (cd[k] > 0) {
-      cd[k] -= DT;
-      if (cd[k] <= 0 && k !== 'dodge') play('ready', 0.6);
+      cd[k] -= flying ? DT * DATA.super.recharge : DT;
+      if (cd[k] <= 0 && H.slots.includes(k)) play('ready', flying ? 0.25 : 0.6);
     }
   H.inv -= DT;
   H.mercy -= DT;
@@ -48,7 +49,7 @@ function stepHero() {
       H.vz = I.mz * DATA.hero.speed;
     }
   } else {
-    const s = DATA.hero.speed * (I.fire ? DATA.hero.attackMove : 1);
+    const s = DATA.hero.speed * (flying ? DATA.super.speed : I.fire ? DATA.hero.attackMove : 1);
     H.vx += (I.mx * s - H.vx) * 0.3;
     H.vz += (I.mz * s - H.vz) * 0.3;
     const q = Math.exp(-9 * DT);

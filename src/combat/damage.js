@@ -4,27 +4,64 @@ import { DATA } from '../core/data.js';
 import { number, puff, ring, shake, stop } from '../core/fx.js';
 import { C, hyp, DT } from '../core/util.js';
 import { play, buzz } from '../core/audio.js';
+import { scale } from '../core/levels.js';
+import { earn } from '../world/mission.js';
 
 const alive = () => {
   let n = 0;
   for (const e of en) if (e.on) n++;
   return n;
 };
-function hitEnemy(e, base, dx, dz, knock, heavy) {
+// Is a hit moving along dx, dz about to meet a raised shield?
+const guarded = (e) => e.D.arc && e.open <= 0 && e.st !== 'rest';
+const facing = (e, dx, dz) =>
+  -(dx * Math.sin(e.a) + dz * Math.cos(e.a)) > Math.cos((e.D.arc * Math.PI) / 180);
+// Takes health off a robot. A Support's shield goes first. Whatever lands charges the ultimate.
+function wound(e, dmg) {
+  const all = Math.min(dmg, e.hp + e.ward),
+    soaked = Math.min(e.ward, dmg);
+  if (soaked) {
+    e.ward -= soaked;
+    if (e.ward <= 0) {
+      ring(9, e.x, e.z, 1, 1.5, 0.2, C.ward, 0.9);
+      puff(e.x, 0.9, e.z, 6, 5, C.ward, 0.3, 0.3);
+    }
+  }
+  e.hp -= dmg - soaked;
+  if (H.ult && H.fly <= 0 && H.charge < 1) {
+    H.charge = Math.min(1, H.charge + all / scale(H.level) / DATA[H.ult].charge);
+    if (H.charge === 1) {
+      play('full');
+      buzz(30);
+    }
+  }
+}
+// "above" is for attacks that come down on a robot, which no shield can face
+function hitEnemy(e, base, dx, dz, knock, heavy, above = false) {
   if (!e.on) return;
   const crit = Math.random() < DATA.hero.critChance,
-    dmg = Math.round(base * (crit ? DATA.hero.critMult : 1));
-  e.hp -= dmg;
-  e.flash = heavy ? 0.14 : 0.09;
+    warded = e.ward > 0,
+    blocked = !above && guarded(e) && facing(e, dx, dz);
+  let dmg = base * scale(H.level) * (crit ? DATA.hero.critMult : 1);
+  if (blocked) {
+    dmg *= 1 - (heavy ? e.D.blockPower : e.D.block);
+    play('block', 0.6);
+    puff(e.x - dx * 0.7, 1, e.z - dz * 0.7, 4, 4, C.white, 0.22, 0.2);
+    if (!heavy) knock = 0;
+  }
+  if (heavy && e.D.open) e.open = e.D.open; // a power knocks the shield aside
+  dmg = Math.max(1, Math.round(dmg));
+  wound(e, dmg);
+  e.flash = heavy ? 0.14 : blocked ? 0 : 0.09;
   const k = (knock * DATA.feel.knock) / e.D.mass;
   e.kx += dx * k;
   e.kz += dz * k;
   number(
     e.x,
-    e.k === 'bruiser' ? 2.6 : 1.7,
+    e.D.height,
     e.z,
     dmg,
-    crit ? C.gold : heavy ? C.star : C.white,
+    warded ? C.ward : crit ? C.gold : heavy ? C.star : blocked ? C.dim : C.white,
     crit ? 1.25 : heavy ? 1 : 0.78,
   );
   puff(e.x, 0.9, e.z, heavy ? 5 : 3, heavy ? 6 : 4, heavy ? C.star : C.white, 0.22, 0.3);
@@ -43,6 +80,7 @@ function interrupt(e) {
 function kill(e) {
   e.on = false;
   W.kills++;
+  earn(e.D.xp);
   const b = e.k === 'bruiser';
   puff(e.x, 0.7, e.z, b ? 26 : 11, b ? 8 : 6, C.ember, b ? 0.5 : 0.34, 0.55);
   puff(e.x, 0.7, e.z, b ? 8 : 4, 3, C.white, 0.3, 0.3);
@@ -65,6 +103,8 @@ function kill(e) {
 }
 function hurt(d, name, dx = 0, dz = 0) {
   if (H.inv > 0 || H.mercy > 0 || H.dead) return false;
+  const big = d > 12;
+  d = Math.round(d * scale(W.level));
   S.lastHit = name;
   if (!DATA.toggles.safe) H.hp -= d;
   H.mercy = DATA.hero.mercy;
@@ -72,10 +112,10 @@ function hurt(d, name, dx = 0, dz = 0) {
   S.hurtV = 1;
   H.kx += dx;
   H.kz += dz;
-  shake(d > 12 ? 0.5 : 0.22);
-  if (d > 12) stop(DATA.feel.freezeHeavy);
+  shake(big ? 0.5 : 0.22);
+  if (big) stop(DATA.feel.freezeHeavy);
   play('hurt');
-  buzz(d > 12 ? 45 : 22);
+  buzz(big ? 45 : 22);
   number(H.x, 2.1, H.z, d, C.danger, 1);
   if (H.hp <= 0) {
     H.hp = 0;
@@ -119,7 +159,7 @@ function combos() {
     best.pull = best.burn = 0;
   }
 }
-function blast(x, z, r, dmg, knock) {
+function blast(x, z, r, dmg, knock, above = false) {
   let n = 0;
   for (const e of en) {
     if (!e.on) continue;
@@ -128,7 +168,7 @@ function blast(x, z, r, dmg, knock) {
       m = hyp(dx, dz);
     if (m < r + e.D.radius) {
       n++;
-      hitEnemy(e, dmg, m > 0.01 ? dx / m : 1, m > 0.01 ? dz / m : 0, knock, true);
+      hitEnemy(e, dmg, m > 0.01 ? dx / m : 1, m > 0.01 ? dz / m : 0, knock, true, above);
     }
   }
   return n;
@@ -152,10 +192,10 @@ function stepFlares() {
       shake(0.7);
       buzz(60);
       number(f.x, 3, f.z, -1, C.gold, 1.7, 1);
-      blast(f.x, f.z, D.radius, D.damage, D.knock);
+      blast(f.x, f.z, D.radius, D.damage, D.knock, true);
       stop(DATA.feel.freezeFlare);
     }
   }
 }
 
-export { alive, hitEnemy, interrupt, kill, hurt, combos, blast, stepFlares };
+export { alive, guarded, wound, hitEnemy, interrupt, kill, hurt, combos, blast, stepFlares };

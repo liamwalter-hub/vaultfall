@@ -9,6 +9,8 @@ import { spawn } from '../entities/enemies.js';
 import { resume, beginEndless, beginMission, toTitle, clock } from '../core/flow.js';
 import { lowAll, playT } from './perf.js';
 import { M } from '../world/mission.js';
+import { most } from '../core/levels.js';
+import { powersPage } from './loadout.js';
 
 // Settings belong to the device, not to a save: a phone and a laptop need different ones.
 const STORE = 'vaultfall-tuning-' + DATA.version,
@@ -24,7 +26,7 @@ function applied() {
   root.style.setProperty('--up', DATA.feel.lift + 'px');
   root.classList.toggle('lefty', DATA.toggles.lefty);
   root.classList.toggle('nocount', !DATA.toggles.counter);
-  H.hp = Math.min(H.hp, DATA.hero.health);
+  H.hp = Math.min(H.hp, most());
   try {
     localStorage.setItem(STORE, JSON.stringify(changed()));
   } catch {}
@@ -102,7 +104,12 @@ const wide = [
 ];
 
 /* three pages */
-const pages = { game: $('#pageGame'), settings: $('#pageSettings'), tuning: $('#pageTuning') },
+const pages = {
+    game: $('#pageGame'),
+    powers: $('#pagePowers'),
+    settings: $('#pageSettings'),
+    tuning: $('#pageTuning'),
+  },
   tabs = document.querySelectorAll('#tabs button');
 {
   pages.settings.append(actions(wide, ['Reset settings', restore(SETTINGS)]));
@@ -127,7 +134,7 @@ function crowdIn() {
   if (S.state !== 'pause') return;
   let g = 60;
   while (alive() < DATA.waves.maxAlive && g--)
-    spawn(Math.random() < 0.2 ? 'shooter' : Math.random() < 0.1 ? 'bruiser' : 'swarmer');
+    spawn(['shooter', 'shooter', 'bruiser', 'shield', 'support'][(Math.random() * 14) | 0] || 'swarmer');
   resume();
 }
 function copyOut(b) {
@@ -191,8 +198,11 @@ function openPanel() {
   const paused = S.state === 'pause';
   $('#panel h2').textContent = paused ? 'Paused' : 'Settings';
   $('#resume').textContent = paused ? 'Resume' : 'Done';
-  $('#exit').hidden = tabs[0].hidden = !paused;
-  if (paused) gamePage();
+  $('#exit').hidden = tabs[0].hidden = tabs[1].hidden = !paused;
+  if (paused) {
+    gamePage();
+    powersPage();
+  }
   tab(paused ? 'game' : 'settings');
   $('#panel').classList.add('on');
 }

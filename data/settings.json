@@ -1,6 +1,6 @@
 {
   "version": "stage1-1",
-  "build": "0.4.0",
+  "build": "0.5.0",
   "camera": {
     "pitch": 50,
     "fov": 38,
@@ -15,6 +15,7 @@
     "knock": 1,
     "shake": 1,
     "volume": 0.7,
+    "tipTime": 6,
     "buttons": 1,
     "inset": 0,
     "lift": 0

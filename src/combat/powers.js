@@ -1,5 +1,5 @@
-// Spark, Nova Lance, Flashstep, Sunwell and dodge.
-import { cd, H, cdMax, S, en, wells, bolts } from '../core/state.js';
+// Spark, Nova Lance, Flashstep, Sunwell and dodge. The other powers are in starfire.js.
+import { cd, H, S, en, wells, bolts } from '../core/state.js';
 import { I, mouseGround } from '../core/input.js';
 import { play, buzz } from '../core/audio.js';
 import { hyp, C, lerp, clamp, DT, rnd, TAU } from '../core/util.js';
@@ -9,6 +9,8 @@ import { aimDir, pickTarget } from './targeting.js';
 import { combos, hitEnemy, blast } from './damage.js';
 import { collide } from '../world/collision.js';
 import { use } from '../world/mission.js';
+import { most, scale } from '../core/levels.js';
+import { startCorona, startComet, startSuper } from './starfire.js';
 
 function cast(b) {
   if (cd[b] > 0) {
@@ -21,6 +23,7 @@ function cast(b) {
   I.queue = '';
   if (b === 'heal') return heal();
   if (b === 'use') return use();
+  if (b === 'super') return H.charge >= 1 && H.fly <= 0 ? startSuper() : play('no', 0.5);
   if (b === 'dodge') {
     let dx = I.mx,
       dz = I.mz,
@@ -41,16 +44,19 @@ function cast(b) {
     puff(H.x, 0.4, H.z, 8, 3, C.star, 0.3, 0.3);
     return;
   }
+  cd[b] = DATA[b].cooldown;
+  if (b === 'corona') return startCorona();
   const [dx, dz, m] = aimDir(b);
   H.a = Math.atan2(dx, dz);
   H.punch = 0.2;
-  cd[b] = cdMax[b]();
+  if (b === 'comet') return startComet(dx, dz, m);
   if (b === 'nova') {
     const D = DATA.nova;
     S.beamT = 0.3;
     S.beamX = H.x;
     S.beamZ = H.z;
     S.beamA = H.a;
+    S.beamY = S.lift;
     play('nova');
     buzz(30);
     shake(0.32);
@@ -121,15 +127,15 @@ function cast(b) {
   }
 }
 function heal() {
-  if (H.heals <= 0 || H.hp >= DATA.hero.health) {
+  if (H.heals <= 0 || H.hp >= most()) {
     play('no', 0.5);
     return;
   }
   H.heals--;
-  mend(DATA.healing.amount);
+  mend(DATA.healing.amount * scale(H.level));
 }
 function mend(amount) {
-  const n = Math.round(Math.min(amount, DATA.hero.health - H.hp));
+  const n = Math.round(Math.min(amount, most() - H.hp));
   H.hp += n;
   if (n) number(H.x, 2.1, H.z, n, C.heal, 1.2);
   ring(1, H.x, H.z, 0.4, 2.6, 0.5, C.heal, 1.2);
@@ -169,6 +175,7 @@ function fireSpark() {
   b.vx = dx * DATA.spark.speed;
   b.vz = dz * DATA.spark.speed;
   b.t = 0.6;
+  b.y = S.lift;
   b.e = e;
   H.punch = 0.12;
   play('spark', 0.5);
@@ -188,6 +195,7 @@ function stepWells() {
           m = hyp(dx, dz);
         if (m < D.pullRadius) {
           e.inWell = true;
+          if (e.D.open) e.open = e.D.open;
           e.pull = DATA.pull.linger;
           const s = (Math.min(m * 6, D.pullSpeed) * (e.k === 'bruiser' ? 0.55 : 1)) / (m || 1);
           e.vx = lerp(e.vx, dx * s, 0.2);
@@ -217,7 +225,7 @@ function stepWells() {
       play('burst');
       shake(0.3);
       buzz(25);
-      if (blast(w.x, w.z, D.burstRadius, D.damage, D.knock)) stop(DATA.feel.freezeHeavy);
+      if (blast(w.x, w.z, D.burstRadius, D.damage, D.knock, true)) stop(DATA.feel.freezeHeavy);
     }
   }
 }

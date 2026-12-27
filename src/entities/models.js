@@ -6,6 +6,7 @@ import { surface } from '../core/materials.js';
 import { loadPack, loadPicture, geometry } from '../core/pack.js';
 import { KINDS, N } from '../core/state.js';
 import { skeleton } from './pose.js';
+import { builder } from '../world/build.js';
 
 const L = DATA.looks;
 const [heroPack, skin, shine, ...robotPacks] = await Promise.all([
@@ -86,8 +87,58 @@ KINDS.forEach((k, i) => {
   robots[k] = { clips: p.clips, fps: p.fps, anim, look: L.robots[k] };
 });
 
+// The Shieldbearer is the Bruiser's body, smaller and paler, with a shield made here. "body" says which model to use.
+robots.shield = { ...robots.bruiser, look: L.robots.shield };
+crowd.shield = crowd.bruiser;
+
+/* made in code: the Shieldbearer's shield, and the Support drone */
+const made = (b, tint) => {
+  const m = inst(
+    b.mesh().geometry,
+    surface({ vertexColors: true, rim: L.robots.rim, rimPower: 2.6, glow: L.robots.glow }),
+    N,
+  );
+  if (tint) {
+    m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(N * 3).fill(1), 3);
+    m.instanceColor.setUsage(T.DynamicDrawUsage);
+  }
+  return m;
+};
+const plate = builder();
+{
+  const { plate: steel, edge } = L.robots.shield;
+  for (const [x, turn, w] of [
+    [0, 0, 0.8],
+    [-0.62, -0.5, 0.55],
+    [0.62, 0.5, 0.55],
+  ]) {
+    const z = x ? -0.13 : 0;
+    plate.box(w, 1.35, 0.09, steel, x, 0, z, turn);
+    plate.box(w, 0.07, 0.12, edge, x, 0.7, z, turn, 1);
+    plate.box(w, 0.07, 0.12, edge, x, -0.7, z, turn, 1);
+  }
+  plate.box(0.12, 0.8, 0.13, edge, 0, 0, 0.02, 0, 1);
+}
+const plateM = made(plate, true);
+const drone = builder();
+{
+  const { metal, light } = L.robots.support;
+  drone.solid(new T.OctahedronGeometry(0.27, 1), light, 0, 0, 0, 0, 1);
+  drone.solid(new T.TorusGeometry(0.52, 0.07, 6, 20).rotateX(Math.PI / 2), metal, 0, 0, 0);
+  drone.solid(new T.ConeGeometry(0.17, 0.5, 6).rotateX(Math.PI), metal, 0, -0.42, 0);
+  drone.solid(new T.CylinderGeometry(0.05, 0.12, 0.3, 6), metal, 0, 0.36, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3,
+      x = Math.sin(a),
+      z = Math.cos(a);
+    drone.box(0.07, 0.42, 0.3, metal, x * 0.68, 0.06, z * 0.68, a);
+    drone.box(0.09, 0.1, 0.2, light, x * 0.7, 0.3, z * 0.7, a, 1);
+  }
+}
+const droneM = made(drone, true);
+
 const boltM = inst(new T.OctahedronGeometry(0.2), new T.MeshBasicMaterial({ color: 0xcfeaff }), 32);
 const shotM = inst(new T.OctahedronGeometry(0.26), new T.MeshBasicMaterial({ color: 0xff6a30 }), 64);
 const orbM = inst(new T.IcosahedronGeometry(0.24, 1), new T.MeshBasicMaterial({ color: 0x6bf09a }), 24);
 
-export { hero, heroMat, rig, hands, crowd, robots, boltM, shotM, orbM };
+export { hero, heroMat, rig, hands, crowd, robots, plateM, droneM, boltM, shotM, orbM };

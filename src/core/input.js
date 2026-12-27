@@ -4,6 +4,7 @@ import { DATA } from './data.js';
 import { root, coarse, V, cam } from './scene.js';
 import { $ } from './util.js';
 import { pause, resume } from './flow.js';
+import { named } from './levels.js';
 import { closePanel } from '../ui/tuning.js';
 
 const I = {
@@ -27,7 +28,7 @@ const I = {
     pvd: 0,
   },
   keys = new Set();
-const INSTANT = ['dodge', 'heal', 'use']; // these act on touch, with nothing to aim
+const INSTANT = ['dodge', 'heal', 'use', 'ult']; // these act on touch, with nothing to aim
 function setMode(m) {
   if (m === S.mode) return;
   S.mode = m;
@@ -61,7 +62,10 @@ function releaseAll() {
   I.queue = '';
   I.mx = I.mz = 0;
 }
+// b is a button (p0 to p2, ult) or the name of a power
 function press(b, aim = false, x = 0, z = 0, d = 1) {
+  b = named(b);
+  if (!b) return;
   I.queue = b;
   I.qT = 0.25;
   I.qAim = aim;
@@ -160,7 +164,7 @@ addEventListener('pointermove', (e) => {
       I.az = dy / m;
     }
   } else if (h.drag) {
-    I.preview = m > 12 ? h.b : '';
+    I.preview = m > 12 ? named(h.b) : '';
     if (m > 12) {
       I.pvx = dx / m;
       I.pvz = dy / m;
@@ -200,12 +204,13 @@ const point = (e) => {
   I.ndy = 1 - (e.clientY / root.clientHeight) * 2;
 };
 const KEY = {
-  Digit1: 'nova',
-  Digit2: 'flash',
-  Digit3: 'well',
-  Numpad1: 'nova',
-  Numpad2: 'flash',
-  Numpad3: 'well',
+  Digit1: 'p0',
+  Digit2: 'p1',
+  Digit3: 'p2',
+  Numpad1: 'p0',
+  Numpad2: 'p1',
+  Numpad3: 'p2',
+  KeyR: 'ult',
   Space: 'dodge',
   KeyQ: 'heal',
   KeyE: 'use',
@@ -218,7 +223,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (S.state !== 'play') return;
-  if (/^(Key[WASDQE]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
+  if (/^(Key[WASDQER]|Arrow|Digit[123]|Numpad[123]|Space)/.test(e.code)) {
     e.preventDefault();
     setMode('keys');
   } else return;

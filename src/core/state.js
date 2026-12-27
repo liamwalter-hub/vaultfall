@@ -19,6 +19,8 @@ const S = {
   beamX: 0,
   beamZ: 0,
   beamA: 0,
+  beamY: 0,
+  lift: 0, // how high the hero is drawn; the fight itself stays on the ground
   gx: 0,
   gz: 0,
   acc: 0,
@@ -29,7 +31,7 @@ const S = {
   skip: false, // the next frame follows a pause we caused, so do not time it
 };
 const N = DATA.budget.enemyPool,
-  KINDS = ['swarmer', 'shooter', 'bruiser'];
+  KINDS = ['swarmer', 'shooter', 'bruiser']; // the robots that have a model file
 const H = {
   x: 0,
   z: 3,
@@ -39,6 +41,13 @@ const H = {
   vz: 0,
   a: 0,
   hp: 100,
+  level: 1,
+  xp: 0,
+  free: false, // every power is open, whatever the level (the endless fight)
+  slots: ['', '', ''],
+  ult: '',
+  charge: 0, // the ultimate is ready at 1
+  fly: 0,
   heals: 0,
   inv: 0,
   mercy: 0,
@@ -53,15 +62,10 @@ const H = {
   target: null,
   dead: false,
 };
-const cd = { nova: 0, flash: 0, well: 0, dodge: 0 },
-  cdMax = {
-    nova: () => DATA.nova.cooldown,
-    flash: () => DATA.flash.cooldown,
-    well: () => DATA.well.cooldown,
-    dodge: () => DATA.dodge.cooldown,
-  };
+const cd = { nova: 0, flash: 0, well: 0, corona: 0, comet: 0, dodge: 0 };
 const en = Array.from({ length: N }, (_, i) => ({
   i,
+  id: 0, // different for every robot that arrives
   on: false,
   k: 'swarmer',
   D: null,
@@ -87,6 +91,9 @@ const en = Array.from({ length: N }, (_, i) => ({
   inWell: false,
   burn: 0,
   burnT: 0,
+  ward: 0, // damage a Support's shield will still soak up
+  wardT: 0,
+  open: 0, // time left with a Shieldbearer's shield knocked aside
   side: 1,
   ring: 4,
   born: 0,
@@ -95,11 +102,22 @@ const en = Array.from({ length: N }, (_, i) => ({
   did: false,
   bob: 0,
 }));
-const bolts = Array.from({ length: 32 }, () => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, t: 0, e: null })),
+const bolts = Array.from({ length: 32 }, () => ({
+    on: false,
+    x: 0,
+    z: 0,
+    vx: 0,
+    vz: 0,
+    t: 0,
+    e: null,
+    y: 0,
+  })),
   shots = Array.from({ length: 64 }, () => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, t: 0 }));
 const orbs = Array.from({ length: 24 }, () => ({ on: false, x: 0, z: 0, t: 0 })),
   wells = Array.from({ length: 4 }, () => ({ on: false, x: 0, z: 0, t: 0 })),
-  flares = Array.from({ length: 12 }, () => ({ on: false, x: 0, z: 0, t: 0 }));
+  flares = Array.from({ length: 12 }, () => ({ on: false, x: 0, z: 0, t: 0 })),
+  coronas = Array.from({ length: 4 }, () => ({ on: false, x: 0, z: 0, t: 0, tick: 0, lit: new Set() })),
+  comets = Array.from({ length: 6 }, () => ({ on: false, x: 0, z: 0, t: 0 }));
 const fx = Array.from({ length: 48 }, () => ({
   t: 0,
   life: 1,
@@ -112,7 +130,19 @@ const fx = Array.from({ length: 48 }, () => ({
   y: 0,
   a: 1,
 }));
-// The current fight. "of" is how many waves the room holds; 0 means they never end.
-const W = { on: true, of: 0, n: 0, left: 0, b: 0, s: 0, spawn: 0, gap: 0, kills: 0, flares: 0, time: 0 };
+// The current fight. "of" is how many waves the room holds; 0 means they never end. "mix" is who is still to come.
+const W = {
+  on: true,
+  level: 1,
+  of: 0,
+  n: 0,
+  left: 0,
+  mix: {},
+  spawn: 0,
+  gap: 0,
+  kills: 0,
+  flares: 0,
+  time: 0,
+};
 
-export { S, N, KINDS, H, cd, cdMax, en, bolts, shots, orbs, wells, flares, fx, W };
+export { S, N, KINDS, H, cd, en, bolts, shots, orbs, wells, flares, coronas, comets, fx, W };

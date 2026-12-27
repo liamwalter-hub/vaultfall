@@ -44,9 +44,9 @@ function builder() {
     }
     for (let i = I[0]; i < I[0] + I[1]; i++) ix.push(base + idx[i]);
   }
-  function box(w, h, d, colour, x, y, z, turn = 0, glow = 0) {
-    const g = new T.BoxGeometry(w, h, d),
-      base = pos.length / 3,
+  const box = (w, h, d, ...rest) => solid(new T.BoxGeometry(w, h, d), ...rest);
+  function solid(g, colour, x, y, z, turn = 0, glow = 0) {
+    const base = pos.length / 3,
       c = new T.Color(colour);
     place(x, y, z, turn, 1, 1, 1);
     g.applyMatrix4(M);
@@ -54,7 +54,8 @@ function builder() {
     nor.push(...g.attributes.normal.array);
     for (let i = 0; i < g.attributes.position.count; i++)
       col.push(c.r * 65535, c.g * 65535, c.b * 65535, glow * 65535);
-    for (const i of g.index.array) ix.push(base + i);
+    for (let i = 0, n = g.index?.count ?? g.attributes.position.count; i < n; i++)
+      ix.push(base + (g.index ? g.index.array[i] : i));
     g.dispose();
   }
   function mesh(material = scenery) {
@@ -65,7 +66,7 @@ function builder() {
     g.setIndex(ix);
     return new T.Mesh(g, material);
   }
-  return { add, box, mesh };
+  return { add, box, solid, mesh };
 }
 
 // Floor: a repeating picture of the tiles, times a small painted light map for the whole room.

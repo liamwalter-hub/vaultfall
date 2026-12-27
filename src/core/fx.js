@@ -80,7 +80,7 @@ function decal(kind, x, z, sx, sz, ang, col, alpha, t = 0, add = 1) {
 }
 
 /* glowing spheres and beams */
-const SN = 40,
+const SN = 64,
   sphGeo = new T.IcosahedronGeometry(1, 3),
   sCol = attr(sphGeo, SN, 'aCol', 4);
 const sph = inst(
@@ -129,9 +129,41 @@ const beam = [
   m.userData.w = w;
   m.visible = false;
   m.renderOrder = 3;
+  m.rotation.order = 'YXZ'; // turn first, then tip down
   scene.add(m);
   return m;
 });
+/* rings of fire: a short open tube, with flames drawn on it */
+const FN = 4,
+  tubeGeo = new T.CylinderGeometry(1, 1, 1, 56, 1, true).translate(0, 0.5, 0),
+  fDat = attr(tubeGeo, FN, 'aDat', 2);
+const tubes = inst(
+  tubeGeo,
+  new T.ShaderMaterial({
+    ...prem,
+    side: T.DoubleSide,
+    vertexShader: `attribute vec2 aDat;varying vec2 d,u;void main(){d=aDat;u=uv;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 d,u;void main(){float a=u.x*6.2831853,t=d.x;
+ float h=.5+.2*sin(a*9.+t*5.)+.17*sin(a*17.-t*9.)+.13*sin(a*31.+t*14.);
+ float f=smoothstep(h,h*.25,u.y);f*=d.y;
+ gl_FragColor=vec4(mix(vec3(1.,.34,.08),vec3(1.,.86,.45),smoothstep(.55,0.,u.y/max(h,.1)))*f,f*.25);}`,
+  }),
+  FN,
+);
+tubes.renderOrder = 3;
+let fn = 0;
+function flames(x, z, r, h, t, a) {
+  if (fn >= FN) return;
+  const m = tubes.instanceMatrix.array,
+    i = fn * 16;
+  m.fill(0, i, i + 16);
+  m[i] = m[i + 10] = r;
+  m[i + 5] = h;
+  m[i + 12] = x;
+  m[i + 14] = z;
+  m[i + 15] = 1;
+  fDat.setXY(fn++, t, a);
+}
 /* particles: a fixed pool */
 const PN = coarse ? DATA.budget.particlesTouch : DATA.budget.particlesLaptop,
   pp = new Float32Array(PN * 3),
@@ -299,11 +331,13 @@ const shake = (v) => {
     S.freeze = Math.max(S.freeze, ms / 1000);
   };
 function fxBegin() {
-  dn = sn = tn = 0;
+  dn = sn = tn = fn = 0;
 }
 function fxEnd() {
   done(decals, dn, dCol, dDat);
   done(sph, sn, sCol);
+  tubes.visible = fn > 0;
+  done(tubes, fn, fDat);
   done(txt, tn, tPos, tOff, tCell, tCol);
 }
 function stepParticles(sim) {
@@ -356,6 +390,7 @@ function drawNumbers(sim) {
 export {
   decal,
   sphere,
+  flames,
   beam,
   spark,
   puff,

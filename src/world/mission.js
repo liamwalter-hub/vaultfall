@@ -4,10 +4,11 @@ import { H, S, W } from '../core/state.js';
 import { I } from '../core/input.js';
 import { C, DT, hyp } from '../core/util.js';
 import { clearField, placeHero, finished } from '../core/flow.js';
-import { play } from '../core/audio.js';
-import { ring } from '../core/fx.js';
+import { play, buzz } from '../core/audio.js';
+import { puff, ring } from '../core/fx.js';
 import { mend } from '../combat/powers.js';
-import { say } from '../ui/hud.js';
+import { say, tip } from '../ui/hud.js';
+import { SET, fill, has, most, need, words } from '../core/levels.js';
 import { doorAt, showRoom } from './room.js';
 import { store } from '../core/saves.js';
 
@@ -21,8 +22,9 @@ const newRun = () => ({
   from: '',
   cleared: [],
   used: [],
-  hp: DATA.hero.health,
+  hp: most(),
   heals: DATA.healing.charges,
+  charge: 0,
   time: 0,
   kills: 0,
   flares: 0,
@@ -35,16 +37,27 @@ function keep() {
   if (!r) return;
   M.save.played += W.time - r.time;
   r.time = W.time;
-  if (M.open) Object.assign(r, { hp: H.hp, heals: H.heals, kills: W.kills, flares: W.flares });
+  if (M.open)
+    Object.assign(r, { hp: H.hp, heals: H.heals, charge: H.charge, kills: W.kills, flares: W.flares });
+  // levels are never taken back, even if this fight is
+  Object.assign(M.save.hero, { level: H.level, xp: H.xp });
+  Object.assign(M.save.loadout, { powers: [...H.slots], ultimate: H.ult || null });
   M.save.mission = r;
   store(M.slot, M.save);
 }
 function startMission(slot, save, fresh = false) {
   M.slot = slot;
   M.save = save;
+  Object.assign(H, {
+    free: false,
+    level: save.hero.level,
+    xp: save.hero.xp,
+    slots: [...save.loadout.powers],
+  });
+  H.ult = has(SET.ultimate) ? SET.ultimate : '';
   M.run = (!fresh && save.mission) || newRun();
   const r = M.run;
-  Object.assign(H, { hp: r.hp, heals: r.heals });
+  Object.assign(H, { hp: r.hp, heals: r.heals, charge: r.charge });
   Object.assign(W, { time: r.time, kills: r.kills, flares: r.flares });
   enter(r.room, r.from);
 }
@@ -58,7 +71,15 @@ function enter(id, from) {
   const r = M.run,
     room = DATA.mission.rooms[id];
   // health as it is on the way in, which is what a return to this fight should start with
-  Object.assign(r, { room: id, from, hp: H.hp, heals: H.heals, kills: W.kills, flares: W.flares });
+  Object.assign(r, {
+    room: id,
+    from,
+    hp: H.hp,
+    heals: H.heals,
+    charge: H.charge,
+    kills: W.kills,
+    flares: W.flares,
+  });
   clearField();
   if (!room.waves.length && !r.cleared.includes(id)) r.cleared.push(id);
   M.open = isOpen();
@@ -71,11 +92,10 @@ function enter(id, from) {
   } else placeHero(0, 1, Math.PI);
   Object.assign(W, {
     on: !M.open,
+    level: room.level || 1,
     of: room.waves.length,
     n: 0,
     left: 0,
-    b: 0,
-    s: 0,
     gap: DATA.doors.firstWave,
   });
   M.near = false;
@@ -87,7 +107,7 @@ function enter(id, from) {
 }
 function checkpoint({ station }) {
   const r = M.run;
-  H.hp = DATA.hero.health;
+  H.hp = most();
   H.heals = DATA.healing.charges;
   r.checkpoint = { room: r.room, from: r.from, cleared: [...r.cleared], used: [...r.used] };
   ring(1, station.x, station.z, 0.5, 5, 0.9, C.gold, 1.3);
@@ -102,6 +122,51 @@ function roomClear() {
   play('gate', 0.7);
   keep();
 }
+/* experience, levels and what they unlock */
+function earn(xp) {
+  const { cap, pace } = DATA.levels;
+  if (!M.run || H.level >= cap) return;
+  H.xp += xp * pace;
+  let up = false;
+  while (H.level < cap && H.xp >= need(H.level)) {
+    H.xp -= need(H.level);
+    levelUp();
+    up = true;
+  }
+  if (H.level >= cap) H.xp = 0;
+  if (up) keep();
+}
+function levelUp() {
+  const was = H.level++;
+  H.hp = Math.min(most(), H.hp + most() * DATA.levels.mend);
+  fill(H.slots, H.level);
+  say('Level ' + H.level);
+  for (const id of SET.powers)
+    if (has(id) && !has(id, was))
+      tip(
+        `New power: ${DATA[id].name}. ` +
+          (H.slots.includes(id)
+            ? words(id)
+            : 'Your three buttons are full, so choose what to carry in Pause, Powers.'),
+      );
+  if (has(SET.ultimate) && !H.ult) {
+    H.ult = SET.ultimate;
+    H.charge = 1; // the first one is ready at once
+    tip(`New ultimate: ${DATA[H.ult].name}. It's ready now. Press the gold button.`);
+  }
+  ring(1, H.x, H.z, 0.5, 4.5, 0.8, C.gold, 1.3);
+  ring(3, H.x, H.z, 1, 4.5, 1, C.gold, 1);
+  puff(H.x, 0.6, H.z, 40, 6, C.gold, 0.45, 0.9);
+  play('level');
+  buzz(50);
+}
+// explains a new kind of robot, once for each save
+function meet(kind) {
+  const flags = M.save?.story.flags;
+  if (!M.run || flags['met-' + kind]) return;
+  flags['met-' + kind] = true;
+  tip(DATA.enemies[kind].tip);
+}
 // After a defeat: back to the checkpoint, or to the first room if there isn't one yet.
 function fallBack() {
   const r = M.run,
@@ -113,8 +178,9 @@ function fallBack() {
     from: c ? c.from : '',
     cleared: c ? [...c.cleared] : [],
     used: c ? [...c.used] : [],
-    hp: DATA.hero.health,
+    hp: most(),
     heals: DATA.healing.charges,
+    charge: H.charge,
     kills: W.kills,
     flares: W.flares,
   });
@@ -136,7 +202,7 @@ function use() {
   M.run.used.push(M.run.room);
   M.near = false;
   H.heals = DATA.healing.charges;
-  mend(DATA.hero.health);
+  mend(most());
   keep();
 }
 // Returns true while the screen is dark between rooms.
@@ -171,4 +237,4 @@ function stepMission() {
   return false;
 }
 
-export { M, startMission, leaveMission, stepMission, roomClear, fallBack, use, keep };
+export { M, startMission, leaveMission, stepMission, roomClear, fallBack, use, keep, earn, meet };

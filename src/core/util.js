@@ -21,6 +21,7 @@ const C = {
   ember: raw(0xff9a3c),
   danger: raw(0xff5a28),
   heal: raw(0x5fe08a),
+  ward: raw(0xc08aff),
   dark: raw(0x000000),
   dim: raw(0x6d8597),
 };

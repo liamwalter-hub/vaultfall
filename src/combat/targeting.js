@@ -14,14 +14,15 @@ function aimDir(b) {
       m = hyp(dx, dz) || 1;
     return [dx / m, dz / m, m];
   }
-  if (I.qAim) return [I.qx, I.qz, I.qd * DATA.well.range];
+  if (I.qAim) return [I.qx, I.qz, I.qd * (DATA[b].range || 1)];
   if (b === 'flash') {
     const m = hyp(I.mx, I.mz);
     return m > 0.1 ? [I.mx / m, I.mz / m, 1] : [Math.sin(H.a), Math.cos(H.a), 1];
   }
   let best = null,
     bs = 0;
-  const range = b === 'nova' ? DATA.nova.length * 0.8 : DATA.well.range;
+  const range = b === 'nova' ? DATA.nova.length * 0.8 : DATA[b].range,
+    reach = b === 'comet' ? DATA.comet.radius : DATA.well.pullRadius * 0.75; // how wide a group it can catch
   for (const e of en) {
     if (!e.on) continue;
     const dx = e.x - H.x,
@@ -39,7 +40,7 @@ function aimDir(b) {
         const al = ox * ux + oz * uz;
         if (al > 0 && al < DATA.nova.length && Math.abs(ox * uz - oz * ux) < DATA.nova.halfWidth + o.D.radius)
           s += o.pull > 0 ? 3 : 1;
-      } else if (hyp(o.x - e.x, o.z - e.z) < DATA.well.pullRadius * 0.75) s++;
+      } else if (hyp(o.x - e.x, o.z - e.z) < reach) s++;
     }
     s -= m * 0.03;
     if (!best || s > bs) {
