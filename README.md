@@ -2,7 +2,7 @@
 
 A solo superhero dungeon crawler that runs in a browser. Made for a phone held sideways, and playable on a laptop. No accounts, no adverts, no purchases, and it works offline once loaded.
 
-**Current stage:** 2, One proper mission. What you can play now is the combat test: one room and endless waves.
+**Current stage:** 2, One proper mission. What you can play now is one Vault room with endless waves of robots.
 
 ## Running it on a computer
 
@@ -14,9 +14,10 @@ There is no build step, but the game must be served, not opened as a file:
 
 | Folder | Holds |
 |---|---|
-| `data/` | Every balance number. Change these, not the code |
+| `data/` | Every balance number, and the look of things in `looks.json`. Change these, not the code |
 | `src/` | The game's code |
 | `vendor/` | Three.js 0.187.0, minified and unchanged (MIT licence) |
+| `tools/` | Scripts that made the model files. The game does not use them |
 | `assets/` | Pictures, models and sounds, each listed in `ASSETS.md` |
 
 ## Releasing a change

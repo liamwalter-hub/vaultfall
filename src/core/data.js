@@ -5,7 +5,9 @@ const load = async (n) => {
   if (!r.ok) throw new Error('Could not load data/' + n + '.json');
   return r.json();
 };
-const parts = await Promise.all(['hero', 'powers', 'enemies', 'missions', 'settings', 'tuning'].map(load));
+const parts = await Promise.all(
+  ['hero', 'powers', 'enemies', 'missions', 'settings', 'looks', 'tuning'].map(load),
+);
 const { sliders: SLIDERS, toggles: TOGGLES } = parts.pop();
 const DATA = Object.assign({}, ...parts);
 const first = structuredClone(DATA); // the numbers as shipped, for "Reset settings"

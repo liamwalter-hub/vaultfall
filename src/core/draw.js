@@ -1,11 +1,12 @@
 // Draws one frame, smoothing between game steps.
-import { lerp, clamp, hyp, C } from './util.js';
+import { lerp, clamp, C } from './util.js';
 import { H, S, en, cd, wells, fx, bolts, shots, orbs } from './state.js';
 import { fxBegin, decal, glyph, cell, sphere, beam, stepParticles, drawNumbers, fxEnd } from './fx.js';
 import { DATA } from './data.js';
 import { I } from './input.js';
 import { cam, glow, put, done, R, scene } from './scene.js';
-import { hero, body, seen, hands, heroMat, crowd, boltM, shotM, orbM } from '../entities/models.js';
+import { hero, heroMat, rig, hands, crowd, robots, boltM, shotM, orbM } from '../entities/models.js';
+import { robotPose } from '../entities/robotpose.js';
 import { hud } from '../ui/hud.js';
 
 function draw(al, dt) {
@@ -34,17 +35,22 @@ function draw(al, dt) {
   cam.rotation.set(-pr, 0, 0);
   cam.updateMatrixWorld();
   /* hero */
-  const sp = hyp(H.vx, H.vz),
-    run = Math.min(1, sp / 5);
+  const still = S.freeze > 0 ? 0 : sim; // everyone holds their pose during a hit freeze
   hero.visible = !H.dead;
-  hero.position.set(hx, Math.abs(Math.sin(S.clock * 13)) * 0.1 * run, hz);
-  hero.rotation.y = H.a;
-  body.rotation.x = seen.rotation.x = H.dodge > 0 ? 0.7 : 0.16 * run;
-  const pu = clamp(H.punch * 6, 0, 1);
-  hands[0].position.z = 0.15 + pu * 0.5;
-  hands[1].position.z = 0.15 + pu * 0.5 + Math.sin(S.clock * 13) * 0.18 * run * (1 - pu);
-  hands[0].position.z -= Math.sin(S.clock * 13) * 0.18 * run * (1 - pu);
-  heroMat.emissive.setHex(DATA.toggles.flashes && H.flash > 0 ? 0xff5030 : H.inv > 0 ? 0x9fd8ff : 0x35506a);
+  hero.position.set(hx, 0, hz);
+  hero.rotation.set(rig.step(still), H.a, 0);
+  heroMat.emissive.setHex(0xffffff);
+  heroMat.userData.u.uRim.value.set(
+    DATA.toggles.flashes && H.flash > 0 ? '#ff5030' : H.inv > 0 ? '#cfeaff' : DATA.looks.hero.rim,
+  );
+  if (!H.dead) {
+    hero.updateMatrixWorld(true);
+    const p = clamp(H.punch * 6, 0, 1);
+    for (const h of hands) {
+      const m = h.matrixWorld.elements;
+      sphere(m[12], m[13], m[14], 0.13 + p * 0.1, C.star, 0.75 + p * 0.6);
+    }
+  }
   glow.position.set(hx, 2, hz);
   glow.intensity = DATA.toggles.flashes ? 26 + clamp(S.beamT * 90, 0, 22) + S.trauma * 18 : 26;
   /* shadows first, so everything else sits on top */
@@ -83,7 +89,8 @@ function draw(al, dt) {
     let s = clamp(1 - e.born / 0.4, 0.05, 1),
       sy = s,
       t = 0,
-      y = Math.abs(Math.sin(e.bob)) * 0.12,
+      look = robots[e.k].look,
+      y = look.hover && look.hover + Math.sin(now * 3 + e.i) * 0.08,
       r = 1,
       g = 1,
       b = 1;
@@ -126,7 +133,9 @@ function draw(al, dt) {
       g += 0.35;
     }
     if (e.flash > 0 && DATA.toggles.flashes) r = g = b = 9;
-    put(m, n, x, y, z, e.a, s, sy, s, t);
+    robotPose(e, n, still);
+    s *= look.scale;
+    put(m, n, x, y, z, e.a, s, sy * look.scale, s, t);
     m.instanceColor.setXYZ(n, r, g, b);
     if (e.hp < e.max && e.max > 50) {
       const p = clamp(e.hp / e.max, 0, 1);
@@ -134,9 +143,9 @@ function draw(al, dt) {
       glyph(x, 2.75, z, -0.72 * (1 - p), 0, 1.44 * p, 0.13, cell.bar, C.danger, 1);
     }
   }
-  done(crowd.swarmer, c0, crowd.swarmer.instanceColor);
-  done(crowd.shooter, c1, crowd.shooter.instanceColor);
-  done(crowd.bruiser, c2, crowd.bruiser.instanceColor);
+  done(crowd.swarmer, c0, crowd.swarmer.instanceColor, robots.swarmer.anim);
+  done(crowd.shooter, c1, crowd.shooter.instanceColor, robots.shooter.anim);
+  done(crowd.bruiser, c2, crowd.bruiser.instanceColor, robots.bruiser.anim);
   if (S.mode === 'touch' && H.target && H.target.on && !H.dead)
     decal(
       4,

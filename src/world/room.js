@@ -1,81 +1,118 @@
-// The test room: floor, walls, pillars and doors.
-import * as T from '../../vendor/three-0.187.0.min.js';
+// The room: Vault walls, doors, columns and floor, laid out from the numbers in data/missions.json.
 import { DATA } from '../core/data.js';
 import { scene } from '../core/scene.js';
-import { box, cyl, shape, lit } from './shapes.js';
+import { loadPicture } from '../core/pack.js';
+import { builder, floor } from './build.js';
 
-/* room */
+const L = DATA.looks.vault;
 {
   const { w, d, pillars, pillarR } = DATA.room,
-    s = document.createElement('canvas');
-  s.width = s.height = 512;
-  const g = s.getContext('2d');
-  g.fillStyle = '#3d4a57';
-  g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 4; i++) {
-    const x = (i % 2) * 256,
-      y = (i >> 1) * 256;
-    g.fillStyle = ['#43515f', '#3f4c59', '#404e5b', '#465462'][i];
-    g.fillRect(x + 4, y + 4, 248, 248);
-    g.strokeStyle = '#55677788';
-    g.lineWidth = 2;
-    g.strokeRect(x + 14, y + 14, 228, 228);
-    g.fillStyle = '#2f3a45';
-    for (const [a, b] of [
-      [24, 24],
-      [224, 24],
-      [24, 224],
-      [224, 224],
-    ]) {
-      g.beginPath();
-      g.arc(x + a + 4, y + b + 4, 5, 0, 7);
-      g.fill();
-    }
-  }
-  const tx = new T.CanvasTexture(s);
-  tx.wrapS = tx.wrapT = T.RepeatWrapping;
-  tx.repeat.set(w / 5, d / 5);
-  tx.colorSpace = T.SRGBColorSpace;
-  tx.anisotropy = 4;
-  const floor = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshLambertMaterial({ map: tx }));
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-  const P = [],
-    steel = 0x5b6b7a,
-    dark = 0x2a343f,
-    pale = 0xc9d6e0;
-  const wall = (x, z, ry, len, h) => {
-    const c = Math.cos(ry),
-      q = Math.sin(ry);
-    P.push([box(len, h, 0.8), steel, x, h / 2, z, 0, ry]);
-    P.push([box(len, 0.25, 1), pale, x, h, z, 0, ry]);
-    if (h > 2)
-      for (let i = -len / 2 + 1.5; i < len / 2; i += 3)
-        P.push([box(0.35, h, 0.3), dark, x + c * i + q * 0.5, h / 2, z - q * i + c * 0.5, 0, ry]);
+    b = builder(),
+    gap = L.wallDepth;
+  let turnOf = 0;
+  // fills a straight run with wall pieces, stretched slightly so they always fit
+  const run = (from, to, put) => {
+    const n = Math.max(1, Math.round((to - from) / 4)),
+      each = (to - from) / n;
+    for (let i = 0; i < n; i++) put(L.walls[turnOf++ % L.walls.length], from + each * (i + 0.5), each / 4);
   };
-  wall(0, -d / 2 - 0.4, 0, w + 1.6, 3.4);
-  wall(-w / 2 - 0.4, 0, Math.PI / 2, d, 0.5);
-  wall(w / 2 + 0.4, 0, -Math.PI / 2, d, 0.5);
-  /* only the far wall is tall, so nothing hides the hero */ wall(0, d / 2 + 0.4, 0, w + 1.6, 0.5);
-  for (const [x, z] of pillars) {
-    P.push([cyl(pillarR, pillarR * 1.12, 1.25, 8), steel, x, 0.62, z]);
-    P.push([cyl(pillarR * 0.8, pillarR, 0.18, 8), pale, x, 1.32, z]);
-    P.push([cyl(pillarR * 1.2, pillarR * 1.25, 0.16, 8), dark, x, 0.08, z]);
-  }
-  scene.add(new T.Mesh(shape(P), lit));
-  const L = [];
-  for (const [x, z] of doors())
-    if (Math.abs(z) > d / 2 - 1.5) {
-      if (z < 0) {
-        L.push([box(3, 2.6, 0.1), 0x140c0c, x, 1.3, -d / 2 + 0.06]);
-        L.push([box(3.3, 0.14, 0.2), 0xff6a3c, x, 2.7, -d / 2 + 0.1]);
-      } else L.push([box(3.2, 0.1, 0.2), 0xff6a3c, x, 0.56, d / 2 + 0.1]);
-    } else {
-      const k = Math.sign(x);
-      L.push([box(0.2, 0.1, 3.2), 0xff6a3c, k * (w / 2 + 0.1), 0.56, z]);
+  // one side of the room: walls between the doors, and a doorway at each door
+  const side = (from, to, doorsAt, put) => {
+    let a = from;
+    for (const x of doorsAt) {
+      run(a, x - 2, put);
+      put('doorway', x, 1);
+      a = x + 2;
     }
-  for (const [x, z] of pillars) L.push([cyl(pillarR * 0.5, pillarR * 0.5, 0.06, 8), 0xe9f4ff, x, 1.43, z]);
-  scene.add(new T.Mesh(shape(L), new T.MeshBasicMaterial({ vertexColors: true })));
+    run(a, to, put);
+  };
+  const on = (test) => doors().filter(test);
+  const zFar = -d / 2 - gap,
+    xSide = w / 2 + gap;
+  side(
+    -xSide,
+    xSide,
+    on(([, z]) => z < -d / 2 + 2)
+      .map(([x]) => x)
+      .sort((p, q) => p - q),
+    (n, x, s) => {
+      b.add(n, x, 0, zFar, 0, s, 1, 1);
+      if (n !== 'doorway') return;
+      b.box(3, 3, 0.1, '#080b0f', x, 1.5, zFar - 0.95);
+      b.box(2.5, 0.12, 0.1, L.dangerLight, x, 3.3, zFar + 0.34, 0, 1);
+    },
+  );
+  for (const k of [-1, 1])
+    side(
+      zFar,
+      d / 2 + gap,
+      on(([x, z]) => Math.sign(x) === k && Math.abs(x) > w / 2 - 2 && Math.abs(z) < d / 2 - 2).map(
+        ([, z]) => z,
+      ),
+      (n, z, s) => {
+        b.add(n, k * xSide, 0, z, (-k * Math.PI) / 2, s, 1, 1);
+        if (n !== 'doorway') return;
+        b.box(0.1, 3, 3, '#080b0f', k * (xSide + 0.95), 1.5, z);
+        b.box(0.1, 0.12, 2.5, L.dangerLight, k * (xSide - 0.34), 3.3, z, 0, 1);
+      },
+    );
+  /* the near side is only a low kerb, so nothing hides the hero */
+  const near = d / 2 + gap;
+  let a = -xSide;
+  for (const x of [...on(([, z]) => z > d / 2 - 2).map(([x]) => x), Infinity]) {
+    const end = Math.min(x - 1.7, xSide);
+    b.box(end - a, 0.5, 0.7, '#66737f', (a + end) / 2, 0.25, near);
+    b.box(end - a, 0.08, 0.8, '#aab6c0', (a + end) / 2, 0.52, near);
+    if (x < Infinity) b.box(3.2, 0.08, 0.2, L.dangerLight, x, 0.06, near, 0, 1);
+    a = x + 1.7;
+  }
+  /* skirting between floor and wall, with vents and pipes for scale */
+  b.box(w + 2 * gap, 0.06, gap, '#2b3640', 0, 0.02, -d / 2 - gap / 2);
+  for (const k of [-1, 1]) b.box(gap, 0.06, d + gap, '#2b3640', (k * (w + gap)) / 2, 0.02, 0);
+  /* columns are containment cores: low enough to see over, lit so they are easy to find */
+  for (const [x, z] of pillars) {
+    const s = (pillarR * 1.08) / 1.198;
+    b.add('base', x, 0, z, 0, s, 1.3, s, L.coolLight);
+    b.add('core', x, 0.36, z, 0.3, 1.45, 1.25, 1.45, L.coolLight);
+    b.box(0.75, 0.1, 0.75, L.coolLight, x, 1.12, z, 0.3, 1);
+  }
+  scene.add(b.mesh());
+
+  scene.add(
+    floor(w, d, await loadPicture('floor.webp'), (g, m, h) => {
+      const W = w * m;
+      g.fillStyle = L.floorLight;
+      g.fillRect(0, 0, W, h);
+      const pool = (x, z, r, colour) => {
+        const X = (x + w / 2) * m,
+          Z = (z + d / 2) * m,
+          q = g.createRadialGradient(X, Z, 0, X, Z, r * m);
+        q.addColorStop(0, colour);
+        q.addColorStop(1, colour.slice(0, 7) + '00');
+        g.fillStyle = q;
+        g.fillRect(0, 0, W, h);
+      };
+      // darker towards the walls
+      for (const [x0, y0, x1, y1] of [
+        [0, 0, 0, 3.5 * m],
+        [0, h, 0, h - 1.5 * m],
+        [0, 0, 3 * m, 0],
+        [W, 0, W - 3 * m, 0],
+      ]) {
+        const q = g.createLinearGradient(x0, y0, x1, y1);
+        q.addColorStop(0, '#10151cb0');
+        q.addColorStop(1, '#10151c00');
+        g.fillStyle = q;
+        g.fillRect(0, 0, W, h);
+      }
+      pool(0, 0, 9, L.floorPool);
+      for (const [x, z] of doors()) pool(x * 1.04, z * 1.06, 3.4, L.dangerLight + '90');
+      for (const [x, z] of pillars) {
+        pool(x, z, 3, L.coolLight + 'a0');
+        pool(x, z, pillarR * 1.5, '#0c1117c0');
+      }
+    }),
+  );
 }
 function doors() {
   const { w, d } = DATA.room;
