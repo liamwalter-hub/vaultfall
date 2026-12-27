@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.2.1';
+const VERSION = '0.3.0';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -8,8 +8,17 @@ const FILES = [
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png',
+  'assets/models/bruiser.bin',
+  'assets/models/floor.webp',
+  'assets/models/hero-glow.webp',
+  'assets/models/hero.bin',
+  'assets/models/hero.webp',
+  'assets/models/shooter.bin',
+  'assets/models/swarmer.bin',
+  'assets/models/vault.bin',
   'data/enemies.json',
   'data/hero.json',
+  'data/looks.json',
   'data/missions.json',
   'data/powers.json',
   'data/settings.json',
@@ -26,6 +35,8 @@ const FILES = [
   'src/core/flow.js',
   'src/core/fx.js',
   'src/core/input.js',
+  'src/core/materials.js',
+  'src/core/pack.js',
   'src/core/scene.js',
   'src/core/state.js',
   'src/core/step.js',
@@ -33,11 +44,14 @@ const FILES = [
   'src/entities/enemies.js',
   'src/entities/hero.js',
   'src/entities/models.js',
+  'src/entities/pose.js',
   'src/entities/projectiles.js',
+  'src/entities/robotpose.js',
   'src/main.js',
   'src/ui/hud.js',
   'src/ui/perf.js',
   'src/ui/tuning.js',
+  'src/world/build.js',
   'src/world/collision.js',
   'src/world/room.js',
   'src/world/shapes.js',

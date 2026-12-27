@@ -9,12 +9,12 @@ const root = $('#game'),
 const coarse = matchMedia('(pointer:coarse)').matches;
 const R = new T.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
 const scene = new T.Scene(),
-  FOGC = 0x0f1822;
-scene.background = new T.Color(FOGC);
-scene.fog = new T.Fog(FOGC, 24, 46);
+  A = DATA.looks.vault; // colours and light of the area
+scene.background = new T.Color(A.fog);
+scene.fog = new T.Fog(A.fog, A.fogNear, A.fogFar);
 const cam = new T.PerspectiveCamera(DATA.camera.fov, 2, 1, 80);
-scene.add(new T.HemisphereLight(0xc4dcf0, 0x2a2f3c, 1.7));
-const sun = new T.DirectionalLight(0xffffff, 2.1);
+scene.add(new T.HemisphereLight(A.sky, A.ground, A.ambient));
+const sun = new T.DirectionalLight(0xffffff, A.sun);
 sun.position.set(-6, 14, 7);
 scene.add(sun);
 const glow = new T.PointLight(0x8fd0ff, 30, 9, 1.8);

@@ -1,0 +1,41 @@
+{
+  "looks": {
+    "hero": {
+      "scale": 1.12,
+      "tone": "#a4acb6",
+      "rim": "#5fa8d8",
+      "stride": 4.6,
+      "lean": 0.12,
+      "actions": {
+        "nova": { "clip": "nova", "from": 0.2, "to": 0.75, "time": 0.42 },
+        "well": { "clip": "well", "from": 0.22, "to": 0.6, "time": 0.42 },
+        "flash": { "clip": "land", "from": 0.08, "to": 0.8, "time": 0.4, "full": true },
+        "dodge": { "clip": "roll", "from": 0.08, "to": 1, "time": 0.42, "full": true },
+        "hurt": { "clip": "hurt", "from": 0, "to": 0.3, "time": 0.25 }
+      }
+    },
+    "robots": {
+      "rim": "#46525e",
+      "glow": 2.2,
+      "swarmer": { "scale": 1.15, "hover": 0, "stride": 2.4, "attack": [0, 0.09, 0.3] },
+      "shooter": { "scale": 1.05, "hover": 0.6, "stride": 3, "attack": [0, 0.1, 0.5] },
+      "bruiser": { "scale": 2.1, "hover": 0, "stride": 3.4, "attack": [0, 0.09, 0.27] }
+    },
+    "vault": {
+      "fog": "#0f1822",
+      "fogNear": 24,
+      "fogFar": 46,
+      "sky": "#c4dcf0",
+      "ground": "#2a2f3c",
+      "ambient": 1.7,
+      "sun": 2.1,
+      "floorTile": 8,
+      "floorLight": "#53585f",
+      "floorPool": "#7f8c9a60",
+      "wallDepth": 0.55,
+      "walls": ["wall1", "wallLights", "wall2", "wall3", "wallWindow", "wall5", "wall4", "wallLights"],
+      "dangerLight": "#ff5a2c",
+      "coolLight": "#9fd0f5"
+    }
+  }
+}

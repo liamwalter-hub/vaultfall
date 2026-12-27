@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0, 27 December 2026
+
+- An animated hero, three kinds of security robot, and a Vault room replace the plain shapes.
+- The fight is unchanged: the same inputs give the same results as 0.2.1.
+- Looks and animation timings live in `data/looks.json`.
+
 ## 0.2.1, 27 December 2026
 
 - Added Exit Game to the pause menu.
