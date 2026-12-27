@@ -4,7 +4,7 @@ import { clamp } from './util.js';
 import { SET, healthIn, scale, tidy } from './levels.js';
 import { tidyGear } from './gear.js';
 
-const VERSION = 3, // raise this when the format changes, and add a step to MIGRATE
+const VERSION = 4, // raise this when the format changes, and add a step to MIGRATE
   SLOTS = [1, 2, 3],
   // MIGRATE[n] turns a version n save into version n + 1
   MIGRATE = {
@@ -17,6 +17,14 @@ const VERSION = 3, // raise this when the format changes, and add a step to MIGR
     },
     // Before loot existed, nobody had any. Everyone starts with nothing worn, no Scrap, and their first item close.
     2: (s) => ({ ...s, gear: { equipped: {}, bag: [] }, scrap: 0 }),
+    // Before the ship, a run had nothing to lose. Everything found so far counts as safe.
+    3: (s) => ({
+      ...s,
+      ship: { crew: [], upgrades: [] },
+      mission: isMap(s.mission)
+        ? { ...s.mission, home: false, scrap: 0, bank: { level: s.hero?.level, xp: s.hero?.xp } }
+        : null,
+    }),
   },
   TAG = 'VAULTFALL';
 
@@ -64,13 +72,22 @@ function check(raw) {
   out.hero.level = Math.round(num(out.hero.level, 1, DATA.levels.cap, 1));
   out.hero.xp = num(out.hero.xp, 0, 1e9, 0);
   out.loadout.powers = tidy(out.loadout.powers, out.hero.level);
-  if (!isMap(out.story.flags)) out.story.flags = {};
-  out.mission = checkRun(s.mission, healthIn(out.hero.level, out.gear.equipped));
+  // a flag is a yes, a number or a short word
+  out.story.flags = Object.fromEntries(
+    Object.entries(isMap(out.story.flags) ? out.story.flags : {}).filter(
+      ([, v]) => v === true || Number.isFinite(v) || (typeof v === 'string' && v.length < 40),
+    ),
+  );
+  out.ship = {
+    ...out.ship,
+    upgrades: words(out.ship.upgrades, (id) => Object.hasOwn(DATA.ship.upgrades, id)),
+  };
+  out.mission = checkRun(s.mission, healthIn(out.hero.level, out.gear.equipped), out.hero);
   out.story.missionsDone = words(out.story.missionsDone);
   return out;
 }
 // A mission that no longer matches the game's rooms is dropped, and the rest of the save is kept.
-function checkRun(r, health) {
+function checkRun(r, health, hero) {
   const rooms = DATA.mission.rooms,
     real = (id) => typeof id === 'string' && Object.hasOwn(rooms, id);
   if (!isMap(r) || r.id !== DATA.mission.id || !real(r.room)) return null;
@@ -93,6 +110,12 @@ function checkRun(r, health) {
     flares: count(r.flares),
     defeats: count(r.defeats),
     found: count(r.found),
+    scrap: count(r.scrap),
+    bank: {
+      level: Math.round(num(r.bank?.level, 1, hero.level, hero.level)),
+      xp: num(r.bank?.xp, 0, 1e9, 0),
+    },
+    home: r.home === true && !!c,
     checkpoint: c && place(c),
   };
 }

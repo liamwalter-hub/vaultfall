@@ -181,6 +181,14 @@
         "story": [
           "Someone has scratched a note into the wall: LIFT STILL WORKS. SO DOES THE THING GUARDING IT."
         ],
+        "again": [
+          {
+            "id": "lifeboat",
+            "if": { "after": ["lifeboat-after"], "flag": { "lifeboat": "helped" } },
+            "text": "The locker is open. There's a note inside: FROM THE LIFEBOAT. THANK YOU FOR THE AIR.",
+            "drop": { "x": 3.4, "z": -2.6, "least": "refined" }
+          }
+        ],
         "w": 14,
         "d": 12,
         "pillars": [],
@@ -323,7 +331,8 @@
     },
     "ending": {
       "title": "Cell Zero is behind you",
-      "text": "The lift climbs. A stranger's voice crackles over its radio: \"If you're not a guard, I could really use a hand.\""
+      "text": "The lift climbs. A stranger's voice crackles over its radio: \"If you're not a guard, I could really use a hand.\"",
+      "again": "The lift climbs. At the top, Juno has the ship's door open and is pretending not to have waited."
     }
   }
 }

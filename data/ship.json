@@ -1,0 +1,90 @@
+{
+  "ship": {
+    "short": "Stubborn Mercy",
+    "opens": "cell-zero",
+    "crewJoin": { "juno": "cell-zero", "brannoch": "cell-zero" },
+    "reach": 1.9,
+    "fade": 0.35,
+    "talkCamera": { "pitch": 17, "distance": 6.6, "height": 0.62 },
+    "room": {
+      "name": "The Stubborn Mercy",
+      "ship": true,
+      "w": 17,
+      "d": 10,
+      "camera": 0.92,
+      "pillars": [],
+      "pillarR": 1,
+      "hatches": [],
+      "look": {
+        "walls": ["wall3", "wallPlain", "wall5", "wallPlain", "wall4"],
+        "tone": "#e2b98f",
+        "floorLight": "#7d5f43",
+        "floorPool": "#d8955070"
+      },
+      "props": [
+        ["", 0, -4.3, 0, 1, 1.5],
+        ["", 5.1, -4.4, 0, 1, 1.2],
+        ["", 7.6, -2.6, 0, 1, 1],
+        ["chest", -5.6, -4.3, 0, 1.4, 1],
+        ["crate", -7.6, -3.9, 20, 1.4, 0.7],
+        ["", -7.9, 0.2, 0, 1, 0.6],
+        ["", -7.9, 2.2, 0, 1, 0.8],
+        ["", -7.9, 3.4, 0, 1, 0.8],
+        ["crateLong", 7.7, 3.9, 90, 1.3, 0.8],
+        ["crate", 7.6, 2.1, 35, 1.3, 0.6]
+      ]
+    },
+    "arrive": [0, 1.6],
+    "spots": [
+      { "id": "helm", "label": "Missions", "x": 0, "z": -2.7, "page": "game" },
+      { "id": "bench", "label": "Repairs", "x": 5.1, "z": -3, "page": "repairs" },
+      { "id": "locker", "label": "Gear", "x": -5.6, "z": -3, "page": "gear" }
+    ],
+    "crew": {
+      "juno": { "name": "Juno Pell", "role": "Pilot", "x": -2.6, "z": -1.7, "turn": 25, "voice": 1.25 },
+      "brannoch": {
+        "name": "Brannoch Oda",
+        "role": "Engineer",
+        "x": 4.4,
+        "z": 0.1,
+        "turn": -25,
+        "voice": 0.72
+      }
+    },
+    "missions": {
+      "cell-zero": {
+        "name": "Cell Zero",
+        "says": "The Vault, upper levels. The lift only goes to the very bottom, so you fight your way back up. Robots of level {low} to {high}."
+      }
+    },
+    "upgrades": {
+      "lamps": {
+        "name": "Cabin lamps",
+        "cost": 8,
+        "says": "Light to see by. It won't help you fight, but the ship looks less like a wreck."
+      },
+      "coffee": {
+        "name": "Coffee machine",
+        "cost": 12,
+        "says": "No use at all in a fight. The crew will think better of you."
+      },
+      "lockbox": {
+        "name": "Lockbox",
+        "cost": 25,
+        "says": "If you go down, the best thing in your bag comes home with you anyway."
+      },
+      "magnet": {
+        "name": "Salvage magnet",
+        "cost": 30,
+        "says": "Gear on the floor comes to you from twice as far away.",
+        "times": 2
+      },
+      "dressing": {
+        "name": "Better dressings",
+        "cost": 45,
+        "says": "Your healing charge gives back {more}% more.",
+        "more": 10
+      }
+    }
+  }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0, 27 December 2026
+
+- The *Stubborn Mercy*: a ship to walk around between missions, open once Cell Zero has been finished. Everything on board can also be done from its menu.
+- Juno and Brannoch, with seven conversations and small talk. Some have a choice, which the save remembers and which changes what is said or found later.
+- Scrap has a use: five repairs to the ship. Most are for comfort; none makes you hit harder.
+- With a ship, a defeat brings you back to it. You keep your level, what you wear and everything that was safe at your last checkpoint, and can carry on from there. Before the ship, nothing changes.
+- You can leave a mission for the ship whenever the room is clear, and keep what you found.
+- The fight itself, loot and levels are unchanged.
+- Saves are now version 4. Older saves carry on where they were, and start on the ship if Cell Zero is already done.
+
 ## 0.7.0, 27 December 2026
 
 - Gear. Five slots (Focus, Suit, Gauntlets, Boots, Relic) and five qualities. Robots sometimes drop it, elites always drop one piece and bosses three.

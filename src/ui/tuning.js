@@ -6,9 +6,10 @@ import { H, S } from '../core/state.js';
 import { clamp, $ } from '../core/util.js';
 import { alive } from '../combat/damage.js';
 import { spawn } from '../entities/enemies.js';
-import { pause, resume, beginEndless, beginMission, toTitle, clock } from '../core/flow.js';
+import { pause, resume, beginEndless, beginMission, toShip, toTitle, clock } from '../core/flow.js';
 import { lowAll, playT } from './perf.js';
-import { M } from '../world/mission.js';
+import { M, hasShip } from '../world/mission.js';
+import { missionsPage, repairsPage } from './ship.js';
 import { most } from '../core/levels.js';
 import { powersPage } from './loadout.js';
 import { gearPage } from './gear.js';
@@ -104,9 +105,10 @@ const wide = [
   },
 ];
 
-/* three pages */
+/* the pages */
 const pages = {
     game: $('#pageGame'),
+    repairs: $('#pageRepairs'),
     powers: $('#pagePowers'),
     gear: $('#pageGear'),
     settings: $('#pageSettings'),
@@ -161,7 +163,9 @@ function copyOut(b) {
 }
 // the first page says where you are, and offers the ways out
 function gamePage() {
-  const r = M.run;
+  if (S.aboard) return missionsPage(wide);
+  const r = M.run,
+    home = r && hasShip();
   const twice = (warning, act) => (b) => {
     if (b.dataset.sure) return act();
     b.dataset.sure = 1;
@@ -185,9 +189,22 @@ function gamePage() {
       ['Save and go to title', toTitle],
       wide,
     ),
+    ...(home
+      ? [
+          make(
+            'p',
+            M.open
+              ? 'Or go back to the ship. You keep everything you have found, and can return to your last checkpoint.'
+              : 'You can go back to the ship once this room is clear.',
+            'hint',
+          ),
+          actions(['Back to the ship', twice('Tap again to leave', toShip)]),
+        ]
+      : []),
     make('h3', 'Controls'),
     ...[...document.querySelectorAll('#start dl')].map((d) => d.cloneNode(true)),
   );
+  if (home) pages.game.querySelectorAll('.acts')[1].firstChild.disabled = !M.open;
   if (!r) pages.game.querySelectorAll('.acts button')[1].textContent = 'Go to title';
 }
 function tab(name) {
@@ -195,16 +212,27 @@ function tab(name) {
   for (const t of tabs) t.setAttribute('aria-pressed', t.dataset.t === name);
   $('#list').scrollTop = 0;
 }
-for (const t of tabs) t.onclick = () => tab(t.dataset.t);
+for (const t of tabs)
+  t.onclick = () => {
+    if (S.aboard && t.dataset.t === 'repairs') repairsPage(); // Scrap may have come in from the Gear page
+    tab(t.dataset.t);
+  };
 function openPanel(page) {
   const paused = S.state === 'pause';
-  $('#panel h2').textContent = paused ? 'Paused' : 'Settings';
-  $('#resume').textContent = paused ? 'Resume' : 'Done';
-  $('#exit').hidden = tabs[0].hidden = tabs[1].hidden = tabs[2].hidden = !paused;
+  const aboard = paused && S.aboard;
+  $('#panel h2').textContent = aboard ? DATA.ship.short : paused ? 'Paused' : 'Settings';
+  $('#resume').textContent = aboard ? 'Close' : paused ? 'Resume' : 'Done';
+  $('#exit').hidden = !paused;
+  for (const t of tabs) {
+    const k = t.dataset.t;
+    t.hidden = k === 'repairs' ? !aboard : k === 'tuning' ? aboard : k !== 'settings' && !paused;
+    if (k === 'game') t.textContent = aboard ? 'Missions' : 'Game';
+  }
   if (paused) {
     gamePage();
     powersPage();
     gearPage();
+    if (aboard) repairsPage();
   }
   tab(paused ? page : 'settings');
   $('#panel').classList.add('on');

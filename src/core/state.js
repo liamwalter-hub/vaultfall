@@ -31,6 +31,8 @@ const S = {
   scale: 1,
   maxScale: 1,
   fade: 0,
+  aboard: false, // walking about on the ship
+  talk: null, // during a conversation, the spot the camera looks at
   snap: false, // the camera should jump, not glide
   skip: false, // the next frame follows a pause we caused, so do not time it
 };

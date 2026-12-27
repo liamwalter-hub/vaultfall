@@ -53,7 +53,7 @@ function row(id, acts) {
 function powersPage() {
   const busy = !!M.run && !M.open,
     page = $('#pagePowers'),
-    top = !M.run
+    top = !M.save
       ? 'Every power is open in the endless fight.'
       : H.level < DATA.levels.cap
         ? `Level ${H.level}. ${Math.floor(H.xp)} of ${need(H.level)} experience to level ${H.level + 1}.`

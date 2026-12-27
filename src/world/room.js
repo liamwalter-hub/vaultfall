@@ -3,15 +3,17 @@
 import { DATA } from '../core/data.js';
 import { scene, matte } from '../core/scene.js';
 import { loadPicture } from '../core/pack.js';
-import { builder, floor } from './build.js';
+import { builder, floor, toned } from './build.js';
+import { furnish } from './shipmodel.js';
 import * as T from '../../vendor/three-0.187.0.min.js';
 
-const L = DATA.looks.vault,
+const VAULT = DATA.looks.vault,
   tiles = await loadPicture('floor.webp');
 function build(room) {
   const { w, d, pillars, pillarR, props = [] } = room,
     group = new T.Group(),
     b = builder(),
+    L = { ...VAULT, ...room.look }, // a place can have its own colours and walls
     gap = L.wallDepth;
   let turnOf = 0;
   // fills a straight run with wall pieces, stretched slightly so they always fit
@@ -79,14 +81,18 @@ function build(room) {
     b.add('core', x, 0.36, z, 0.3, 1.45, 1.25, 1.45, L.coolLight);
     b.box(0.75, 0.1, 0.75, L.coolLight, x, 1.12, z, 0.3, 1);
   }
-  for (const [name, x, z, turn, scale] of props) b.add(name, x, 0, z, (turn * Math.PI) / 180, scale);
+  for (const [name, x, z, turn, scale] of props)
+    if (name) b.add(name, x, 0, z, (turn * Math.PI) / 180, scale);
   const st = room.station;
   if (st) {
     const c = st.kind === 'heal' ? L.healLight : L.onLight;
     b.add('base', st.x, 0, st.z, 0, 0.75, 0.8, 0.75, c);
     b.add('vessel', st.x, 0.24, st.z, 0, 2.2, 2, 2.2, c);
   }
-  group.add(b.mesh());
+  const paint = L.tone && toned(L.tone);
+  group.add(b.mesh(paint));
+  const extras = room.ship ? furnish(room, paint) : {}; // parts that can be shown or hidden
+  for (const part of Object.values(extras)) group.add(part);
 
   group.add(
     floor(w, d, tiles, (g, m, h) => {
@@ -152,7 +158,7 @@ function build(room) {
   }
   group.visible = false;
   scene.add(group);
-  return { group, gates, shut, open, down: 0 };
+  return { group, gates, shut, open, extras, down: 0 };
 }
 
 // where robots arrive, just inside each hatch
@@ -193,6 +199,10 @@ function gates(isOpen, dt) {
   shown.open.visible = isOpen;
   shown.shut.visible = !isOpen;
 }
+// shows or hides a part of the room in view
+function fitted(id, on) {
+  if (shown.extras[id]) shown.extras[id].visible = on;
+}
 showRoom(DATA.arena);
 
-export { hatches, doorAt, showRoom, gates };
+export { hatches, doorAt, showRoom, gates, fitted };

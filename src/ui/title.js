@@ -1,8 +1,9 @@
 // The title screen and the three save slots.
 import { $ } from '../core/util.js';
 import { DATA } from '../core/data.js';
+import { hasShip } from '../world/mission.js';
 import { SLOTS, saves, health, blank, latest, store, wipe, toText, fromText } from '../core/saves.js';
-import { beginMission, clock } from '../core/flow.js';
+import { carryOn, clock } from '../core/flow.js';
 
 const list = $('#slots'),
   box = $('#code'),
@@ -10,13 +11,14 @@ const list = $('#slots'),
 let into = 0; // the slot an import will go to
 
 const place = (s) => {
+  if (hasShip(s) && (!s.mission || s.mission.home)) return 'aboard the ' + DATA.ship.short;
   if (s.mission) return DATA.mission.rooms[s.mission.room].name;
-  return s.story.missionsDone.includes(DATA.mission.id) ? 'Cell Zero cleared' : 'Not started';
+  return 'Not started';
 };
 function refreshTitle() {
   const n = latest(),
     s = saves[n];
-  $('#go').textContent = s?.mission ? 'Continue' : 'Play';
+  $('#go').textContent = s && (s.mission || hasShip(s)) ? 'Continue' : 'Play';
   $('#where').textContent = !health.ok
     ? "This browser won't keep saves. Export yours before you close the game."
     : s
@@ -27,7 +29,7 @@ function refreshTitle() {
 function playSlot(n) {
   // Android clears unprotected storage when space runs short, so ask to be kept
   navigator.storage?.persist?.().catch(() => {});
-  beginMission(n, saves[n] ? structuredClone(saves[n]) : blank());
+  carryOn(n, saves[n] ? structuredClone(saves[n]) : blank());
 }
 const button = (text, act, off = false) => {
   const b = document.createElement('button');

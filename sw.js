@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -16,6 +16,7 @@ const FILES = [
   'assets/models/shooter.bin',
   'assets/models/swarmer.bin',
   'assets/models/vault.bin',
+  'data/dialogue.json',
   'data/enemies.json',
   'data/hero.json',
   'data/looks.json',
@@ -23,6 +24,7 @@ const FILES = [
   'data/missions.json',
   'data/powers.json',
   'data/settings.json',
+  'data/ship.json',
   'data/tuning.json',
   'index.html',
   'manifest.webmanifest',
@@ -50,6 +52,7 @@ const FILES = [
   'src/core/util.js',
   'src/entities/boss.js',
   'src/entities/bossmodel.js',
+  'src/entities/crew.js',
   'src/entities/enemies.js',
   'src/entities/hero.js',
   'src/entities/models.js',
@@ -61,6 +64,8 @@ const FILES = [
   'src/ui/hud.js',
   'src/ui/loadout.js',
   'src/ui/perf.js',
+  'src/ui/ship.js',
+  'src/ui/talk.js',
   'src/ui/title.js',
   'src/ui/tuning.js',
   'src/world/build.js',
@@ -69,6 +74,9 @@ const FILES = [
   'src/world/mission.js',
   'src/world/room.js',
   'src/world/shapes.js',
+  'src/world/ship.js',
+  'src/world/shipmodel.js',
+  'src/world/story.js',
   'src/world/waves.js',
   'style.css',
   'vendor/three-0.187.0.min.js',

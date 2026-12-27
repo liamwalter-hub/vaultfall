@@ -54,6 +54,7 @@ import { cometAt, halo } from '../combat/starfire.js';
 import { G, rarity } from './gear.js';
 import { M } from '../world/mission.js';
 import { doorAt, gates } from '../world/room.js';
+import { drawShip } from '../world/ship.js';
 
 function draw(al, dt) {
   const now = performance.now() / 1000,
@@ -63,7 +64,8 @@ function draw(al, dt) {
   fxBegin();
   /* camera */
   const cc = DATA.camera,
-    pr = (cc.pitch * Math.PI) / 180,
+    near = S.talk && DATA.ship.talkCamera, // a conversation is seen from close by
+    pr = ((near ? near.pitch : cc.pitch) * Math.PI) / 180,
     f = 1 - Math.exp(-cc.follow * sim);
   S.leadX = lerp(S.leadX, I.mx * cc.lead, f * 0.5);
   S.leadZ = lerp(S.leadZ, I.mz * cc.lead, f * 0.5);
@@ -79,11 +81,13 @@ function draw(al, dt) {
   S.camZ = lerp(S.camZ, clamp(hz + S.leadZ + S.leanZ, -lz, lz), go);
   if (sim) S.trauma = Math.max(0, S.trauma - dt * 1.9);
   const sh = DATA.toggles.shake && S.state !== 'pause' ? S.trauma * S.trauma * 0.55 * DATA.feel.shake : 0;
-  const back = cc.distance * (DATA.room.camera || 1); // a room can ask for a wider view
+  const back = near ? near.distance : cc.distance * (DATA.room.camera || 1), // a room can ask for a wider view
+    eyeX = near ? S.talk.x : S.camX,
+    eyeZ = near ? S.talk.z : S.camZ;
   cam.position.set(
-    S.camX + Math.sin(now * 71) * sh,
-    back * Math.sin(pr) + Math.sin(now * 93) * sh * 0.7,
-    S.camZ + back * Math.cos(pr) + Math.sin(now * 83) * sh,
+    eyeX + Math.sin(now * 71) * sh,
+    back * Math.sin(pr) + (near ? near.height : 0) + Math.sin(now * 93) * sh * 0.7,
+    eyeZ + back * Math.cos(pr) + Math.sin(now * 83) * sh,
   );
   cam.rotation.set(-pr, 0, 0);
   cam.updateMatrixWorld();
@@ -135,6 +139,7 @@ function draw(al, dt) {
     decal(4, hx, hz, 0.95, 0.95, H.a + Math.PI, C.white, 0.95, 0, 0);
   }
   if (M.run) guide(hx, hz, sim);
+  if (S.aboard) drawShip(hx, hz, sim);
   /* enemies */
   const count = { swarmer: 0, shooter: 0, bruiser: 0 };
   if (!S.lead?.D.boss) hideBoss();

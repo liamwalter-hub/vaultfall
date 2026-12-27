@@ -22,7 +22,7 @@ function skeleton(pack) {
     bones,
     pack.bones.map((d) => new T.Matrix4().fromArray(d.inv)),
   );
-  return { top, bones, skel, step: poser(pack, top, bones) };
+  return { top, bones, skel, ...poser(pack, top, bones) };
 }
 function poser(pack, top, bones) {
   const n = bones.length,
@@ -88,7 +88,13 @@ function poser(pack, top, bones) {
     const d = L.actions[name];
     Object.assign(once, { name: d.clip, t: 0, from: d.from, to: d.to, dur: d.time, full: d.full });
   };
-  return (dt) => {
+  // only stands and breathes: the ship's crew
+  const stand = (dt) => {
+    sample('idle', (idleT += dt), now, hip);
+    bones.forEach((b, i) => b.quaternion.fromArray(now, i * 4));
+    bones[at.pelvis].position.fromArray(hip);
+  };
+  const step = (dt) => {
     // a cooldown that has just gone up means that power was just used
     for (const k in cd) if (cd[k] > was[k]) start(k);
     if (H.fly > was.fly) start('super');
@@ -159,6 +165,7 @@ function poser(pack, top, bones) {
     bones[at.spine_01].quaternion.premultiply(q.copy(w).invert().multiply(y).multiply(w));
     return lean;
   };
+  return { step, stand };
 }
 
 export { skeleton };

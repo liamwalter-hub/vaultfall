@@ -13,7 +13,7 @@ function clearShot(x0, z0, x1, z1, pad = 0.2) {
   return true;
 }
 function collide(o, r) {
-  const { w, d, pillars, pillarR, props = [], station } = DATA.room;
+  const { w, d, pillars, pillarR, props = [], station, solid = [] } = DATA.room;
   let hit = false;
   o.x = clamp(o.x, -w / 2 + r, w / 2 - r);
   o.z = clamp(o.z, -d / 2 + r, d / 2 - r);
@@ -31,6 +31,7 @@ function collide(o, r) {
   }
   // crates and machines along the walls: they block walking, but are too low or too far aside to block shots
   for (const [, x, z, , , size] of props) if (against(o, x, z, size + r, w, d)) hit = true;
+  for (const [x, z, size] of solid) if (bump(o, x, z, size + r)) hit = true;
   if (station && bump(o, station.x, station.z, station.size + r)) hit = true;
   return hit;
 }

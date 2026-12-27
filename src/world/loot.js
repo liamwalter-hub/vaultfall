@@ -8,6 +8,7 @@ import { play, buzz } from '../core/audio.js';
 import { puff, ring } from '../core/fx.js';
 import { found, refreshCard } from '../ui/gear.js';
 import { M, keep, meet } from './mission.js';
+import { perk } from './story.js';
 
 const D = L.drops,
   pick = (list) => list[(Math.random() * list.length) | 0];
@@ -95,6 +96,7 @@ function spoils(e) {
 function take(item) {
   const gear = M.save.gear;
   M.run.found++;
+  if (DATA.room.waves?.length) item.loose = true; // what turns up in a room with no fight is safe
   gear.bag.push(item);
   // a full bag lets go of its plainest item, never one with an effect while there is anything else
   if (gear.bag.length > D.bag)
@@ -114,6 +116,7 @@ function gather() {
   }
 }
 function stepDrops() {
+  const reach = D.reach * (perk('magnet')?.times || 1);
   for (const d of drops) {
     if (!d.on) continue;
     const was = d.t;
@@ -131,7 +134,7 @@ function stepDrops() {
       dz = H.z - d.z,
       m = hyp(dx, dz) || 0.01;
     // once the room is clear, everything comes to you
-    if (M.open || m < D.reach) {
+    if (M.open || m < reach) {
       const s = Math.min(m, D.pull * (M.open ? 1.5 : 1) * DT);
       d.x += (dx / m) * s;
       d.z += (dz / m) * s;
@@ -157,8 +160,8 @@ function change(slot, item) {
   wear(worn);
   const k = most() / was;
   H.hp = clamp(H.hp * k, 1, most());
-  if (M.run) {
-    M.run.hp = clamp(M.run.hp * k, 1, most());
+  if (M.save) {
+    if (M.run) M.run.hp = clamp(M.run.hp * k, 1, most());
     const bag = M.save.gear.bag;
     if (item) bag.splice(bag.indexOf(item), 1);
     if (old) bag.push(old);
@@ -175,6 +178,7 @@ function scrap(...items) {
     if (at < 0) continue;
     gear.bag.splice(at, 1);
     M.save.scrap += rarity(item).scrap;
+    if (item.loose && M.run) M.run.scrap += rarity(item).scrap;
   }
   keep();
   refreshCard();
