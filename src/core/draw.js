@@ -53,7 +53,7 @@ import { guarded } from '../combat/damage.js';
 import { cometAt, halo } from '../combat/starfire.js';
 import { G, rarity } from './gear.js';
 import { M } from '../world/mission.js';
-import { doorAt, gates } from '../world/room.js';
+import { doorAt, gates, stir } from '../world/room.js';
 import { drawShip } from '../world/ship.js';
 
 function draw(al, dt) {
@@ -116,6 +116,7 @@ function draw(al, dt) {
   }
   glow.position.set(hx, 2 + S.lift, hz);
   glow.intensity = DATA.toggles.flashes ? 26 + clamp(S.beamT * 90, 0, 22) + S.trauma * 18 : 26;
+  stir(S.freeze > 0 ? 0 : sim);
   /* shadows first, so everything else sits on top */
   if (!H.dead) {
     decal(0, hx, hz, 0.62, 0.62, 0, C.dark, 0.6, 0, 0);

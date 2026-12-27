@@ -1,16 +1,16 @@
 // Puts rooms together from the Vault pieces and merges them, so a whole room's scenery is one draw.
 import * as T from '../../vendor/three-0.187.0.min.js';
 import { loadPack, metres, colours } from '../core/pack.js';
-import { surface } from '../core/materials.js';
+import { surface, air, WAVE } from '../core/materials.js';
 import { DATA } from '../core/data.js';
 
 const pack = await loadPack('vault.bin'),
   P = metres(pack.a.pos, pack.scale),
   K = colours(pack.a.col),
   { nrm, idx } = pack.a;
-const scenery = surface({ vertexColors: true, glow: 1.3 });
+const scenery = surface({ vertexColors: true, glow: 1.3, alarm: true });
 // the same surface, warmed or cooled for a place of its own
-const toned = (color) => surface({ vertexColors: true, glow: 1.3, color });
+const toned = (color) => surface({ vertexColors: true, glow: 1.3, alarm: true, color });
 const size = (name) => pack.pieces[name];
 
 function builder() {
@@ -71,30 +71,45 @@ function builder() {
   return { add, box, solid, mesh };
 }
 
-// Floor: a repeating picture of the tiles, times a small painted light map for the whole room.
+// Floor: a repeating picture of the tiles, times a painted map of the whole room's light and marks.
+// The alarm lights it from the walls inwards, and only faintly in the middle, where the fighting is.
 function floor(w, d, tiles, paint) {
   const s = document.createElement('canvas');
-  s.width = 256;
-  s.height = Math.round((256 * d) / w);
-  paint(s.getContext('2d'), s.width / w, s.height);
+  const m = 1024 / Math.max(w, d, 20); // dots to a metre
+  s.width = Math.round(w * m);
+  s.height = Math.round(d * m);
+  paint(s.getContext('2d'), m, s.height);
   const light = new T.CanvasTexture(s);
+  light.anisotropy = 4;
   tiles = tiles.clone(); // each room repeats the same picture a different number of times
   tiles.wrapS = tiles.wrapT = T.RepeatWrapping;
   tiles.repeat.set(w / DATA.looks.vault.floorTile, d / DATA.looks.vault.floorTile);
-  const m = new T.MeshLambertMaterial({ map: tiles });
-  m.onBeforeCompile = (q) => {
+  const stuff = new T.MeshLambertMaterial({ map: tiles });
+  stuff.onBeforeCompile = (q) => {
     q.uniforms.uLight = { value: light };
+    q.uniforms.uAir = air;
+    q.uniforms.uSize = { value: new T.Vector2(w, d) };
     q.vertexShader = q.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vL;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvL=uv;');
     q.fragmentShader = q.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vL;uniform sampler2D uLight;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec2 vL;uniform sampler2D uLight;uniform vec4 uAir;uniform vec2 uSize;' +
+          WAVE,
+      )
       .replace(
         '#include <map_fragment>',
         '#include <map_fragment>\ndiffuseColor.rgb*=texture2D(uLight,vL).rgb*2.;',
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+ vec2 at=(vL-.5)*uSize;float edge=min(min(at.x+uSize.x*.5,uSize.x*.5-at.x),uSize.y*(1.-vL.y));
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(2.2,.05,.13)*wave(vec2(at.x,-at.y))*uAir.y*(.3+.7*smoothstep(7.,0.,edge));`,
       );
   };
-  const f = new T.Mesh(new T.PlaneGeometry(w, d), m);
+  const f = new T.Mesh(new T.PlaneGeometry(w, d), stuff);
   f.rotation.x = -Math.PI / 2;
   return f;
 }

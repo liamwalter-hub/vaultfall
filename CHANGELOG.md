@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0, 27 December 2026
+
+- The Vault looks like a prison that has just been broken out of. Red alarm lamps turn on the walls and their light sweeps across the rooms. The alarm dies down when a room is clear.
+- Every room has its own light and damage: dead and flickering lamps, burns, cracks, claw marks, broken glass, spilled papers, painted signs and wreckage.
+- Things move: sparks, steam, small fires, embers and dust. The ship has a little of this too.
+- Turning Flashes off in the settings keeps the alarm light steady and stops the lamps flickering.
+- Nothing about the fight, loot, levels or saves has changed.
+
 ## 0.8.2, 27 December 2026
 
 - Every one of Juno's lines is rewritten to sound like a smuggler: quicker, cheekier and not to be taken at her word.

@@ -13,7 +13,8 @@ const scene = new T.Scene(),
 scene.background = new T.Color(A.fog);
 scene.fog = new T.Fog(A.fog, A.fogNear, A.fogFar);
 const cam = new T.PerspectiveCamera(DATA.camera.fov, 2, 1, 80);
-scene.add(new T.HemisphereLight(A.sky, A.ground, A.ambient));
+const hemi = new T.HemisphereLight(A.sky, A.ground, A.ambient);
+scene.add(hemi);
 const sun = new T.DirectionalLight(0xffffff, A.sun);
 sun.position.set(-6, 14, 7);
 scene.add(sun);
@@ -74,4 +75,21 @@ const done = (m, n, ...as) => {
   for (const a of as) a.needsUpdate = true;
 };
 
-export { matte, root, canvas, coarse, R, scene, cam, glow, resize, pointScale, inst, V, put, done };
+export {
+  matte,
+  root,
+  canvas,
+  coarse,
+  R,
+  scene,
+  cam,
+  hemi,
+  sun,
+  glow,
+  resize,
+  pointScale,
+  inst,
+  V,
+  put,
+  done,
+};
