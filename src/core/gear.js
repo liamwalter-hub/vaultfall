@@ -1,5 +1,6 @@
 // Gear: what the hero wears, what it adds up to, and how two items compare. Numbers are in data/loot.json.
 // An item is { slot, rarity, kind, props: [[name, percent], ...], effect }. Everything else follows from those.
+// One found since the last checkpoint also has loose: true, because a defeat can still take it.
 import { DATA } from './data.js';
 import { H, cd } from './state.js';
 import { clamp } from './util.js';
@@ -86,7 +87,9 @@ function tidyItem(raw) {
     good = !!E && E.slot === raw.slot && E.rarity === raw.rarity;
   if (special(raw.rarity) && !good) return null;
   const kind = Number.isInteger(raw.kind) ? clamp(raw.kind, 0, D.items.length - 1) : 0;
-  return { slot: raw.slot, rarity: raw.rarity, kind, props, effect: good ? raw.effect : '' };
+  const item = { slot: raw.slot, rarity: raw.rarity, kind, props, effect: good ? raw.effect : '' };
+  if (raw.loose === true) item.loose = true;
+  return item;
 }
 function tidyGear(raw) {
   const worn = {},

@@ -1,0 +1,318 @@
+{
+  "dialogue": {
+    "arrive": {
+      "done": [
+        "Juno: \"You're back, and you brought pieces of it with you. Good.\"",
+        "Brannoch: \"The Vault is already rebuilding that machine. It's very proud of it.\""
+      ],
+      "defeat": [
+        "Juno: \"The lift came up with you on the floor of it. Please don't make that a habit.\"",
+        "Brannoch: \"You're breathing. Everything else can be repaired.\"",
+        "Juno: \"I've seen worse landings. I've done worse landings.\""
+      ],
+      "retreat": ["Juno: \"Leaving while you can still walk. That's most of my career.\""]
+    },
+    "scenes": {
+      "juno-hello": {
+        "with": "juno",
+        "steps": [
+          ["juno", "You're the one from the lift. I was expecting a guard. You're better. Probably."],
+          [
+            "juno",
+            "Juno Pell. This is the Stubborn Mercy. She has one good engine, and we don't discuss the other."
+          ],
+          ["juno", "I came to rob the place. I'd like it understood that the breakout wasn't me."],
+          ["juno", "So. What were you in for?"],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "I don't know. I don't remember anything before last night.",
+                "set": { "juno-told": "truth" },
+                "then": [["juno", "Nothing? All right. Thank you. Most people would have made something up."]]
+              },
+              {
+                "tone": "Wry",
+                "text": "The door gave a date and no crime. I'm choosing to be flattered.",
+                "set": { "juno-told": "joke" },
+                "then": [["juno", "No crime. That's either very good news or very bad. Let's say good."]]
+              },
+              {
+                "tone": "Blunt",
+                "text": "That's my business.",
+                "set": { "juno-told": "nothing" },
+                "then": [["juno", "Fair. I've got some of that myself."]]
+              }
+            ]
+          },
+          [
+            "juno",
+            "We're clamped to the dock and short of parts. See Brannoch. He looks busy, but he likes being asked."
+          ]
+        ]
+      },
+      "brannoch-hello": {
+        "with": "brannoch",
+        "steps": [
+          [
+            "brannoch",
+            "Mind the cable. And that one. Brannoch Oda. I keep her flying, mostly by asking nicely."
+          ],
+          ["brannoch", "I was a smith for the Wardens. Twenty years of making doors that stay shut."],
+          ["brannoch", "Then last night I opened one I'd been told to leave alone."],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "You must have had a reason.",
+                "set": { "brannoch-door": "trusted" },
+                "then": [["brannoch", "I thought so at the time. I'm still checking my sums."]]
+              },
+              {
+                "tone": "Wry",
+                "text": "Only one? I've walked through dozens today.",
+                "set": { "brannoch-door": "joked" },
+                "then": [["brannoch", "Ha. Then you'll know they're heavier than they look."]]
+              },
+              {
+                "tone": "Blunt",
+                "text": "Which door?",
+                "set": { "brannoch-door": "pressed" },
+                "then": [
+                  ["brannoch", "A heavy one. Hold that thought, the coolant's getting into your boot."]
+                ]
+              }
+            ]
+          },
+          [
+            "brannoch",
+            "Bring me Scrap and I'll put this ship right. What I can't use, Juno will try to sell."
+          ]
+        ]
+      },
+      "lifeboat": {
+        "with": "juno",
+        "if": { "after": ["juno-hello", "brannoch-hello"], "scrap": 10 },
+        "steps": [
+          [
+            "juno",
+            "There's a lifeboat on the radio. Nine people. Some were prisoners yesterday, and some were guarding them."
+          ],
+          ["juno", "They need parts for their air. We have parts. We also need parts."],
+          ["juno", "It's your Scrap, so it's your answer. I'm only the one who has to say it to them."],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "Send them everything they need.",
+                "cost": 10,
+                "set": { "lifeboat": "helped" },
+                "then": [
+                  ["juno", "Done. That was kind or stupid. I've stopped being able to tell them apart."]
+                ]
+              },
+              {
+                "tone": "Wry",
+                "text": "Send half, and our very best wishes.",
+                "cost": 5,
+                "set": { "lifeboat": "half" },
+                "then": [["juno", "Half might do it. They'll have to breathe politely."]]
+              },
+              {
+                "tone": "Blunt",
+                "text": "We can't spare it.",
+                "set": { "lifeboat": "refused" },
+                "then": [["juno", "I'll tell them. No, stay there. It should be my voice."]]
+              }
+            ]
+          }
+        ]
+      },
+      "lifeboat-after": {
+        "with": "juno",
+        "if": { "since": "lifeboat" },
+        "steps": [
+          {
+            "if": { "flag": { "lifeboat": "helped" } },
+            "then": [
+              [
+                "juno",
+                "The lifeboat made port. All nine. They asked who to thank, so I said the ship with one engine."
+              ],
+              ["juno", "One of the guards sent something back. It's in the locker in the Vault's Safe Room."]
+            ]
+          },
+          {
+            "if": { "flag": { "lifeboat": "half" } },
+            "then": [
+              ["juno", "The lifeboat made port. Two of them had to be carried off it, but they made port."],
+              ["juno", "They said thank you. They said it quite slowly."]
+            ]
+          },
+          {
+            "if": { "flag": { "lifeboat": "refused" } },
+            "then": [
+              ["juno", "The lifeboat's radio stopped this morning. It might only be the radio."],
+              ["juno", "I've left the channel open. It doesn't cost anything."]
+            ]
+          }
+        ]
+      },
+      "brannoch-door": {
+        "with": "brannoch",
+        "if": { "after": ["juno-hello"], "since": "brannoch-hello" },
+        "steps": [
+          {
+            "if": { "flag": { "juno-told": "truth" } },
+            "then": [
+              [
+                "brannoch",
+                "Juno says you can't remember a thing. I won't ask, then. But somebody taught you to fight."
+              ]
+            ]
+          },
+          {
+            "if": { "not": { "juno-told": "truth" } },
+            "then": [
+              ["brannoch", "Juno says you won't tell her what you did. I've worked beside worse silences."]
+            ]
+          },
+          ["brannoch", "Here's mine. When I opened that door, I didn't stay to see who came out."],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "Would you open it again?",
+                "set": { "brannoch-heard": "steady" },
+                "then": [["brannoch", "Yes. That's the part that worries me."]]
+              },
+              {
+                "tone": "Wry",
+                "text": "I hope they wiped their feet.",
+                "set": { "brannoch-heard": "wry" },
+                "then": [["brannoch", "If they did, they were the only one all night."]]
+              },
+              {
+                "tone": "Blunt",
+                "text": "You should have looked.",
+                "set": { "brannoch-heard": "blunt" },
+                "then": [["brannoch", "I know. All those locks, and I never once asked what they were for."]]
+              }
+            ]
+          }
+        ]
+      },
+      "engine": {
+        "with": "brannoch",
+        "if": { "since": "brannoch-door" },
+        "steps": [
+          ["juno", "Brannoch says the port engine needs a week."],
+          ["brannoch", "I said a month."],
+          ["juno", "He said a month. I heard a week. I'm an optimist."],
+          ["brannoch", "You're a hazard."],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "Take the month. I'd like to arrive.",
+                "set": { "engine": "month" },
+                "then": [
+                  ["brannoch", "There. Someone with sense."],
+                  ["juno", "Someone with no appointments."]
+                ]
+              },
+              {
+                "tone": "Wry",
+                "text": "Call it a fortnight, and both of you complain.",
+                "set": { "engine": "fortnight" },
+                "then": [
+                  ["juno", "I hate that. It's perfect."],
+                  ["brannoch", "I hate it too. Pass the torch."]
+                ]
+              },
+              {
+                "tone": "Blunt",
+                "text": "A week. We're not safe here.",
+                "set": { "engine": "week" },
+                "then": [
+                  ["juno", "Thank you."],
+                  ["brannoch", "Then somebody can hold the torch. Not her. She waves it."]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "coffee-brannoch": {
+        "with": "brannoch",
+        "if": { "after": ["brannoch-hello"], "fitted": "coffee" },
+        "steps": [
+          ["brannoch", "Coffee works. The first cup was yours. Then Juno found it."],
+          ["brannoch", "The second was yours too. I'm less sorry about that one."]
+        ]
+      }
+    },
+    "chat": {
+      "juno": [
+        { "text": "The good engine's called Patience. The other one's called several things." },
+        { "text": "If anyone in a clean uniform asks, I'm delivering vegetables." },
+        {
+          "if": { "flag": { "juno-told": "truth" } },
+          "text": "Anything come back yet? No? You'd tell me. That's what I like about you."
+        },
+        {
+          "if": { "flag": { "juno-told": "joke" } },
+          "text": "I keep thinking about that date on your door. Who writes a date and no name?"
+        },
+        {
+          "if": { "flag": { "juno-told": "nothing" } },
+          "text": "I haven't asked again. I'd like you to notice that I haven't asked again."
+        },
+        {
+          "if": { "flag": { "engine": "week" } },
+          "text": "He's only sworn at that engine twice today. I think we're winning."
+        },
+        {
+          "if": { "flag": { "engine": "month" } },
+          "text": "A month. I've had whole friendships shorter than that."
+        },
+        {
+          "if": { "fitted": "coffee" },
+          "text": "I'd like it on record that the coffee machine was my idea."
+        },
+        {
+          "if": { "fitted": "lamps" },
+          "text": "Now it's lit, I can see what I've been standing in. I preferred the dark."
+        }
+      ],
+      "brannoch": [
+        { "text": "A good door tells you it's shut. A bad one lets you find out." },
+        { "text": "Those machines down there still follow orders. Nobody has told them the orders stopped." },
+        {
+          "if": { "flag": { "brannoch-door": "pressed" } },
+          "text": "Still wondering about that door? So am I. How's the boot?"
+        },
+        {
+          "if": { "flag": { "brannoch-door": "trusted" } },
+          "text": "You gave me the benefit of the doubt. I'll try to be worth the material."
+        },
+        {
+          "if": { "flag": { "lifeboat": "helped" } },
+          "text": "Ten Scrap to strangers. I'd have done the same, and complained longer."
+        },
+        {
+          "if": { "flag": { "lifeboat": "refused" } },
+          "text": "You kept the Scrap. I'll see that it's used well. That's all I can do about it."
+        },
+        {
+          "if": { "flag": { "engine": "fortnight" } },
+          "text": "A fortnight. Neither of us is happy, so it must be fair."
+        },
+        {
+          "if": { "fitted": "lockbox" },
+          "text": "That lockbox is the best thing I've built. It has never once been opened from outside."
+        }
+      ]
+    }
+  }
+}

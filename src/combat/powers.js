@@ -9,6 +9,7 @@ import { aimDir, pickTarget } from './targeting.js';
 import { combos, hitEnemy, blast } from './damage.js';
 import { collide } from '../world/collision.js';
 import { use } from '../world/mission.js';
+import { perk } from '../world/story.js';
 import { most, scale } from '../core/levels.js';
 import { startCorona, startComet, startSuper } from './starfire.js';
 import { G, wait } from '../core/gear.js';
@@ -162,7 +163,7 @@ function heal() {
     return;
   }
   H.heals--;
-  mend(DATA.healing.amount * scale(H.level) * (1 + G.mend));
+  mend(DATA.healing.amount * scale(H.level) * (1 + G.mend) * (1 + (perk('dressing')?.more || 0) / 100));
 }
 function mend(amount) {
   const n = Math.round(Math.min(amount, most() - H.hp));

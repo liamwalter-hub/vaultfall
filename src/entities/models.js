@@ -144,4 +144,20 @@ gearM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(32 * 3).fi
 gearM.instanceColor.setUsage(T.DynamicDrawUsage);
 const orbM = inst(new T.IcosahedronGeometry(0.24, 1), new T.MeshBasicMaterial({ color: 0x6bf09a }), 24);
 
-export { hero, heroMat, rig, hands, crowd, robots, plateM, droneM, boltM, shotM, orbM, gearM };
+export {
+  heroPack,
+  heroGeo,
+  skin,
+  hero,
+  heroMat,
+  rig,
+  hands,
+  crowd,
+  robots,
+  plateM,
+  droneM,
+  boltM,
+  shotM,
+  orbM,
+  gearM,
+};

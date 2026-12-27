@@ -4,7 +4,7 @@ import { DATA } from '../core/data.js';
 import { H, S } from '../core/state.js';
 import { L, SLOTS, RANK, compare, effectOf, kindOf, nameOf, rarity, score, special } from '../core/gear.js';
 import { change, scrap } from '../world/loot.js';
-import { M } from '../world/mission.js';
+import { M, hasShip } from '../world/mission.js';
 
 const LINE =
   'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
@@ -87,7 +87,7 @@ function hushCard() {
 // what is worn has changed, so the card may no longer be right
 function refreshCard() {
   if (!showing) return;
-  if (M.run && M.save.gear.bag.includes(showing)) fillCard();
+  if (M.save?.gear.bag.includes(showing)) fillCard();
   else hideCard();
 }
 function stepCard(dt) {
@@ -167,7 +167,7 @@ function itemRow(item, worn) {
         'Wear ' + nameOf(item),
       ),
     );
-    if (M.run) {
+    if (M.save) {
       const gone = again(() => scrap(item)),
         b = button('Scrap +' + rarity(item).scrap, gone, 'Scrap ' + nameOf(item));
       // one tap for ordinary gear; anything with an effect asks twice
@@ -185,15 +185,15 @@ function itemRow(item, worn) {
 function gearPage() {
   const page = $('#pageGear'),
     at = $('#list').scrollTop,
-    bag = M.run ? M.save.gear.bag : RACK.filter((i) => H.gear[i.slot] !== i),
+    bag = M.save ? M.save.gear.bag : RACK.filter((i) => H.gear[i.slot] !== i),
     order = (i) => (i.effect ? 1e3 : 0) + score(i) - score(H.gear[i.slot]),
-    worse = M.run ? bag.filter((i) => !i.effect && verdictOf(i).verdict < 0) : [],
+    worse = M.save ? bag.filter((i) => !i.effect && verdictOf(i).verdict < 0) : [],
     worth = worse.reduce((n, i) => n + rarity(i).scrap, 0);
   const parts = [
     make(
       'p',
-      M.run
-        ? `${M.save.scrap} Scrap. It will pay for work on the ship, once you have one.`
+      M.save
+        ? `${M.save.scrap} Scrap. ${hasShip() ? 'Brannoch can use it for repairs.' : 'It will pay for work on the ship, once you have one.'}`
         : 'There is no loot in the endless fight. Every special item is here to try instead.',
       'hint',
     ),
@@ -208,7 +208,7 @@ function gearPage() {
       r.append(pic, make('p', `${L.slots[s].name}: nothing worn`));
       parts.push(r);
     }
-  parts.push(make('h3', M.run ? `Bag (${bag.length} of ${L.drops.bag})` : 'Special items'));
+  parts.push(make('h3', M.save ? `Bag (${bag.length} of ${L.drops.bag})` : 'Special items'));
   if (worse.length) {
     const box = make('div', '', 'acts');
     box.append(
@@ -219,6 +219,15 @@ function gearPage() {
     );
     parts.push(box);
   }
+  const loose = M.run && hasShip() ? bag.filter((i) => i.loose).length : 0;
+  if (loose)
+    parts.push(
+      make(
+        'p',
+        `${loose} found since your last checkpoint. A defeat takes back what you aren't wearing.`,
+        'hint',
+      ),
+    );
   if (!bag.length)
     parts.push(make('p', 'Empty. Robots sometimes drop gear, and elites and bosses always do.', 'hint'));
   parts.push(...[...bag].sort((a, b) => order(b) - order(a)).map((i) => itemRow(i, false)));

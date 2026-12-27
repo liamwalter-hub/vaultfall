@@ -12,8 +12,10 @@ import { stepWaves } from '../world/waves.js';
 import { stepEffects } from '../combat/effects.js';
 import { stepDrops } from '../world/loot.js';
 import { M, stepMission } from '../world/mission.js';
+import { stepShip } from '../world/ship.js';
 
 function step() {
+  if (S.aboard) return stepShip();
   if (M.run && stepMission()) return; // between rooms, everything waits
   S.clock += DT;
   W.time += DT;

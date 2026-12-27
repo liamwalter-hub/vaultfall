@@ -488,6 +488,157 @@ canvas {
 .keys .btn[data-b='use'] {
   bottom: 210px;
 }
+/* on the ship there is nothing to fight, so only one button is left */
+.hand,
+.aboard .btn[data-b='use'] svg:not(.hand),
+.aboard .btn:not([data-b='use']),
+.aboard #hp,
+.aboard #xp,
+.aboard #level,
+.talking .hud,
+.talking .btn,
+.talking #menu,
+.talking #stick {
+  display: none !important;
+}
+.aboard .hand {
+  display: block !important;
+}
+.aboard .btn[data-b='use'] {
+  --x: 20 !important;
+  --y: 10 !important;
+  --d: 92 !important;
+  font-size: 15px;
+}
+.keys.aboard .btn[data-b='use'] {
+  bottom: 60px;
+  width: 84px;
+  height: 84px;
+  left: calc(50% - 42px);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.talking #tip {
+  display: none;
+}
+#talk {
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 var(--r) max(12px, env(safe-area-inset-bottom)) var(--l);
+}
+#talkBox {
+  position: relative;
+  width: min(760px, 100%);
+  min-height: 112px;
+  padding: 12px 20px 14px;
+  border-radius: 14px;
+  border-left: 5px solid var(--who, var(--gold));
+  background: #0f161eee;
+}
+#talk[data-who='juno'] {
+  --who: #ff9d6b;
+}
+#talk[data-who='brannoch'] {
+  --who: #a9c4cc;
+}
+#talkName {
+  font-size: 16px;
+  color: var(--who);
+}
+#talkText {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+#talkBox > i {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  width: 11px;
+  height: 11px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  animation: nod 0.8s ease-in-out infinite alternate;
+}
+#talkPicks:not(:empty) + i {
+  display: none;
+}
+@keyframes nod {
+  to {
+    translate: 0 4px;
+  }
+}
+#talkPicks {
+  display: flex;
+  gap: 10px;
+}
+#talkPicks:not(:empty) {
+  margin-top: 10px;
+}
+#talkPicks button {
+  flex: 1;
+  min-height: 64px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--ink);
+  border: 2px solid #4a6074;
+  border-radius: 10px;
+  background: #1d2935;
+}
+#talkPicks b {
+  display: block;
+  font-size: 14px;
+  color: var(--gold);
+}
+#talkPicks button:disabled {
+  opacity: 0.5;
+}
+#talkSkip {
+  position: absolute;
+  right: var(--r);
+  top: var(--t);
+  min-width: 84px;
+  min-height: 48px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  border: 2px solid #dfeaf266;
+  border-radius: 12px;
+  background: #131b24b0;
+}
+.job {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #2c3b49;
+}
+.job p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+.job em {
+  font-size: 14px;
+  font-style: normal;
+  color: var(--gold);
+}
+.job .acts {
+  flex: none;
+  flex-direction: column;
+  margin: 0;
+}
+.acts button.main:not(.go) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #17120a;
+  font-weight: 700;
+}
 .keys .btn kbd {
   display: block;
   position: absolute;

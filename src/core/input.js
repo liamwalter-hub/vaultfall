@@ -7,6 +7,7 @@ import { pause, resume } from './flow.js';
 import { named } from './levels.js';
 import { closePanel } from '../ui/tuning.js';
 import { useCard } from '../ui/gear.js';
+import { talkKey } from '../ui/talk.js';
 
 const I = {
     mx: 0,
@@ -85,7 +86,8 @@ root.addEventListener(
     if (e.pointerType === 'mouse') {
       setMode('keys');
       point(e);
-      if (e.button === 0 && S.state === 'play') I.fire = true;
+      if (S.aboard && e.target.closest('.btn')) press('use');
+      else if (e.button === 0 && S.state === 'play') I.fire = true;
       return;
     }
     setMode('touch');
@@ -217,6 +219,10 @@ const KEY = {
   KeyE: 'use',
 };
 addEventListener('keydown', (e) => {
+  if (S.state === 'talk') {
+    if (!e.repeat && talkKey(e.code)) e.preventDefault();
+    return;
+  }
   if (e.code === 'Escape') {
     if (S.state === 'play') pause();
     else if (S.state === 'pause') resume();

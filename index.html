@@ -68,6 +68,8 @@
       </div>
       <div class="btn" data-b="use" style="--x: 190; --y: 26; --d: 68; --k: 0" hidden>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg
+        ><svg class="hand" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 4h18v12h-9l-5 5v-5H3z" /></svg
         ><span>Use</span><b></b><kbd>E</kbd>
       </div>
       <div id="loot" role="status">
@@ -76,6 +78,15 @@
           <span id="lootText"></span>
         </button>
         <button id="lootAct"><span>Wear</span><kbd>F</kbd></button>
+      </div>
+      <div class="cover" id="talk">
+        <button id="talkSkip">Skip</button>
+        <div id="talkBox">
+          <b id="talkName"></b>
+          <p id="talkText" aria-live="polite"></p>
+          <div id="talkPicks"></div>
+          <i></i>
+        </div>
       </div>
       <button id="menu" aria-label="Pause">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z" /></svg>
@@ -160,6 +171,7 @@
           </header>
           <nav id="tabs">
             <button data-t="game">Game</button>
+            <button data-t="repairs">Repairs</button>
             <button data-t="powers">Powers</button>
             <button data-t="gear">Gear</button>
             <button data-t="settings">Settings</button>
@@ -167,6 +179,7 @@
           </nav>
           <div id="list" class="scroll">
             <div id="pageGame"></div>
+            <div id="pageRepairs"></div>
             <div id="pagePowers"></div>
             <div id="pageGear"></div>
             <div id="pageSettings"></div>

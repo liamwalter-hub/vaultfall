@@ -24,9 +24,10 @@ import { root } from './scene.js';
 import { audioOn, setVol, ac } from './audio.js';
 import { $ } from './util.js';
 import { showRoom } from '../world/room.js';
-import { M, startMission, leaveMission, fallBack, keep } from '../world/mission.js';
+import { M, startMission, leaveMission, fallBack, hasShip, keep, retreat } from '../world/mission.js';
+import { enterShip, leaveShip } from '../world/ship.js';
 import { SET, most } from './levels.js';
-import { trial, wear } from './gear.js';
+import { nameOf, trial, wear } from './gear.js';
 import { gather } from '../world/loot.js';
 import { hushCard } from '../ui/gear.js';
 import { hushTips } from '../ui/hud.js';
@@ -52,6 +53,7 @@ const practice = SET.powers.slice(0, 3); // the powers in hand in the endless fi
 // a fresh hero, in the arena
 function reset() {
   clearField();
+  leaveShip();
   hushTips();
   hushCard();
   wear(trial.gear);
@@ -112,9 +114,19 @@ function beginMission(slot, save, fresh) {
   start();
   startMission(slot, save, fresh);
 }
-// carries on after a defeat, whichever kind of play it was
+// picks up a save where it was left: in the middle of a mission, on the ship, or at the very beginning
+function carryOn(slot, save) {
+  if (!hasShip(save) || (save.mission && !save.mission.home)) return beginMission(slot, save);
+  start();
+  enterShip(slot, save);
+}
+function toShip() {
+  retreat();
+  carryOn(M.slot, M.save);
+}
+// carries on after a defeat or a win, whichever kind of play it was
 function again() {
-  if (M.save) beginMission(M.slot, M.save);
+  if (M.save) carryOn(M.slot, M.save);
   else beginEndless();
 }
 function full() {
@@ -170,7 +182,13 @@ function defeated() {
     foe = S.lead?.on
       ? ` ${S.lead.D.name} had ${Math.max(1, Math.round((S.lead.hp / S.lead.max) * 100))}% of its health left.`
       : '';
-  fallBack();
+  const lost = fallBack();
+  if (lost)
+    return ending(
+      'You went down',
+      `${where}. Last hit: ${S.lastHit}.${foe} ${lossText(lost)}`,
+      'Back to the ship',
+    );
   ending(
     'You went down',
     `${where}. Last hit: ${S.lastHit}.${foe} ` +
@@ -180,16 +198,31 @@ function defeated() {
     M.run.checkpoint ? 'Back to the checkpoint' : 'Try again',
   );
 }
-function finished(r) {
+// what a defeat cost, once there is a ship to come back to
+function lossText({ items, scrap, xp, kept }) {
+  const parts = [
+    items && `${items} piece${items === 1 ? '' : 's'} of gear`,
+    scrap && `${scrap} Scrap`,
+    xp && 'some experience',
+  ].filter(Boolean);
+  const last = parts.pop(),
+    all = parts.length ? parts.join(', ') + ' and ' + last : last;
+  return (
+    (last ? `You lost ${all} from since your last checkpoint.` : 'You lost nothing.') +
+    (kept ? ` The lockbox saved ${nameOf(kept)}.` : '') +
+    ' Your level and what you wear are always safe.'
+  );
+}
+function finished(r, first) {
   S.fade = 0;
   const gear = r.found ? `, ${r.found} piece${r.found === 1 ? '' : 's'} of gear` : '',
     falls = r.defeats ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}` : ', never went down';
-  const { title, text } = DATA.mission.ending;
+  const { title, text, again } = DATA.mission.ending;
   ending(
     title,
     `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${gear}${falls}.`,
-    'Play it again',
-    text,
+    first ? 'Find the voice' : 'Back to the ship',
+    first ? text : again,
   );
 }
 
@@ -232,6 +265,8 @@ export {
   placeHero,
   beginEndless,
   beginMission,
+  carryOn,
+  toShip,
   again,
   pause,
   resume,

@@ -9,6 +9,8 @@ const pack = await loadPack('vault.bin'),
   K = colours(pack.a.col),
   { nrm, idx } = pack.a;
 const scenery = surface({ vertexColors: true, glow: 1.3 });
+// the same surface, warmed or cooled for a place of its own
+const toned = (color) => surface({ vertexColors: true, glow: 1.3, color });
 const size = (name) => pack.pieces[name];
 
 function builder() {
@@ -97,4 +99,4 @@ function floor(w, d, tiles, paint) {
   return f;
 }
 
-export { builder, floor, size };
+export { builder, floor, size, toned };

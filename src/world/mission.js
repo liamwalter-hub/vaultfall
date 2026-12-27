@@ -12,11 +12,13 @@ import { SET, fill, has, most, need, words } from '../core/levels.js';
 import { doorAt, showRoom } from './room.js';
 import { store } from '../core/saves.js';
 import { wear } from '../core/gear.js';
-import { gather } from './loot.js';
+import { drop, gather, roll } from './loot.js';
+import { score } from '../core/gear.js';
+import { fits, perk } from './story.js';
 
 // run is the part that is saved. It is only brought up to date at safe moments (entering a room,
 // clearing it, using a station), so coming back mid-fight restarts that one fight fairly.
-const M = { slot: 0, save: null, run: null, going: null, t: 0, near: false, open: false, waking: false };
+const M = { slot: 0, save: null, run: null, going: null, t: 0, near: '', open: false, waking: false };
 
 const newRun = () => ({
   id: DATA.mission.id,
@@ -32,24 +34,30 @@ const newRun = () => ({
   flares: 0,
   defeats: 0,
   found: 0,
+  scrap: 0, // from gear found since the last checkpoint
+  bank: { level: H.level, xp: H.xp }, // experience as it was at the last checkpoint
+  home: false, // left at its checkpoint while the hero is on the ship
   checkpoint: null,
 });
 const isOpen = () => M.run.cleared.includes(M.run.room);
 function keep() {
   const r = M.run;
-  if (!r) return;
-  M.save.played += W.time - r.time;
-  r.time = W.time;
-  if (M.open)
+  if (!M.save) return;
+  if (r) {
+    M.save.played += W.time - r.time;
+    r.time = W.time;
+    M.save.mission = r;
+  }
+  if (r && M.open)
     Object.assign(r, { hp: H.hp, heals: H.heals, charge: H.charge, kills: W.kills, flares: W.flares });
   // levels are never taken back, even if this fight is
   Object.assign(M.save.hero, { level: H.level, xp: H.xp });
   Object.assign(M.save.loadout, { powers: [...H.slots], ultimate: H.ult || null });
   M.save.gear.equipped = { ...H.gear };
-  M.save.mission = r;
   store(M.slot, M.save);
 }
-function startMission(slot, save, fresh = false) {
+// makes the hero the one in this save
+function dress(slot, save) {
   M.slot = slot;
   M.save = save;
   Object.assign(H, {
@@ -60,8 +68,15 @@ function startMission(slot, save, fresh = false) {
   });
   H.ult = has(SET.ultimate) ? SET.ultimate : '';
   wear(save.gear.equipped);
-  M.run = (!fresh && save.mission) || newRun();
+}
+function startMission(slot, save, fresh = false) {
+  const was = save.mission;
+  dress(slot, save);
+  M.run = (!fresh && was) || newRun();
   const r = M.run;
+  // starting over in the middle of a run doesn't make what you were carrying safe
+  if (fresh && was && !was.home) Object.assign(r, { scrap: was.scrap, bank: was.bank });
+  if (r.home) Object.assign(r, { home: false, hp: most(), heals: DATA.healing.charges });
   Object.assign(H, { hp: r.hp, heals: r.heals, charge: r.charge });
   Object.assign(W, { time: r.time, kills: r.kills, flares: r.flares });
   enter(r.room, r.from);
@@ -70,7 +85,8 @@ function leaveMission() {
   gather();
   keep();
   M.run = M.save = M.going = null;
-  M.near = M.waking = false;
+  M.near = '';
+  M.waking = false;
   S.fade = 0;
 }
 function enter(id, from) {
@@ -106,7 +122,7 @@ function enter(id, from) {
     then: null,
     gap: DATA.doors.firstWave,
   });
-  M.near = false;
+  M.near = '';
   const first = (room.checkpoint || room.station?.kind === 'checkpoint') && r.checkpoint?.room !== id;
   if (first) checkpoint(room);
   if (!r.cleared.includes(id) || !room.waves.length) story(id, room);
@@ -117,6 +133,13 @@ function enter(id, from) {
 // a few lines the first time a save reaches a room, and what to press the first time it matters
 function story(id, room) {
   const flags = M.save.story.flags;
+  // small things that change because of what you chose, once each
+  for (const n of room.again || []) {
+    if (flags['note-' + n.id] || !fits(n.if)) continue;
+    flags['note-' + n.id] = true;
+    tell(n.text);
+    if (n.drop) drop(n.drop.x, n.drop.z, roll(n.drop.least));
+  }
   if (flags['saw-' + id]) return;
   flags['saw-' + id] = true;
   if (id === DATA.mission.start) {
@@ -134,6 +157,7 @@ function checkpoint({ station }) {
   H.hp = most();
   H.heals = DATA.healing.charges;
   Object.assign(r, { hp: H.hp, heals: H.heals });
+  settle();
   r.checkpoint = { room: r.room, from: r.from, cleared: [...r.cleared], used: [...r.used] };
   ring(1, x, z, 0.5, 5, 0.9, C.gold, 1.3);
   ring(3, x, z, 1, 5, 1.1, C.gold, 1);
@@ -192,13 +216,67 @@ function meet(kind, text) {
   flags['met-' + kind] = true;
   tip(text);
 }
-// After a defeat: back to the checkpoint, or to the first room if there isn't one yet.
-function fallBack() {
+/* the ship: once there is one, a defeat costs whatever wasn't safe yet, and every way out of a mission leads there */
+const hasShip = (save = M.save) => save.story.missionsDone.includes(DATA.ship.opens);
+// everything found so far is safe from now on
+function settle() {
+  for (const item of [...M.save.gear.bag, ...Object.values(H.gear)]) delete item.loose;
+  Object.assign(M.run, { scrap: 0, bank: { level: H.level, xp: H.xp } });
+}
+// takes back what was found since the checkpoint, except what is being worn. Levels are never lost.
+function forfeit() {
   const r = M.run,
-    c = r.checkpoint;
-  r.defeats++;
+    { gear } = M.save,
+    value = (i) => score(i) + (i.effect ? 99 : 0);
+  let loose = gear.bag.filter((i) => i.loose),
+    kept = null;
+  if (perk('lockbox') && loose.length) {
+    kept = loose.reduce((a, b) => (value(b) > value(a) ? b : a));
+    loose = loose.filter((i) => i !== kept);
+  }
+  gear.bag = gear.bag.filter((i) => !loose.includes(i));
+  const scrap = Math.min(r.scrap, M.save.scrap),
+    before = H.xp;
+  M.save.scrap -= scrap;
+  H.xp = H.level > r.bank.level ? 0 : Math.min(H.xp, r.bank.xp);
+  const lost = { items: loose.length, scrap, xp: before > H.xp, kept };
+  settle();
+  return lost;
+}
+// how: done, defeat or retreat. The run waits at its checkpoint, if it reached one.
+function goHome(how) {
+  const { flags } = M.save.story;
+  flags.trips = (flags.trips || 0) + 1;
+  flags.back = how;
+  if (M.run) {
+    M.run.home = true;
+    if (!M.run.checkpoint) M.save.mission = null;
+  }
+  M.run = null;
+  store(M.slot, M.save);
+}
+// leaving on your own feet: you keep what you found
+function retreat() {
+  gather();
+  settle();
+  rewind();
+  goHome('retreat');
+}
+// After a defeat: back to the checkpoint, or to the first room if there isn't one yet.
+// With a ship, says what was lost.
+function fallBack() {
+  M.run.defeats++;
   M.open = false;
   gather();
+  const lost = hasShip() ? forfeit() : null;
+  rewind();
+  if (lost) goHome('defeat');
+  return lost;
+}
+function rewind() {
+  const r = M.run,
+    c = r.checkpoint;
+  M.open = false;
   Object.assign(r, {
     room: c ? c.room : DATA.mission.start,
     from: c ? c.from : '',
@@ -214,20 +292,21 @@ function fallBack() {
 }
 function complete() {
   gather();
+  settle();
   keep();
   const r = M.run,
-    done = M.save.story.missionsDone;
-  if (!done.includes(r.id)) done.push(r.id);
-  M.run = null;
-  M.save.mission = null;
-  store(M.slot, M.save);
+    done = M.save.story.missionsDone,
+    first = !done.includes(r.id);
+  if (first) done.push(r.id);
+  M.run = M.save.mission = null;
+  goHome('done');
   W.n = 0;
-  finished(r);
+  finished(r, first);
 }
 function use() {
   if (!M.near) return;
   M.run.used.push(M.run.room);
-  M.near = false;
+  M.near = '';
   H.heals = DATA.healing.charges;
   mend(most());
   keep();
@@ -250,7 +329,9 @@ function stepMission() {
   const room = DATA.room,
     st = room.station;
   M.near =
-    st?.kind === 'heal' && !M.run.used.includes(M.run.room) && hyp(H.x - st.x, H.z - st.z) < D.stationReach;
+    st?.kind === 'heal' && !M.run.used.includes(M.run.room) && hyp(H.x - st.x, H.z - st.z) < D.stationReach
+      ? 'Use'
+      : '';
   for (const door of room.doors) {
     const [x, z, ox, oz] = doorAt(room, door),
       out = (H.x - x) * ox + (H.z - z) * oz,
@@ -265,4 +346,18 @@ function stepMission() {
   return false;
 }
 
-export { M, startMission, leaveMission, stepMission, roomClear, fallBack, use, keep, earn, meet };
+export {
+  M,
+  dress,
+  hasShip,
+  retreat,
+  startMission,
+  leaveMission,
+  stepMission,
+  roomClear,
+  fallBack,
+  use,
+  keep,
+  earn,
+  meet,
+};

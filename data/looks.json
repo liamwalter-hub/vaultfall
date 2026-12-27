@@ -56,6 +56,63 @@
       "backLight": "#7f98ab",
       "healLight": "#5fe08a"
     },
+    "ship": {
+      "space": "#050a1c",
+      "star": "#e8eef5",
+      "vault": "#39434f",
+      "vaultLit": "#6b7682",
+      "alarm": "#c2452a",
+      "frame": "#3a3f45",
+      "metal": "#7c756b",
+      "wood": "#8a5f3c",
+      "pipe": "#a06a35",
+      "cable": "#1d1b1a",
+      "engine": "#ff9a3a",
+      "lamp": "#ffd08a",
+      "screen": "#2f8f8a",
+      "chart": "#d08b2e",
+      "on": "#ffc63d",
+      "heal": "#5fe08a",
+      "blanket": "#1f6f70"
+    },
+    "crew": {
+      "juno": {
+        "size": [0.98, 1.05, 1],
+        "bones": {
+          "clavicle_l": [0.82, 0.86, 0.86],
+          "clavicle_r": [0.82, 0.86, 0.86],
+          "Head": [1.06, 1.06, 1.06]
+        },
+        "offset": 0.9,
+        "coat": "#a8512c",
+        "legs": "#43403f",
+        "shirt": "#e9dcc0",
+        "gloves": "#3d2c22",
+        "skin": "#8a5a3e",
+        "hair": "#2c1d1a",
+        "eyes": "#6d442f",
+        "strap": "#3a2a22",
+        "lens": "#5fd0c8",
+        "scarf": "#1f7f80",
+        "rim": "#6b4a30"
+      },
+      "brannoch": {
+        "size": [1.24, 1.13, 1.2],
+        "bones": {},
+        "offset": 0,
+        "coat": "#4c5a5e",
+        "legs": "#3b4246",
+        "shirt": "#7d8a8c",
+        "gloves": "#43322a",
+        "skin": "#c99a7c",
+        "hair": "#c4c0b8",
+        "eyes": "#a5765c",
+        "strap": "#3a2c22",
+        "apron": "#6e4a30",
+        "steel": "#aab4bb",
+        "rim": "#5a5248"
+      }
+    },
     "breaker": {
       "armour": "#c3ccd4",
       "steel": "#6d7780",

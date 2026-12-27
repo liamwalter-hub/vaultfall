@@ -18,6 +18,7 @@ const hpEl = $('#hp'),
   fadeEl = $('#fade'),
   healEl = btn.heal.el,
   useEl = btn.use.el,
+  useText = useEl.querySelector('span'),
   tipEl = $('#tip'),
   xpEl = $('#xp'),
   xpI = $('#xp i'),
@@ -108,13 +109,15 @@ function hud(dt, pulled) {
     levelEl.textContent = ol = l;
     levelEl.hidden = xpEl.hidden = !l;
   }
-  const w = !M.run
-    ? W.n
-      ? `Wave ${W.n}, ${W.kills} beaten`
-      : ''
-    : M.open || !W.n
-      ? DATA.room.name
-      : `${DATA.room.name}, wave ${W.n} of ${W.of}`;
+  const w = S.aboard
+    ? `${DATA.room.name}: ${M.save.scrap} Scrap`
+    : !M.run
+      ? W.n
+        ? `Wave ${W.n}, ${W.kills} beaten`
+        : ''
+      : M.open || !W.n
+        ? DATA.room.name
+        : `${DATA.room.name}, wave ${W.n} of ${W.of}`;
   if (w !== ow) waveEl.textContent = ow = w;
   leader();
   if (S.state !== 'pause') S.hurtV = Math.max(0, S.hurtV - dt * 3);
@@ -128,8 +131,11 @@ function hud(dt, pulled) {
     btn.heal.num.textContent = oc > 1 ? oc : '';
     healEl.classList.toggle('cool', !oc);
   }
-  const near = !!M.run && M.near;
-  if (near !== on) useEl.hidden = !(on = near);
+  if (M.near !== on) {
+    on = M.near;
+    useEl.hidden = !on;
+    if (on) useText.textContent = on;
+  }
   for (const p of SLOTS) {
     const k = p === 'dodge' ? p : H.slots[p[1]];
     if (!k) continue;
