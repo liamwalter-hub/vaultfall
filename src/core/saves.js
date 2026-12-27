@@ -1,9 +1,10 @@
 // Three save slots on this device, each with a backup of the save before it, plus export and import.
 import { DATA } from './data.js';
 import { clamp } from './util.js';
-import { SET, healthAt, scale, tidy } from './levels.js';
+import { SET, healthIn, scale, tidy } from './levels.js';
+import { tidyGear } from './gear.js';
 
-const VERSION = 2, // raise this when the format changes, and add a step to MIGRATE
+const VERSION = 3, // raise this when the format changes, and add a step to MIGRATE
   SLOTS = [1, 2, 3],
   // MIGRATE[n] turns a version n save into version n + 1
   MIGRATE = {
@@ -14,6 +15,8 @@ const VERSION = 2, // raise this when the format changes, and add a step to MIGR
         up = (r) => (isMap(r) ? { ...r, hp: r.hp * scale(level) } : r);
       return { ...s, hero: { ...(isMap(s.hero) ? s.hero : {}), level, xp: 0 }, mission: up(s.mission) };
     },
+    // Before loot existed, nobody had any. Everyone starts with nothing worn, no Scrap, and their first item close.
+    2: (s) => ({ ...s, gear: { equipped: {}, bag: [] }, scrap: 0 }),
   },
   TAG = 'VAULTFALL';
 
@@ -23,7 +26,7 @@ const blank = () => ({
   played: 0,
   hero: { name: '', origin: 'cosmic', sets: ['starfire'], level: 1, xp: 0 },
   loadout: { powers: tidy([], 1), ultimate: null, branches: {} },
-  gear: { equipped: {}, bag: [] },
+  gear: tidyGear(),
   scrap: 0,
   ship: { crew: [], upgrades: [] },
   story: { act: 1, missionsDone: [], flags: {} },
@@ -52,8 +55,8 @@ function check(raw) {
     played: num(s.played, 0, 1e9, 0),
     hero: part('hero'),
     loadout: part('loadout'),
-    gear: part('gear'),
-    scrap: num(s.scrap, 0, 1e9, 0),
+    gear: tidyGear(s.gear),
+    scrap: Math.round(num(s.scrap, 0, 1e9, 0)),
     ship: part('ship'),
     story: part('story'),
     mission: null,
@@ -62,7 +65,7 @@ function check(raw) {
   out.hero.xp = num(out.hero.xp, 0, 1e9, 0);
   out.loadout.powers = tidy(out.loadout.powers, out.hero.level);
   if (!isMap(out.story.flags)) out.story.flags = {};
-  out.mission = checkRun(s.mission, healthAt(out.hero.level));
+  out.mission = checkRun(s.mission, healthIn(out.hero.level, out.gear.equipped));
   out.story.missionsDone = words(out.story.missionsDone);
   return out;
 }
@@ -89,6 +92,7 @@ function checkRun(r, health) {
     kills: count(r.kills),
     flares: count(r.flares),
     defeats: count(r.defeats),
+    found: count(r.found),
     checkpoint: c && place(c),
   };
 }

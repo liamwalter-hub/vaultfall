@@ -1,10 +1,13 @@
 // The powers that carry on after the button is pressed: Corona, Comet Fall and the Supergiant ultimate.
-import { H, S, en, cd, coronas, comets } from '../core/state.js';
+import { H, S, W, en, cd, coronas, comets } from '../core/state.js';
 import { DATA } from '../core/data.js';
 import { C, DT, TAU, clamp, hyp, rnd } from '../core/util.js';
 import { play, buzz } from '../core/audio.js';
 import { puff, ring, shake, spark, stop } from '../core/fx.js';
 import { blast, hitEnemy } from './damage.js';
+import { G } from '../core/gear.js';
+import { has } from '../core/levels.js';
+import { ignite, tallOrder } from './effects.js';
 
 const free = (pool) => pool.find((o) => !o.on) || pool[0];
 
@@ -19,8 +22,39 @@ function startCorona() {
   ring(1, c.x, c.z, 0.4, D.radius * 1.2, 0.4, C.gold, 1.2);
   puff(c.x, 0.6, c.z, 26, 8, C.ember, 0.45, 0.5);
 }
+// Cracked Halo: a weaker ring that never goes out and moves with the hero
+const halo = { on: false, x: 0, z: 0, tick: 0, lit: new Set() };
+const haloed = () => !!G.fx.halo && has('corona') && !H.dead;
+function stepHalo() {
+  halo.on = haloed();
+  if (!halo.on) return halo.lit.clear();
+  halo.x = H.x;
+  halo.z = H.z;
+  halo.tick -= DT;
+  if (!en.some((e) => e.on)) halo.lit.clear();
+  if (halo.tick <= 0) scorch(halo, G.fx.halo.share);
+}
+// one beat of a ring of fire
+function scorch(c, share = 1) {
+  const D = DATA.corona;
+  c.tick = D.every;
+  for (const e of en) {
+    if (!e.on) continue;
+    const dx = e.x - c.x,
+      dz = e.z - c.z,
+      m = hyp(dx, dz) || 1;
+    if (m > D.radius + e.D.radius) continue;
+    // each ring sets a robot alight once, so a crowd held in a Sunwell gives one Flare, not a string of them
+    if (!c.lit.has(e.id)) {
+      c.lit.add(e.id);
+      ignite(e);
+    }
+    hitEnemy(e, D.damage * share, dx / m, dz / m, D.knock, false, true);
+  }
+}
 function stepCoronas() {
   const D = DATA.corona;
+  stepHalo();
   for (const c of coronas) {
     if (!c.on) continue;
     c.t -= DT;
@@ -43,22 +77,7 @@ function stepCoronas() {
         0.45,
       );
     }
-    if (c.tick > 0) continue;
-    c.tick = D.every;
-    for (const e of en) {
-      if (!e.on) continue;
-      const dx = e.x - c.x,
-        dz = e.z - c.z,
-        m = hyp(dx, dz) || 1;
-      if (m > D.radius + e.D.radius) continue;
-      // each ring sets a robot alight once, so a crowd held in a Sunwell gives one Flare, not a string of them
-      if (!c.lit.has(e.id)) {
-        c.lit.add(e.id);
-        if (e.burn <= 0) e.burnT = 1;
-        e.burn = DATA.burn.time;
-      }
-      hitEnemy(e, D.damage, dx / m, dz / m, D.knock, false, true);
-    }
+    if (c.tick <= 0) scorch(c);
   }
 }
 
@@ -97,7 +116,9 @@ function stepComets() {
     play('impact');
     shake(0.6);
     buzz(45);
+    const before = W.kills;
     blast(c.x, c.z, D.radius, D.damage, D.knock, true);
+    tallOrder(W.kills - before);
     stop(DATA.feel.freezeHeavy);
   }
 }
@@ -112,6 +133,7 @@ function startSuper() {
   const D = DATA.super;
   H.charge = 0;
   H.fly = D.duration;
+  H.extra = 0;
   for (const k in cd) cd[k] = 0;
   play('super');
   buzz(70);
@@ -147,4 +169,4 @@ function stepSuper() {
   }
 }
 
-export { startCorona, stepCoronas, startComet, stepComets, cometAt, startSuper, stepSuper };
+export { halo, startCorona, stepCoronas, startComet, stepComets, cometAt, startSuper, stepSuper };

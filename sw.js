@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.6.1';
+const VERSION = '0.7.0';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -19,6 +19,7 @@ const FILES = [
   'data/enemies.json',
   'data/hero.json',
   'data/looks.json',
+  'data/loot.json',
   'data/missions.json',
   'data/powers.json',
   'data/settings.json',
@@ -27,6 +28,7 @@ const FILES = [
   'manifest.webmanifest',
   'src/boot.js',
   'src/combat/damage.js',
+  'src/combat/effects.js',
   'src/combat/powers.js',
   'src/combat/starfire.js',
   'src/combat/strikes.js',
@@ -36,6 +38,7 @@ const FILES = [
   'src/core/draw.js',
   'src/core/flow.js',
   'src/core/fx.js',
+  'src/core/gear.js',
   'src/core/input.js',
   'src/core/levels.js',
   'src/core/materials.js',
@@ -54,6 +57,7 @@ const FILES = [
   'src/entities/projectiles.js',
   'src/entities/robotpose.js',
   'src/main.js',
+  'src/ui/gear.js',
   'src/ui/hud.js',
   'src/ui/loadout.js',
   'src/ui/perf.js',
@@ -61,6 +65,7 @@ const FILES = [
   'src/ui/tuning.js',
   'src/world/build.js',
   'src/world/collision.js',
+  'src/world/loot.js',
   'src/world/mission.js',
   'src/world/room.js',
   'src/world/shapes.js',

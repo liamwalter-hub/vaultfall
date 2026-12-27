@@ -5,6 +5,8 @@ import { DATA } from '../core/data.js';
 import { clearShot } from '../world/collision.js';
 import { puff, number } from '../core/fx.js';
 import { hitEnemy, hurt } from '../combat/damage.js';
+import { gossip } from '../combat/effects.js';
+import { G, hasten } from '../core/gear.js';
 import { play } from '../core/audio.js';
 import { most, scale } from '../core/levels.js';
 
@@ -36,7 +38,9 @@ function stepShots() {
       if (e.on && hyp(e.x - b.x, e.z - b.z) < e.D.radius + DATA.spark.radius) {
         b.on = false;
         const s = hyp(b.vx, b.vz) || 1;
-        hitEnemy(e, DATA.spark.damage, b.vx / s, b.vz / s, DATA.spark.knock, false);
+        hitEnemy(e, DATA.spark.damage * (1 + G.spark), b.vx / s, b.vz / s, DATA.spark.knock, false);
+        if (G.fx.hungry) hasten(G.fx.hungry.time);
+        gossip(e);
         break;
       }
   }
@@ -74,7 +78,7 @@ function stepOrbs() {
     }
     if (m < 0.7 && H.hp < most()) {
       o.on = false;
-      const n = Math.round(DATA.waves.orbHeal * scale(H.level));
+      const n = Math.round(DATA.waves.orbHeal * scale(H.level) * (1 + G.mend));
       H.hp = Math.min(most(), H.hp + n);
       number(H.x, 2.1, H.z, n, C.heal, 0.9);
       puff(H.x, 0.8, H.z, 10, 3, C.heal, 0.35, 0.5);

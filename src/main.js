@@ -9,6 +9,8 @@ import { draw } from './core/draw.js';
 import { beginEndless, again, pause, reset, exit, toTitle, defeated } from './core/flow.js';
 import { openSaves, saves } from './core/saves.js';
 import { M, keep } from './world/mission.js';
+import { gather, roll, drop } from './world/loot.js';
+import { G } from './core/gear.js';
 import { refreshTitle } from './ui/title.js';
 import { resize, root, canvas, coarse, R } from './core/scene.js';
 import { applied } from './ui/tuning.js';
@@ -64,6 +66,7 @@ document.addEventListener('visibilitychange', () => {
 // Android may close a hidden page without warning, so save on the way out
 function leaving() {
   pause();
+  gather();
   keep();
 }
 addEventListener('blur', pause);
@@ -105,5 +108,8 @@ window.VF = {
   alive,
   info: R.info,
   M,
+  G,
+  roll,
+  drop,
   saves,
 };

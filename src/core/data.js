@@ -6,7 +6,7 @@ const load = async (n) => {
   return r.json();
 };
 const parts = await Promise.all(
-  ['hero', 'powers', 'enemies', 'missions', 'settings', 'looks', 'tuning'].map(load),
+  ['hero', 'powers', 'enemies', 'missions', 'settings', 'looks', 'loot', 'tuning'].map(load),
 );
 // what the pause panel can change; each row is [heading], [label, switch] or [label, number, least, most, step, unit]
 const { settings: SETTINGS, tuning: TUNING } = parts.pop();

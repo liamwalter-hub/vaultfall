@@ -9,6 +9,8 @@ import { stepShots, stepOrbs } from '../entities/projectiles.js';
 import { stepCrowd } from '../entities/enemies.js';
 import { stepStrikes } from '../combat/strikes.js';
 import { stepWaves } from '../world/waves.js';
+import { stepEffects } from '../combat/effects.js';
+import { stepDrops } from '../world/loot.js';
 import { M, stepMission } from '../world/mission.js';
 
 function step() {
@@ -26,6 +28,8 @@ function step() {
   stepOrbs();
   stepCrowd();
   stepStrikes();
+  stepEffects();
+  stepDrops();
   stepWaves();
 }
 

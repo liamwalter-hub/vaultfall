@@ -134,7 +134,7 @@ const beam = [
   return m;
 });
 /* rings of fire: a short open tube, with flames drawn on it */
-const FN = 4,
+const FN = 5, // four Coronas and a Cracked Halo
   tubeGeo = new T.CylinderGeometry(1, 1, 1, 56, 1, true).translate(0, 0.5, 0),
   fDat = attr(tubeGeo, FN, 'aDat', 2);
 const tubes = inst(

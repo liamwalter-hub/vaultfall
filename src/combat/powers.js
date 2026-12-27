@@ -11,8 +11,16 @@ import { collide } from '../world/collision.js';
 import { use } from '../world/mission.js';
 import { most, scale } from '../core/levels.js';
 import { startCorona, startComet, startSuper } from './starfire.js';
+import { G, wait } from '../core/gear.js';
+import { each, ignite, letGo, payRent } from './effects.js';
 
 function cast(b) {
+  if (b === 'flash' && H.backT > 0) {
+    // Second Thoughts: the same press again goes back
+    I.queue = '';
+    H.backT = 0;
+    return jump(H.backX, H.backZ);
+  }
   if (cd[b] > 0) {
     if (cd[b] > 0.25 && I.qT > 0.24) {
       play('no', 0.5);
@@ -37,22 +45,26 @@ function cast(b) {
     H.ddz = dz / m;
     H.dodge = DATA.dodge.time;
     H.inv = Math.max(H.inv, DATA.dodge.invulnerable);
-    cd.dodge = DATA.dodge.cooldown;
+    cd.dodge = wait('dodge');
+    letGo();
+    payRent();
     H.kx = H.kz = 0;
     play('dodge');
     buzz(10);
     puff(H.x, 0.4, H.z, 8, 3, C.star, 0.3, 0.3);
     return;
   }
-  cd[b] = DATA[b].cooldown;
+  cd[b] = wait(b);
   if (b === 'corona') return startCorona();
   const [dx, dz, m] = aimDir(b);
   H.a = Math.atan2(dx, dz);
   H.punch = 0.2;
   if (b === 'comet') return startComet(dx, dz, m);
   if (b === 'nova') {
-    const D = DATA.nova;
+    const D = DATA.nova,
+      both = !!G.fx.mirror;
     S.beamT = 0.3;
+    S.beamBoth = both;
     S.beamX = H.x;
     S.beamZ = H.z;
     S.beamA = H.a;
@@ -60,24 +72,36 @@ function cast(b) {
     play('nova');
     buzz(30);
     shake(0.32);
-    H.kx -= dx * 4;
-    H.kz -= dz * 4;
+    if (!both) {
+      H.kx -= dx * 4;
+      H.kz -= dz * 4;
+    }
     const got = [];
     for (const e of en) {
       if (!e.on) continue;
       const ox = e.x - H.x,
         oz = e.z - H.z,
         al = ox * dx + oz * dz;
-      if (al > -0.3 && al < D.length && Math.abs(ox * dz - oz * dx) < D.halfWidth + e.D.radius) got.push(e);
+      if (
+        (both ? Math.abs(al) : al) > -0.3 &&
+        Math.abs(al) < D.length &&
+        Math.abs(ox * dz - oz * dx) < D.halfWidth + e.D.radius
+      )
+        got.push(e);
     }
     for (const e of got) {
       e.burn = DATA.burn.time;
       e.burnT = 1;
     }
     combos();
-    for (const e of got) hitEnemy(e, D.damage, dx, dz, D.knock, true);
+    const F = G.fx.crowd,
+      dmg = D.damage * (F ? 1 + Math.min(F.most, F.each * (got.length - 1)) / 100 : 1);
+    for (const e of got) {
+      const way = (e.x - H.x) * dx + (e.z - H.z) * dz < -0.3 ? -1 : 1; // which way the beam met it
+      hitEnemy(e, dmg, dx * way, dz * way, D.knock, true);
+    }
     if (got.length) stop(DATA.feel.freezeHeavy);
-    for (let i = 1; i < 14; i++)
+    for (let i = both ? -13 : 1; i < 14; i++)
       puff(
         H.x + (dx * i * D.length) / 14,
         0.9,
@@ -91,25 +115,8 @@ function cast(b) {
   }
   if (b === 'flash') {
     const D = DATA.flash;
-    puff(H.x, 0.9, H.z, 14, 4, C.star, 0.4, 0.4);
-    ring(1, H.x, H.z, 0.3, 1.6, 0.3, C.star, 0.8);
-    const ox = H.x,
-      oz = H.z;
-    H.x += dx * D.distance;
-    H.z += dz * D.distance;
-    collide(H, DATA.hero.radius);
-    for (let i = 0; i < 10; i++)
-      spark(lerp(ox, H.x, i / 10), 0.9, lerp(oz, H.z, i / 10), 0, 0.6, 0, C.star, 0.5, 0.35);
-    H.px = H.x;
-    H.pz = H.z;
-    H.inv = Math.max(H.inv, D.invulnerable);
-    ring(1, H.x, H.z, 0.5, D.radius * 1.15, 0.35, C.star, 1.2);
-    ring(9, H.x, H.z, 0.4, D.radius, 0.25, C.star, 0.9);
-    puff(H.x, 0.7, H.z, 18, 8, C.star, 0.4, 0.4);
-    play('flash');
-    buzz(25);
-    shake(0.3);
-    if (blast(H.x, H.z, D.radius, D.damage, D.knock)) stop(DATA.feel.freezeHeavy);
+    if (G.fx.back) Object.assign(H, { backX: H.x, backZ: H.z, backT: G.fx.back.time });
+    jump(H.x + dx * D.distance, H.z + dz * D.distance);
   }
   if (b === 'well') {
     const w = wells.find((w) => !w.on) || wells[0],
@@ -126,13 +133,36 @@ function cast(b) {
     ring(1, w.x, w.z, DATA.well.pullRadius, 1, 0.4, C.gold, 1);
   }
 }
+// appears somewhere else, with a burst on arrival
+function jump(x, z) {
+  const D = DATA.flash;
+  puff(H.x, 0.9, H.z, 14, 4, C.star, 0.4, 0.4);
+  ring(1, H.x, H.z, 0.3, 1.6, 0.3, C.star, 0.8);
+  const ox = H.x,
+    oz = H.z;
+  H.x = x;
+  H.z = z;
+  collide(H, DATA.hero.radius);
+  for (let i = 0; i < 10; i++)
+    spark(lerp(ox, H.x, i / 10), 0.9, lerp(oz, H.z, i / 10), 0, 0.6, 0, C.star, 0.5, 0.35);
+  H.px = H.x;
+  H.pz = H.z;
+  H.inv = Math.max(H.inv, D.invulnerable);
+  ring(1, H.x, H.z, 0.5, D.radius * 1.15, 0.35, C.star, 1.2);
+  ring(9, H.x, H.z, 0.4, D.radius, 0.25, C.star, 0.9);
+  puff(H.x, 0.7, H.z, 18, 8, C.star, 0.4, 0.4);
+  play('flash');
+  buzz(25);
+  shake(0.3);
+  if (blast(H.x, H.z, D.radius, D.damage, D.knock)) stop(DATA.feel.freezeHeavy);
+}
 function heal() {
   if (H.heals <= 0 || H.hp >= most()) {
     play('no', 0.5);
     return;
   }
   H.heals--;
-  mend(DATA.healing.amount * scale(H.level));
+  mend(DATA.healing.amount * scale(H.level) * (1 + G.mend));
 }
 function mend(amount) {
   const n = Math.round(Math.min(amount, most() - H.hp));
@@ -226,6 +256,7 @@ function stepWells() {
       play('burst');
       shake(0.3);
       buzz(25);
+      if (G.fx.sun) each(w.x, w.z, D.pullRadius, (e) => e.pull > 0 && ignite(e));
       if (blast(w.x, w.z, D.burstRadius, D.damage, D.knock, true)) stop(DATA.feel.freezeHeavy);
     }
   }

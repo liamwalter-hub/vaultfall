@@ -22,6 +22,7 @@ const S = {
   beamZ: 0,
   beamA: 0,
   beamY: 0,
+  beamBoth: false, // Two-Way Mirror: the beam runs behind as well
   lead: null, // the elite or boss in the room, which has its health at the top of the screen
   lift: 0, // how high the hero is drawn; the fight itself stays on the ground
   gx: 0,
@@ -49,8 +50,14 @@ const H = {
   free: false, // every power is open, whatever the level (the endless fight)
   slots: ['', '', ''],
   ult: '',
+  gear: {}, // what is worn: a slot's name, then the item
   charge: 0, // the ultimate is ready at 1
   fly: 0,
+  extra: 0, // flight time added by Sleepless Star
+  backX: 0, // where a second Flashstep would return to, and for how long it may
+  backZ: 0,
+  backT: 0,
+  fuse: 0, // until Short Fuse can work again
   heals: 0,
   inv: 0,
   mercy: 0,
@@ -139,6 +146,9 @@ const strikes = Array.from({ length: 24 }, () => ({
     robots: 0, // damage to robots caught in it
   })),
   shocks = Array.from({ length: 3 }, () => ({ on: false, x: 0, z: 0, r: 0, did: false, D: null }));
+// gear lying on the floor, and robots about to explode from Parting Gift
+const drops = Array.from({ length: 16 }, () => ({ on: false, x: 0, z: 0, t: 0, item: null })),
+  gifts = Array.from({ length: 32 }, () => ({ on: false, x: 0, z: 0, t: 0 }));
 const fx = Array.from({ length: 48 }, () => ({
   t: 0,
   life: 1,
@@ -167,4 +177,24 @@ const W = {
   time: 0,
 };
 
-export { S, N, KINDS, H, cd, en, bolts, shots, orbs, wells, flares, coronas, comets, strikes, shocks, fx, W };
+export {
+  S,
+  N,
+  KINDS,
+  H,
+  cd,
+  en,
+  bolts,
+  shots,
+  orbs,
+  wells,
+  flares,
+  coronas,
+  comets,
+  strikes,
+  shocks,
+  drops,
+  gifts,
+  fx,
+  W,
+};

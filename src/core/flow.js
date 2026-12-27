@@ -10,6 +10,8 @@ import {
   comets,
   strikes,
   shocks,
+  drops,
+  gifts,
   fx,
   cd,
   H,
@@ -24,16 +26,20 @@ import { $ } from './util.js';
 import { showRoom } from '../world/room.js';
 import { M, startMission, leaveMission, fallBack, keep } from '../world/mission.js';
 import { SET, most } from './levels.js';
+import { trial, wear } from './gear.js';
+import { gather } from '../world/loot.js';
+import { hushCard } from '../ui/gear.js';
 import { hushTips } from '../ui/hud.js';
 import { refreshTitle } from '../ui/title.js';
 import { openPanel, closePanel } from '../ui/tuning.js';
 
 // empties the room of everything but the hero
 function clearField() {
-  for (const l of [en, bolts, shots, orbs, wells, flares, coronas, comets, strikes, shocks])
+  for (const l of [en, bolts, shots, orbs, wells, flares, coronas, comets, strikes, shocks, drops, gifts])
     for (const o of l) o.on = false;
   for (const f of fx) f.t = 0;
   H.target = S.lead = null;
+  H.backT = H.fuse = 0;
   S.freeze = S.trauma = S.beamT = S.acc = 0;
   I.queue = '';
 }
@@ -47,6 +53,8 @@ const practice = SET.powers.slice(0, 3); // the powers in hand in the endless fi
 function reset() {
   clearField();
   hushTips();
+  hushCard();
+  wear(trial.gear);
   Object.assign(H, { free: true, level: 1, xp: 0, slots: practice, ult: SET.ultimate, charge: 0, fly: 0 });
   S.lift = 0;
   for (const k in cd) cd[k] = 0;
@@ -99,6 +107,7 @@ function beginEndless() {
   start();
 }
 function beginMission(slot, save, fresh) {
+  gather();
   if (M.run) keep(); // experience from the run being left still counts
   start();
   startMission(slot, save, fresh);
@@ -113,11 +122,12 @@ function full() {
   const p = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
   p?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
-function pause() {
+// "page" is the tab to open, if not the first
+function pause(page) {
   if (S.state !== 'play') return;
   S.state = 'pause';
   releaseAll();
-  openPanel();
+  openPanel(typeof page === 'string' ? page : 'game');
   if (ac) ac.suspend().catch(() => {});
 }
 function resume() {
@@ -172,13 +182,12 @@ function defeated() {
 }
 function finished(r) {
   S.fade = 0;
-  const falls = r.defeats
-    ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}`
-    : ', never went down';
+  const gear = r.found ? `, ${r.found} piece${r.found === 1 ? '' : 's'} of gear` : '',
+    falls = r.defeats ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}` : ', never went down';
   const { title, text } = DATA.mission.ending;
   ending(
     title,
-    `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${falls}.`,
+    `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${gear}${falls}.`,
     'Play it again',
     text,
   );

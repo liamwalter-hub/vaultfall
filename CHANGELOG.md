@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0, 27 December 2026
+
+- Gear. Five slots (Focus, Suit, Gauntlets, Boots, Relic) and five qualities. Robots sometimes drop it, elites always drop one piece and bosses three.
+- Fifteen special effects that change how a power, the dodge or a Flare works. The first elite and the first boss of each save always give one.
+- A card shows what you just found, compared with what you are wearing, with one tap to wear or scrap it. The Gear page in the pause panel has everything else.
+- Unwanted gear becomes Scrap, which will pay for work on the ship.
+- The endless fight has no loot, but every special item can be tried there. With nothing worn it plays exactly as before.
+- Robots in the Narrows and the Lift Hall are one level tougher, to match the gear found on the way.
+- Saves are now version 3. Older saves carry on where they were, with nothing worn.
+
 ## 0.6.1, 27 December 2026
 
 - After the Safe Room, most waves come in two packs. The second arrives when the first is nearly beaten.

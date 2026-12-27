@@ -4,6 +4,7 @@ import { mouseGround, I } from '../core/input.js';
 import { hyp } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { clearShot } from '../world/collision.js';
+import { G } from '../core/gear.js';
 
 function aimDir(b) {
   // the direction a tapped power should take
@@ -38,7 +39,8 @@ function aimDir(b) {
         ox = o.x - H.x,
         oz = o.z - H.z;
       if (b === 'nova') {
-        const al = ox * ux + oz * uz;
+        const along = ox * ux + oz * uz,
+          al = G.fx.mirror ? Math.abs(along) : along;
         if (al > 0 && al < DATA.nova.length && Math.abs(ox * uz - oz * ux) < DATA.nova.halfWidth + o.D.radius)
           s += o.pull > 0 ? 3 * n : n;
       } else if (hyp(o.x - e.x, o.z - e.z) < reach) s += n;

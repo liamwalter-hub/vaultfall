@@ -6,11 +6,12 @@ import { H, S } from '../core/state.js';
 import { clamp, $ } from '../core/util.js';
 import { alive } from '../combat/damage.js';
 import { spawn } from '../entities/enemies.js';
-import { resume, beginEndless, beginMission, toTitle, clock } from '../core/flow.js';
+import { pause, resume, beginEndless, beginMission, toTitle, clock } from '../core/flow.js';
 import { lowAll, playT } from './perf.js';
 import { M } from '../world/mission.js';
 import { most } from '../core/levels.js';
 import { powersPage } from './loadout.js';
+import { gearPage } from './gear.js';
 
 // Settings belong to the device, not to a save: a phone and a laptop need different ones.
 const STORE = 'vaultfall-tuning-' + DATA.version,
@@ -107,6 +108,7 @@ const wide = [
 const pages = {
     game: $('#pageGame'),
     powers: $('#pagePowers'),
+    gear: $('#pageGear'),
     settings: $('#pageSettings'),
     tuning: $('#pageTuning'),
   },
@@ -194,22 +196,24 @@ function tab(name) {
   $('#list').scrollTop = 0;
 }
 for (const t of tabs) t.onclick = () => tab(t.dataset.t);
-function openPanel() {
+function openPanel(page) {
   const paused = S.state === 'pause';
   $('#panel h2').textContent = paused ? 'Paused' : 'Settings';
   $('#resume').textContent = paused ? 'Resume' : 'Done';
-  $('#exit').hidden = tabs[0].hidden = tabs[1].hidden = !paused;
+  $('#exit').hidden = tabs[0].hidden = tabs[1].hidden = tabs[2].hidden = !paused;
   if (paused) {
     gamePage();
     powersPage();
+    gearPage();
   }
-  tab(paused ? 'game' : 'settings');
+  tab(paused ? page : 'settings');
   $('#panel').classList.add('on');
 }
 function closePanel() {
   $('#panel').classList.remove('on');
 }
 $('#resume').onclick = () => (S.state === 'pause' ? resume() : closePanel());
-$('#toSettings').onclick = openPanel;
+$('#toSettings').onclick = () => openPanel();
+$('#lootSee').onclick = () => pause('gear');
 
 export { applied, openPanel, closePanel };
