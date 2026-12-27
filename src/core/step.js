@@ -7,6 +7,7 @@ import { stepCoronas, stepComets, stepSuper } from '../combat/starfire.js';
 import { combos, stepFlares } from '../combat/damage.js';
 import { stepShots, stepOrbs } from '../entities/projectiles.js';
 import { stepCrowd } from '../entities/enemies.js';
+import { stepStrikes } from '../combat/strikes.js';
 import { stepWaves } from '../world/waves.js';
 import { M, stepMission } from '../world/mission.js';
 
@@ -24,6 +25,7 @@ function step() {
   stepShots();
   stepOrbs();
   stepCrowd();
+  stepStrikes();
   stepWaves();
 }
 

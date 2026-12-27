@@ -1,5 +1,21 @@
 // Starting, pausing, resuming, defeat and leaving.
-import { en, bolts, shots, orbs, wells, flares, coronas, comets, fx, cd, H, W, S } from './state.js';
+import {
+  en,
+  bolts,
+  shots,
+  orbs,
+  wells,
+  flares,
+  coronas,
+  comets,
+  strikes,
+  shocks,
+  fx,
+  cd,
+  H,
+  W,
+  S,
+} from './state.js';
 import { DATA } from './data.js';
 import { I, releaseAll } from './input.js';
 import { root } from './scene.js';
@@ -14,15 +30,16 @@ import { openPanel, closePanel } from '../ui/tuning.js';
 
 // empties the room of everything but the hero
 function clearField() {
-  for (const l of [en, bolts, shots, orbs, wells, flares, coronas, comets]) for (const o of l) o.on = false;
+  for (const l of [en, bolts, shots, orbs, wells, flares, coronas, comets, strikes, shocks])
+    for (const o of l) o.on = false;
   for (const f of fx) f.t = 0;
-  H.target = null;
+  H.target = S.lead = null;
   S.freeze = S.trauma = S.beamT = S.acc = 0;
   I.queue = '';
 }
 function placeHero(x, z, a) {
   Object.assign(H, { x, z, px: x, pz: z, a, vx: 0, vz: 0, kx: 0, kz: 0, dodge: 0, inv: 1 });
-  S.leadX = S.leadZ = 0;
+  S.leadX = S.leadZ = S.leanX = S.leanZ = 0;
   S.snap = true;
 }
 const practice = SET.powers.slice(0, 3); // the powers in hand in the endless fight, until the page closes
@@ -110,11 +127,12 @@ const clock = (t) => {
   return m ? `${m} min ${s} s` : `${s} s`;
 };
 const flareText = (n) => `${n} Flare${n === 1 ? '' : 's'}`;
-function ending(title, text, button) {
+function ending(title, text, button, story = '') {
   S.state = 'over';
   releaseAll();
   $('#over h2').textContent = title;
   $('#sum').textContent = text;
+  $('#epilogue').textContent = story;
   $('#again').textContent = button;
   $('#over').classList.add('on');
 }
@@ -127,11 +145,14 @@ function defeated() {
     );
     return;
   }
-  const where = DATA.room.name;
+  const where = DATA.room.name,
+    foe = S.lead?.on
+      ? ` ${S.lead.D.name} had ${Math.max(1, Math.round((S.lead.hp / S.lead.max) * 100))}% of its health left.`
+      : '';
   fallBack();
   ending(
     'You went down',
-    `${where}. Last hit: ${S.lastHit}. ` +
+    `${where}. Last hit: ${S.lastHit}.${foe} ` +
       (M.run.checkpoint
         ? 'Everything up to the checkpoint is safe.'
         : "You hadn't reached the checkpoint yet, so the mission starts over."),
@@ -143,10 +164,12 @@ function finished(r) {
   const falls = r.defeats
     ? `, went down ${r.defeats} time${r.defeats === 1 ? '' : 's'}`
     : ', never went down';
+  const { title, text } = DATA.mission.ending;
   ending(
-    'Cell Zero is behind you',
+    title,
     `${clock(r.time)}, ${r.kills} beaten, ${flareText(r.flares)}${falls}.`,
     'Play it again',
+    text,
   );
 }
 

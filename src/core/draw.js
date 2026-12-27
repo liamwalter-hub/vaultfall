@@ -1,6 +1,6 @@
 // Draws one frame, smoothing between game steps.
 import { lerp, clamp, C } from './util.js';
-import { H, S, en, cd, wells, fx, bolts, shots, orbs, coronas, comets } from './state.js';
+import { H, S, en, cd, wells, fx, bolts, shots, orbs, coronas, comets, strikes, shocks } from './state.js';
 import {
   fxBegin,
   decal,
@@ -30,6 +30,8 @@ import {
   orbM,
 } from '../entities/models.js';
 import { robotPose } from '../entities/robotpose.js';
+import { drawBoss, hideBoss } from '../entities/bossmodel.js';
+import { escorts } from '../entities/enemies.js';
 import { hud } from '../ui/hud.js';
 import { guarded } from '../combat/damage.js';
 import { cometAt } from '../combat/starfire.js';
@@ -52,14 +54,19 @@ function draw(al, dt) {
     lz = Math.max(0, DATA.room.d / 2 - cc.edge),
     go = S.snap ? 1 : f;
   S.snap = false;
-  S.camX = lerp(S.camX, clamp(hx + S.leadX, -lx, lx), go);
-  S.camZ = lerp(S.camZ, clamp(hz + S.leadZ, -lz, lz), go);
+  // with a boss about, lean towards it, but never so far that the hero nears the edge
+  const boss = S.lead?.D.boss ? S.lead : null;
+  S.leanX = lerp(S.leanX, boss ? clamp((boss.x - hx) * cc.lean, -cc.leanMax, cc.leanMax) : 0, f * 0.4);
+  S.leanZ = lerp(S.leanZ, boss ? clamp((boss.z - hz) * cc.lean, -cc.leanMax, cc.leanMax) : 0, f * 0.4);
+  S.camX = lerp(S.camX, clamp(hx + S.leadX + S.leanX, -lx, lx), go);
+  S.camZ = lerp(S.camZ, clamp(hz + S.leadZ + S.leanZ, -lz, lz), go);
   if (sim) S.trauma = Math.max(0, S.trauma - dt * 1.9);
   const sh = DATA.toggles.shake && S.state !== 'pause' ? S.trauma * S.trauma * 0.55 * DATA.feel.shake : 0;
+  const back = cc.distance * (DATA.room.camera || 1); // a room can ask for a wider view
   cam.position.set(
     S.camX + Math.sin(now * 71) * sh,
-    cc.distance * Math.sin(pr) + Math.sin(now * 93) * sh * 0.7,
-    S.camZ + cc.distance * Math.cos(pr) + Math.sin(now * 83) * sh,
+    back * Math.sin(pr) + Math.sin(now * 93) * sh * 0.7,
+    S.camZ + back * Math.cos(pr) + Math.sin(now * 83) * sh,
   );
   cam.rotation.set(-pr, 0, 0);
   cam.updateMatrixWorld();
@@ -93,7 +100,7 @@ function draw(al, dt) {
     decal(0, hx, hz, 0.62, 0.62, 0, C.dark, 0.6, 0, 0);
   }
   for (const e of en)
-    if (e.on)
+    if (e.on && !e.D.boss)
       decal(
         0,
         lerp(e.px, e.x, al),
@@ -113,11 +120,17 @@ function draw(al, dt) {
   if (M.run) guide(hx, hz, sim);
   /* enemies */
   const count = { swarmer: 0, shooter: 0, bruiser: 0 };
+  if (!S.lead?.D.boss) hideBoss();
   let plates = 0,
     drones = 0,
     pulled = false;
   for (const e of en) {
     if (!e.on) continue;
+    if (e.D.boss) {
+      if (e.pull > 0) pulled = true;
+      drawBoss(e, al, still, now);
+      continue;
+    }
     const x = lerp(e.px, e.x, al),
       z = lerp(e.pz, e.z, al),
       look = e.k === 'support' ? DATA.looks.robots.support : robots[e.k].look;
@@ -184,13 +197,15 @@ function draw(al, dt) {
     }
     if (e.flash > 0 && DATA.toggles.flashes) r = g = b = 9;
     if (e.ward > 0) sphere(x, y + e.D.height * 0.4, z, e.D.height * 0.48 + 0.1, C.ward, 0.85);
-    if (e.hp < e.max && e.D.health >= 40) {
+    if (e.mods) elite(e, x, z, now);
+    if (e.hp < e.max && e.D.health >= 40 && !e.mods) {
       const p = clamp(e.hp / e.max, 0, 1),
         h = e.D.height + 0.15;
       glyph(x, h, z, 0, 0, 1.5, 0.2, cell.bar, C.dark, 0.75);
       glyph(x, h, z, -0.72 * (1 - p), 0, 1.44 * p, 0.13, cell.bar, C.danger, 1);
     }
-    s *= look.scale;
+    const size = look.scale * (e.mods ? DATA.elite.size : 1);
+    s *= size;
     if (e.k === 'support') {
       // turns faster as it gets ready to shield the others
       put(
@@ -233,7 +248,7 @@ function draw(al, dt) {
     const m = crowd[e.k],
       n = count[look.body || e.k]++;
     robotPose(e, n, still);
-    put(m, n, x, y, z, e.a, s, sy * look.scale, s, t);
+    put(m, n, x, y, z, e.a, s, sy * size, s, t);
     m.instanceColor.setXYZ(n, r, g, b);
   }
   for (const k in count) done(crowd[k], count[k], crowd[k].instanceColor, robots[k].anim);
@@ -328,6 +343,23 @@ function draw(al, dt) {
     sphere(x, y, z, 0.5, C.white, 2);
     sphere(x, y, z, 1, C.gold, 1);
   }
+  for (const q of strikes) {
+    if (!q.on) continue;
+    const k = 1 - q.t / q.wind;
+    decal(2, q.x, q.z, q.r, q.r, 0, C.danger, 0.95, k, 0.3);
+    if (q.falls) {
+      const y = 1 + (1 - k) * 15;
+      sphere(q.x, y, q.z, 0.34, C.white, 1.6);
+      sphere(q.x, y, q.z, 0.75, C.danger, 1);
+    } else sphere(q.x, 0.5, q.z, 0.4 + k * 0.7 + Math.sin(now * 40 * k) * 0.12, C.ember, 1.2);
+  }
+  for (const q of shocks) {
+    if (!q.on) continue;
+    const fade = clamp((q.D.reach - q.r) * 1.5, 0, 1);
+    decal(1, q.x, q.z, q.r + 0.5, q.r + 0.5, 0, C.danger, 1.3 * fade);
+    decal(4, q.x, q.z, q.r * 1.3, q.r * 1.3, now * 2, C.ember, 0.5 * fade);
+    decal(1, q.x, q.z, q.r + 0.2, q.r + 0.2, 0, C.white, 0.6 * fade);
+  }
   for (const f of fx) {
     if (f.t <= 0) continue;
     f.t -= S.freeze > 0 ? 0 : sim;
@@ -387,6 +419,26 @@ function draw(al, dt) {
   R.render(scene, cam);
 }
 
+// An elite: a turning double ring under it, fire inside if it is Volatile, and while it is Warded
+// a violet shell with a line to each escort that keeps it up.
+function elite(e, x, z, now) {
+  const r = e.D.radius,
+    col = e.safe ? C.ward : C.danger;
+  decal(4, x, z, r * 2, r * 2, now * 1.4, col, 0.95);
+  decal(4, x, z, r * 1.6, r * 1.6, -now * 2, col, 0.7);
+  if (e.mods.includes('volatile'))
+    sphere(x, e.D.height * 0.5, z, r * (0.75 + Math.sin(now * 7) * 0.12), C.ember, 0.8);
+  if (!e.safe) return;
+  sphere(x, e.D.height * 0.45, z, e.D.height * 0.62, C.ward, 1);
+  for (const o of en) {
+    if (!o.on || !escorts(o)) continue;
+    const dx = o.x - x,
+      dz = o.z - z,
+      m = Math.sqrt(dx * dx + dz * dz) || 1;
+    decal(6, x + dx / 2, z + dz / 2, 0.14, m / 2, Math.atan2(dx, dz) + Math.PI, C.ward, 0.9);
+    decal(1, o.x, o.z, 1.5, 1.5, 0, C.ward, 1);
+  }
+}
 // Mission markers: glowing arrows to the way on, light at every open door, and the healing station.
 const tint = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const V = DATA.looks.vault,

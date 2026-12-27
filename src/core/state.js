@@ -14,12 +14,15 @@ const S = {
   camZ: 2,
   leadX: 0,
   leadZ: 0,
+  leanX: 0,
+  leanZ: 0,
   downT: 0,
   beamT: 0,
   beamX: 0,
   beamZ: 0,
   beamA: 0,
   beamY: 0,
+  lead: null, // the elite or boss in the room, which has its health at the top of the screen
   lift: 0, // how high the hero is drawn; the fight itself stays on the ground
   gx: 0,
   gz: 0,
@@ -59,6 +62,7 @@ const H = {
   kx: 0,
   kz: 0,
   punch: 0,
+  wake: false, // about to get up from the floor
   target: null,
   dead: false,
 };
@@ -93,7 +97,10 @@ const en = Array.from({ length: N }, (_, i) => ({
   burnT: 0,
   ward: 0, // damage a Support's shield will still soak up
   wardT: 0,
-  open: 0, // time left with a Shieldbearer's shield knocked aside
+  open: 0, // time left with a Shieldbearer's shield knocked aside, or with a boss stunned
+  mods: null, // an elite's modifiers
+  safe: false, // nothing can hurt it for now
+  floor: 0, // a boss's health stops here until its next phase begins
   side: 1,
   ring: 4,
   born: 0,
@@ -118,6 +125,20 @@ const orbs = Array.from({ length: 24 }, () => ({ on: false, x: 0, z: 0, t: 0 }))
   flares = Array.from({ length: 12 }, () => ({ on: false, x: 0, z: 0, t: 0 })),
   coronas = Array.from({ length: 4 }, () => ({ on: false, x: 0, z: 0, t: 0, tick: 0, lit: new Set() })),
   comets = Array.from({ length: 6 }, () => ({ on: false, x: 0, z: 0, t: 0 }));
+// marked spots that are about to be hit, and rings that spread along the floor
+const strikes = Array.from({ length: 24 }, () => ({
+    on: false,
+    x: 0,
+    z: 0,
+    t: 0,
+    wind: 1,
+    r: 1,
+    hit: 0,
+    name: '',
+    falls: false, // something drops on it
+    robots: 0, // damage to robots caught in it
+  })),
+  shocks = Array.from({ length: 3 }, () => ({ on: false, x: 0, z: 0, r: 0, did: false, D: null }));
 const fx = Array.from({ length: 48 }, () => ({
   t: 0,
   life: 1,
@@ -145,4 +166,4 @@ const W = {
   time: 0,
 };
 
-export { S, N, KINDS, H, cd, en, bolts, shots, orbs, wells, flares, coronas, comets, fx, W };
+export { S, N, KINDS, H, cd, en, bolts, shots, orbs, wells, flares, coronas, comets, strikes, shocks, fx, W };

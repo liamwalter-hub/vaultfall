@@ -2,7 +2,7 @@
 
 A solo superhero dungeon crawler that runs in a browser. Made for a phone held sideways, and playable on a laptop. No accounts, no adverts, no purchases, and it works offline once loaded.
 
-**Current stage:** 2, One proper mission. What you can play now is a mission of eight connected Vault rooms, with levels, a choice of powers and saves, and an endless fight.
+**Current stage:** 2, One proper mission. What you can play now is the first mission, *Cell Zero*, from waking up to its boss: eight connected Vault rooms, with levels, a choice of powers and saves. There is also an endless fight.
 
 ## Running it on a computer
 
@@ -15,7 +15,8 @@ There is no build step, but the game must be served, not opened as a file:
 | Folder | Holds |
 |---|---|
 | `data/` | Every balance number, and the look of things in `looks.json`. Change these, not the code |
-| `data/missions.json` | The rooms: size, doors, where robots come in, and each wave |
+| `data/missions.json` | The rooms: size, doors, where robots come in, each wave, and the lines of story |
+| `data/enemies.json` | Every robot, the elite and its modifiers, and the boss with each of its attacks |
 | `src/` | The game's code |
 | `vendor/` | Three.js 0.187.0, minified and unchanged (MIT licence) |
 | `tools/` | Scripts that made the model files. The game does not use them |

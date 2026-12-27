@@ -1,5 +1,5 @@
 // Enemy behaviour. At most waves.maxAttackers may attack at once; the rest circle.
-import { en, H, shots, N, W } from '../core/state.js';
+import { en, H, S, shots, N, W } from '../core/state.js';
 import { hatches } from '../world/room.js';
 import { hyp, rnd, C, DT, clamp, angLerp } from '../core/util.js';
 import { DATA } from '../core/data.js';
@@ -10,9 +10,42 @@ import { kill, interrupt, hurt, wound } from '../combat/damage.js';
 import { play } from '../core/audio.js';
 import { scale } from '../core/levels.js';
 import { meet } from '../world/mission.js';
+import { land, stepBoss } from './boss.js';
 
 let count = 0;
 
+// an ordinary robot made bigger and tougher, with two modifiers
+function eliteOf({ kind, name, tip }) {
+  const D = DATA.enemies[kind],
+    { size, health, hit, xp } = DATA.elite;
+  return {
+    ...D,
+    name,
+    tip,
+    health,
+    hit,
+    xp,
+    height: D.height * size,
+    radius: D.radius * size,
+    slamRadius: D.slamRadius * size,
+    reach: D.reach * size,
+    strike: D.strike * size,
+  };
+}
+// Warded: nothing can hurt it until its escorts are beaten, including any still on their way in.
+const escorts = (e) => DATA.room.elite.escorts.includes(e.k) && !e.mods;
+function stepWard(e) {
+  const held = en.some((o) => o.on && escorts(o)) || DATA.room.elite.escorts.some((k) => W.mix[k] > 0);
+  if (held === e.safe) return;
+  e.safe = held;
+  if (held) return;
+  ring(9, e.x, e.z, 2, 3.4, 0.35, C.ward, 1);
+  ring(1, e.x, e.z, 1, 6, 0.6, C.ward, 1.2);
+  puff(e.x, 1.2, e.z, 34, 9, C.ward, 0.45, 0.6);
+  play('shatter');
+  shake(0.4);
+  Object.assign(e, { st: 'rest', t: DATA.modifiers.warded.daze, token: false });
+}
 function spawn(k) {
   const e = en.find((e) => !e.on);
   if (!e) return false;
@@ -20,12 +53,13 @@ function spawn(k) {
     far = (d) => hyp(d[0] - H.x, d[1] - H.z),
     ds = all.filter((d) => far(d) > 6),
     d = ds[(Math.random() * ds.length) | 0] || all.reduce((a, b) => (far(b) > far(a) ? b : a)),
-    D = DATA.enemies[k],
+    lead = k === 'elite' && DATA.room.elite,
+    D = lead ? eliteOf(lead) : DATA.enemies[k],
     health = Math.round(D.health * scale(W.level));
   Object.assign(e, {
     on: true,
     id: ++count,
-    k,
+    k: lead ? lead.kind : k,
     D,
     x: d[0] + rnd(-1.2, 1.2),
     z: d[1] + rnd(-0.8, 0.8),
@@ -49,17 +83,22 @@ function spawn(k) {
     ward: 0,
     wardT: 0,
     open: 0,
+    mods: lead ? lead.mods : null,
+    safe: false,
+    floor: 0,
     side: Math.random() < 0.5 ? 1 : -1,
     ring: D.ring || rnd(3.4, 5.6),
     born: 0.4,
     did: false,
     bob: rnd(6),
   });
+  if (lead || D.boss) S.lead = e;
+  if (D.boss) land(e);
   e.px = e.x;
   e.pz = e.z;
   e.a = Math.atan2(H.x - e.x, H.z - e.z);
   puff(e.x, 0.3, e.z, 4, 2, C.danger, 0.3, 0.4);
-  if (D.tip) meet(k);
+  if (D.tip) meet(k, D.tip);
   return true;
 }
 const onScreen = (e) => {
@@ -74,6 +113,7 @@ function tokens() {
     if (e.token) used++;
     else if (
       e.D.hit &&
+      !e.D.boss &&
       e.st === 'move' &&
       e.again <= 0 &&
       e.born <= 0 &&
@@ -84,7 +124,8 @@ function tokens() {
     )
       best = e;
   }
-  if (best && used < DATA.waves.maxAttackers) {
+  const most = S.lead?.D.boss ? S.lead.D.helpers : DATA.waves.maxAttackers;
+  if (best && used < most) {
     best.token = true;
     best.hold = 4;
     best.wait = 0;
@@ -159,6 +200,8 @@ function stepEnemy(e) {
   let dx = H.x - e.x,
     dz = H.z - e.z,
     m = hyp(dx, dz) || 0.01;
+  if (D.boss) return stepBoss(e, dx, dz, m);
+  if (e.mods?.includes('warded')) stepWard(e);
   const ux = dx / m,
     uz = dz / m;
   let wx = 0,
@@ -328,6 +371,11 @@ function stepCrowd() {
       r = a.D.radius + DATA.hero.radius * 0.8,
       m = hyp(dx, dz) || 0.01;
     if (m < r && H.dodge <= 0 && H.fly <= 0) {
+      if (a.D.boss) {
+        H.x -= (dx / m) * (r - m);
+        H.z -= (dz / m) * (r - m);
+        continue;
+      }
       a.x += (dx / m) * (r - m) * 0.6;
       a.z += (dz / m) * (r - m) * 0.6;
       if (a.k === 'bruiser') {
@@ -338,4 +386,4 @@ function stepCrowd() {
   }
 }
 
-export { spawn, stepCrowd };
+export { spawn, escorts, stepCrowd };
