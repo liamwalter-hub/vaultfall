@@ -70,7 +70,18 @@ function reset() {
     punch: 0,
     dead: false,
   });
-  Object.assign(W, { on: true, level: 1, of: 0, n: 0, left: 0, gap: 0.8, kills: 0, flares: 0, time: 0 });
+  Object.assign(W, {
+    on: true,
+    level: 1,
+    of: 0,
+    n: 0,
+    left: 0,
+    then: null,
+    gap: 0.8,
+    kills: 0,
+    flares: 0,
+    time: 0,
+  });
   S.hurtV = 0;
   showRoom(DATA.arena);
 }

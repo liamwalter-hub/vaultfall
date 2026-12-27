@@ -1,6 +1,6 @@
 {
   "version": "stage1-1",
-  "build": "0.6.0",
+  "build": "0.6.1",
   "camera": {
     "pitch": 50,
     "fov": 38,

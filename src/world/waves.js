@@ -6,14 +6,20 @@ import { play } from '../core/audio.js';
 import { DT } from '../core/util.js';
 import { alive } from '../combat/damage.js';
 import { spawn } from '../entities/enemies.js';
-import { roomClear } from './mission.js';
+import { roomClear, meet } from './mission.js';
 
+const send = (mix) => {
+  W.mix = { ...mix };
+  W.left = Object.values(mix).reduce((a, b) => a + b, 0);
+};
 function nextWave() {
   const n = ++W.n;
   W.spawn = 0;
+  W.then = null;
   if (W.of) {
-    W.mix = { ...DATA.room.waves[n - 1] };
-    W.left = Object.values(W.mix).reduce((a, b) => a + b, 0);
+    const { then, ...mix } = DATA.room.waves[n - 1];
+    W.then = then;
+    send(mix);
     if (n > 1) play('wave', 0.6);
     return;
   }
@@ -52,6 +58,14 @@ function stepWaves() {
       }
     }
     W.gap = W.of ? DATA.doors.nextWave : DATA.waves.gap;
+  } else if (W.then && alive() <= DATA.packs.left) {
+    // the first pack is nearly beaten, so in comes the second
+    send(W.then);
+    W.then = null;
+    W.spawn = DATA.packs.delay;
+    say(DATA.packs.says);
+    play('wave', 0.8);
+    meet('pack', DATA.packs.tip);
   } else if (alive() === 0) {
     if (W.of && W.n === W.of) {
       W.on = false;

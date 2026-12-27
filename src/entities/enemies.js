@@ -170,6 +170,19 @@ const face = (e, a, ease) => {
     lim = e.D.turn * DT;
   return e.D.turn ? e.a + clamp(to - e.a, -lim, lim) : to;
 };
+// the nearest other Shooter, if it is close enough for one Sunwell to catch both
+function crowding(e, reach) {
+  let best = null;
+  for (const o of en) {
+    if (o === e || !o.on || o.k !== 'shooter') continue;
+    const m = hyp(o.x - e.x, o.z - e.z);
+    if (m < reach) {
+      reach = m;
+      best = o;
+    }
+  }
+  return best;
+}
 function stepEnemy(e) {
   const D = e.D;
   e.px = e.x;
@@ -233,6 +246,17 @@ function stepEnemy(e) {
       } else {
         wx = -uz * e.side * 0.5;
         wz = ux * e.side * 0.5;
+      }
+      const o = DATA.room.spread && e.k === 'shooter' && crowding(e, DATA.room.spread);
+      if (o) {
+        // circle away from it, so the two of them fire from different sides
+        const s = (e.x - o.x) * -uz + (e.z - o.z) * ux;
+        if (Math.abs(s) > 0.3) e.side = Math.sign(s);
+        wx = wx * 0.5 - uz * e.side;
+        wz = wz * 0.5 + ux * e.side;
+        const n = hyp(wx, wz) || 1;
+        wx /= n;
+        wz /= n;
       }
       if (
         e.k === 'support'

@@ -159,6 +159,7 @@ const W = {
   n: 0,
   left: 0,
   mix: {},
+  then: null, // a second pack, still to come in this wave
   spawn: 0,
   gap: 0,
   kills: 0,
