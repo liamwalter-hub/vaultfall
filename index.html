@@ -2,8 +2,8 @@
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <title>Vaultfall combat test</title>
-    <meta name="description" content="A solo superhero dungeon crawler for phone and laptop. Combat test." />
+    <title>Vaultfall</title>
+    <meta name="description" content="A solo superhero dungeon crawler for phone and laptop." />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
@@ -18,6 +18,7 @@
     <div id="game" class="keys title">
       <canvas id="c"></canvas>
       <div id="hurt"></div>
+      <div id="fade"></div>
       <div class="hud" id="stats"></div>
       <div class="hud" id="top">
         <div id="hp"><i></i></div>
@@ -65,13 +66,21 @@
           <path d="M4 17c2-9 9-11 15-8M14 4l5 5-6 4" /></svg
         ><span>Dodge</span><b></b><kbd>Space</kbd>
       </div>
-      <button id="menu" aria-label="Pause and tuning">
+      <div class="btn" data-b="heal" style="--x: 166; --y: -62; --d: 58; --k: 3">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg
+        ><span>Heal</span><b></b><kbd>Q</kbd>
+      </div>
+      <div class="btn" data-b="use" style="--x: 190; --y: 26; --d: 68; --k: 0" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg
+        ><span>Use</span><b></b><kbd>E</kbd>
+      </div>
+      <button id="menu" aria-label="Pause">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z" /></svg>
       </button>
       <div class="cover on" id="start">
-        <div>
+        <div class="scroll">
           <h1>Vaultfall</h1>
-          <p>Combat test. Every cell has opened, and the security machines have stopped checking names.</p>
+          <p>Every cell has opened, and the security machines have stopped checking names.</p>
           <dl class="f">
             <dt>Left thumb</dt>
             <dd>Touch anywhere on the left to move</dd>
@@ -81,6 +90,8 @@
             <dd>Tap to auto-aim, or drag and release</dd>
             <dt>Flare</dt>
             <dd>Sunwell gathers them. Fire Nova Lance through the crowd</dd>
+            <dt>Doors</dt>
+            <dd>Clear the room, then walk through</dd>
           </dl>
           <dl class="k">
             <dt>WASD</dt>
@@ -89,13 +100,36 @@
             <dd>Aim, and hold left to fire</dd>
             <dt>1, 2, 3</dt>
             <dd>Nova Lance, Flashstep, Sunwell</dd>
-            <dt>Space</dt>
-            <dd>Dodge</dd>
+            <dt>Space, Q, E</dt>
+            <dd>Dodge, heal, use</dd>
             <dt>Flare</dt>
             <dd>Sunwell gathers them. Fire Nova Lance through the crowd</dd>
           </dl>
-          <button class="go" id="go" disabled>Loading</button>
+          <div class="acts">
+            <button class="go" id="go" disabled>Loading</button>
+            <button class="go second" id="toSaves">Saves</button>
+            <button class="go second" id="toSettings">Settings</button>
+            <button class="go second" id="endless" disabled>Endless fight</button>
+          </div>
+          <p id="where" role="status"></p>
           <button class="go second" id="update" hidden>New version ready: load it</button>
+        </div>
+      </div>
+      <div class="cover" id="saves">
+        <div>
+          <header>
+            <h2>Saves</h2>
+            <button class="go" id="savesDone">Done</button>
+          </header>
+          <div class="scroll">
+            <div id="slots"></div>
+            <div id="transfer" hidden>
+              <textarea id="code" aria-label="Save code" spellcheck="false" autocapitalize="off"></textarea>
+              <p id="note" role="status"></p>
+              <div class="acts" id="transferActs"></div>
+              <input type="file" id="file" accept=".txt,text/plain" hidden />
+            </div>
+          </div>
         </div>
       </div>
       <div class="cover" id="bye" role="status">
@@ -106,7 +140,10 @@
       <div class="cover" id="over">
         <h2>You went down</h2>
         <p id="sum"></p>
-        <button class="go" id="again">Go again</button>
+        <div class="acts">
+          <button class="go" id="again">Go again</button>
+          <button class="go second" id="overTitle">Title</button>
+        </div>
       </div>
       <div class="cover" id="panel">
         <div>
@@ -115,7 +152,16 @@
             <button class="go second" id="exit">Exit Game</button>
             <button class="go" id="resume">Resume</button>
           </header>
-          <div id="list"></div>
+          <nav id="tabs">
+            <button data-t="game">Game</button>
+            <button data-t="settings">Settings</button>
+            <button data-t="tuning">Tuning</button>
+          </nav>
+          <div id="list" class="scroll">
+            <div id="pageGame"></div>
+            <div id="pageSettings"></div>
+            <div id="pageTuning"></div>
+          </div>
         </div>
       </div>
       <div id="turn">Turn your phone sideways to play.</div>

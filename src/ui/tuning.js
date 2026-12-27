@@ -1,26 +1,29 @@
-// The pause panel: sliders, switches and copying settings.
-import { DATA, first, SLIDERS, get, TOGGLES, set } from '../core/data.js';
+// The pause panel: the mission, the player's settings, and the numbers for tuning the fight.
+import { DATA, first, SETTINGS, TUNING, get, set } from '../core/data.js';
 import { setVol } from '../core/audio.js';
 import { root, coarse } from '../core/scene.js';
 import { H, S } from '../core/state.js';
 import { clamp, $ } from '../core/util.js';
 import { alive } from '../combat/damage.js';
 import { spawn } from '../entities/enemies.js';
-import { resume, begin } from '../core/flow.js';
+import { resume, beginEndless, beginMission, toTitle, clock } from '../core/flow.js';
 import { lowAll, playT } from './perf.js';
+import { M } from '../world/mission.js';
 
+// Settings belong to the device, not to a save: a phone and a laptop need different ones.
 const STORE = 'vaultfall-tuning-' + DATA.version,
+  ROWS = [...SETTINGS, ...TUNING].filter((r) => r.length > 1),
   orig = (p) => p.split('.').reduce((o, k) => o[k], first),
-  rows = [];
-const changed = () => {
-  const o = {};
-  for (const s of SLIDERS) if (s[1] && get(s[1]) !== orig(s[1])) o[s[1]] = get(s[1]);
-  for (const [, k] of TOGGLES) if (DATA.toggles[k] !== first.toggles[k]) o['toggles.' + k] = DATA.toggles[k];
-  return o;
-};
+  refresh = [];
+const changed = () =>
+  Object.fromEntries(ROWS.filter(([, p]) => get(p) !== orig(p)).map(([, p]) => [p, get(p)]));
 function applied() {
   setVol();
   root.style.setProperty('--s', DATA.feel.buttons);
+  root.style.setProperty('--in', DATA.feel.inset + 'px');
+  root.style.setProperty('--up', DATA.feel.lift + 'px');
+  root.classList.toggle('lefty', DATA.toggles.lefty);
+  root.classList.toggle('nocount', !DATA.toggles.counter);
   H.hp = Math.min(H.hp, DATA.hero.health);
   try {
     localStorage.setItem(STORE, JSON.stringify(changed()));
@@ -28,125 +31,175 @@ function applied() {
 }
 try {
   const o = JSON.parse(localStorage.getItem(STORE) || '{}');
-  for (const s of SLIDERS) if (s[1] && typeof o[s[1]] === 'number') set(s[1], clamp(o[s[1]], s[2], s[3]));
-  for (const [, k] of TOGGLES)
-    if (typeof o['toggles.' + k] === 'boolean') DATA.toggles[k] = o['toggles.' + k];
+  for (const [, path, least, most] of ROWS)
+    if (typeof o[path] === typeof orig(path))
+      set(path, typeof o[path] === 'number' ? clamp(o[path], least, most) : o[path]);
 } catch {}
-{
-  const L = $('#list'),
-    acts = document.createElement('div');
-  acts.className = 'acts';
-  const add = (t, f) => {
-    const b = document.createElement('button');
-    b.textContent = t;
-    b.onclick = () => f(b);
-    acts.append(b);
-  };
-  add('Fill the room', () => {
-    let g = 60;
-    while (alive() < DATA.waves.maxAlive && g--)
-      spawn(Math.random() < 0.2 ? 'shooter' : Math.random() < 0.1 ? 'bruiser' : 'swarmer');
-    resume();
-  });
-  add('Copy my settings', (b) => {
-    const o = changed(),
-      t =
-        'Vaultfall tuning, ' +
-        DATA.version +
-        '\n' +
-        (Object.keys(o)
-          .map((k) => `${k} = ${o[k]} (was ${orig(k)})`)
-          .join('\n') || 'No changes') +
-        `\n${coarse ? 'Phone' : 'Laptop'}: lowest ${lowAll < 999 ? Math.round(lowAll) : '?'} fps in ${Math.floor(playT / 60000)} min, sharpness ${S.scale.toFixed(2)}`;
-    const out = $('#out');
-    out.value = t;
-    const show = () => {
-      out.style.display = 'block';
-      out.focus();
-      out.select();
-    };
-    navigator.clipboard?.writeText
-      ? navigator.clipboard.writeText(t).then(() => {
-          b.textContent = 'Copied';
-        }, show)
-      : show();
-    setTimeout(() => (b.textContent = 'Copy my settings'), 1800);
-  });
-  add('Reset settings', () => {
-    for (const s of SLIDERS) if (s[1]) set(s[1], orig(s[1]));
-    Object.assign(DATA.toggles, first.toggles);
+
+const make = (tag, text = '', name = '') => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  e.className = name;
+  return e;
+};
+const actions = (...list) => {
+  const box = make('div', '', 'acts');
+  for (const [text, act] of list) {
+    const b = make('button', text);
+    b.onclick = () => act(b);
+    box.append(b);
+  }
+  return box;
+};
+function switchRow([label, path]) {
+  const r = make('label', '', 'row tog'),
+    i = make('input');
+  i.type = 'checkbox';
+  i.onchange = () => {
+    set(path, i.checked);
     applied();
-    rows.forEach((f) => f());
+  };
+  r.append(make('span', label), i);
+  refresh.push(() => (i.checked = get(path)));
+  return r;
+}
+function sliderRow([label, path, min, max, step, unit]) {
+  const r = make('label', '', 'row'),
+    o = make('output'),
+    i = make('input');
+  Object.assign(i, { type: 'range', min, max, step });
+  const show = () => {
+    o.textContent = +(+get(path)).toFixed(2) + unit;
+    r.classList.toggle('ch', get(path) !== orig(path));
+  };
+  i.oninput = () => {
+    set(path, +i.value);
+    show();
+    applied();
+  };
+  r.append(make('span', label), o, i);
+  refresh.push(() => {
+    i.value = get(path);
+    show();
   });
-  add('Restart from wave 1', begin);
-  add('Full screen', () => {
-    document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen?.().catch(() => {});
-  });
-  const out = document.createElement('textarea');
+  return r;
+}
+const fill = (page, rows) =>
+  page.append(
+    ...rows.map((r) => (r.length < 2 ? make('h3', r[0]) : r.length < 3 ? switchRow(r) : sliderRow(r))),
+  );
+const restore = (rows) => () => {
+  for (const [, p] of rows) if (p) set(p, orig(p));
+  applied();
+  refresh.forEach((f) => f());
+};
+const wide = [
+  'Full screen',
+  () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  },
+];
+
+/* three pages */
+const pages = { game: $('#pageGame'), settings: $('#pageSettings'), tuning: $('#pageTuning') },
+  tabs = document.querySelectorAll('#tabs button');
+{
+  pages.settings.append(actions(wide, ['Reset settings', restore(SETTINGS)]));
+  fill(pages.settings, SETTINGS);
+  const v = make('div', 'Version ' + DATA.build);
+  v.id = 'ver';
+  pages.settings.append(v);
+
+  const out = make('textarea');
   out.id = 'out';
   out.readOnly = true;
-  out.setAttribute('aria-label', 'Settings text');
-  L.append(acts, out);
-  for (const s of SLIDERS) {
-    if (!s[1]) {
-      const h = document.createElement('h3');
-      h.textContent = s[0];
-      L.append(h);
-      continue;
-    }
-    const [label, path, min, max, st, unit] = s,
-      r = document.createElement('label');
-    r.className = 'row';
-    const n = document.createElement('span'),
-      o = document.createElement('output'),
-      i = document.createElement('input');
-    n.textContent = label;
-    Object.assign(i, { type: 'range', min, max, step: st });
-    r.append(n, o, i);
-    L.append(r);
-    const f = () => {
-        i.value = get(path);
-        show();
-      },
-      show = () => {
-        o.textContent = +(+get(path)).toFixed(2) + unit;
-        r.classList.toggle('ch', get(path) !== orig(path));
-      };
-    i.oninput = () => {
-      set(path, +i.value);
-      show();
-      applied();
-    };
-    f();
-    rows.push(f);
-  }
-  const h = document.createElement('h3');
-  h.textContent = 'Switches';
-  L.append(h);
-  for (const [label, k] of TOGGLES) {
-    const r = document.createElement('label');
-    r.className = 'row tog';
-    const n = document.createElement('span'),
-      i = document.createElement('input');
-    n.textContent = label;
-    i.type = 'checkbox';
-    r.append(n, i);
-    L.append(r);
-    const f = () => {
-      i.checked = DATA.toggles[k];
-    };
-    i.onchange = () => {
-      DATA.toggles[k] = i.checked;
-      applied();
-    };
-    f();
-    rows.push(f);
-  }
-  const v = document.createElement('div');
-  v.id = 'ver';
-  L.append(v);
+  out.setAttribute('aria-label', 'Tuning text');
+  pages.tuning.append(
+    make('p', 'These change the balance of the fight itself. They are here for testing.', 'hint'),
+    actions(['Fill the room', crowdIn], ['Copy my settings', copyOut], ['Reset tuning', restore(TUNING)]),
+    out,
+  );
+  fill(pages.tuning, TUNING);
+  refresh.forEach((f) => f());
 }
+function crowdIn() {
+  if (S.state !== 'pause') return;
+  let g = 60;
+  while (alive() < DATA.waves.maxAlive && g--)
+    spawn(Math.random() < 0.2 ? 'shooter' : Math.random() < 0.1 ? 'bruiser' : 'swarmer');
+  resume();
+}
+function copyOut(b) {
+  const o = changed(),
+    t =
+      `Vaultfall ${DATA.build}\n` +
+      (Object.keys(o)
+        .map((k) => `${k} = ${o[k]} (was ${orig(k)})`)
+        .join('\n') || 'No changes') +
+      `\n${coarse ? 'Phone' : 'Laptop'}: lowest ${lowAll < 999 ? Math.round(lowAll) : '?'} fps in ${Math.floor(playT / 60000)} min, sharpness ${S.scale.toFixed(2)}`;
+  const out = $('#out');
+  out.value = t;
+  const show = () => {
+    out.style.display = 'block';
+    out.focus();
+    out.select();
+  };
+  if (navigator.clipboard?.writeText)
+    navigator.clipboard.writeText(t).then(() => (b.textContent = 'Copied'), show);
+  else show();
+  setTimeout(() => (b.textContent = 'Copy my settings'), 1800);
+}
+// the first page says where you are, and offers the ways out
+function gamePage() {
+  const r = M.run;
+  const twice = (warning, act) => (b) => {
+    if (b.dataset.sure) return act();
+    b.dataset.sure = 1;
+    b.textContent = warning;
+  };
+  pages.game.replaceChildren(
+    make(
+      'p',
+      r
+        ? `${DATA.room.name}. ${clock(M.run.time)} at the last save. ` +
+            (M.open
+              ? 'This room is saved.'
+              : 'If you leave now, this room starts again when you come back. Everything before it is saved.')
+        : 'Endless fight. Nothing here is saved.',
+      'hint',
+    ),
+    actions(
+      r
+        ? ['Restart mission', twice('Tap again to restart', () => beginMission(M.slot, M.save, true))]
+        : ['Restart from wave 1', beginEndless],
+      ['Save and go to title', toTitle],
+      wide,
+    ),
+    make('h3', 'Controls'),
+    ...[...document.querySelectorAll('#start dl')].map((d) => d.cloneNode(true)),
+  );
+  if (!r) pages.game.querySelectorAll('.acts button')[1].textContent = 'Go to title';
+}
+function tab(name) {
+  for (const [k, p] of Object.entries(pages)) p.hidden = k !== name;
+  for (const t of tabs) t.setAttribute('aria-pressed', t.dataset.t === name);
+  $('#list').scrollTop = 0;
+}
+for (const t of tabs) t.onclick = () => tab(t.dataset.t);
+function openPanel() {
+  const paused = S.state === 'pause';
+  $('#panel h2').textContent = paused ? 'Paused' : 'Settings';
+  $('#resume').textContent = paused ? 'Resume' : 'Done';
+  $('#exit').hidden = tabs[0].hidden = !paused;
+  if (paused) gamePage();
+  tab(paused ? 'game' : 'settings');
+  $('#panel').classList.add('on');
+}
+function closePanel() {
+  $('#panel').classList.remove('on');
+}
+$('#resume').onclick = () => (S.state === 'pause' ? resume() : closePanel());
+$('#toSettings').onclick = openPanel;
 
-export { applied };
+export { applied, openPanel, closePanel };

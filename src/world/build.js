@@ -57,13 +57,13 @@ function builder() {
     for (const i of g.index.array) ix.push(base + i);
     g.dispose();
   }
-  function mesh() {
+  function mesh(material = scenery) {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     g.setAttribute('color', new T.BufferAttribute(Uint16Array.from(col), 4, true));
     g.setIndex(ix);
-    return new T.Mesh(g, scenery);
+    return new T.Mesh(g, material);
   }
   return { add, box, mesh };
 }
@@ -75,6 +75,7 @@ function floor(w, d, tiles, paint) {
   s.height = Math.round((256 * d) / w);
   paint(s.getContext('2d'), s.width / w, s.height);
   const light = new T.CanvasTexture(s);
+  tiles = tiles.clone(); // each room repeats the same picture a different number of times
   tiles.wrapS = tiles.wrapT = T.RepeatWrapping;
   tiles.repeat.set(w / DATA.looks.vault.floorTile, d / DATA.looks.vault.floorTile);
   const m = new T.MeshLambertMaterial({ map: tiles });

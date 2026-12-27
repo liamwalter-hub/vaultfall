@@ -33,6 +33,7 @@ function resize() {
   cam.updateProjectionMatrix();
   pointScale.value = (h * S.scale) / (2 * Math.tan((cam.fov * Math.PI) / 360));
 }
+const matte = new T.MeshBasicMaterial({ vertexColors: true }); // plain bright colour, for lights
 const pointScale = { value: 400 };
 const inst = (g, m, n) => {
   const i = new T.InstancedMesh(g, m, n);
@@ -73,4 +74,4 @@ const done = (m, n, ...as) => {
   for (const a of as) a.needsUpdate = true;
 };
 
-export { root, canvas, coarse, R, scene, cam, glow, resize, pointScale, inst, V, put, done };
+export { matte, root, canvas, coarse, R, scene, cam, glow, resize, pointScale, inst, V, put, done };

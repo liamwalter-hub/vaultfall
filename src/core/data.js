@@ -8,13 +8,15 @@ const load = async (n) => {
 const parts = await Promise.all(
   ['hero', 'powers', 'enemies', 'missions', 'settings', 'looks', 'tuning'].map(load),
 );
-const { sliders: SLIDERS, toggles: TOGGLES } = parts.pop();
+// what the pause panel can change; each row is [heading], [label, switch] or [label, number, least, most, step, unit]
+const { settings: SETTINGS, tuning: TUNING } = parts.pop();
 const DATA = Object.assign({}, ...parts);
-const first = structuredClone(DATA); // the numbers as shipped, for "Reset settings"
+const first = structuredClone(DATA); // the numbers as shipped, for the reset buttons
+DATA.room = DATA.arena; // the room being played
 const get = (p) => p.split('.').reduce((o, k) => o[k], DATA);
 const set = (p, v) => {
   const k = p.split('.');
   const l = k.pop();
   k.reduce((o, q) => o[q], DATA)[l] = v;
 };
-export { DATA, SLIDERS, TOGGLES, first, get, set };
+export { DATA, SETTINGS, TUNING, first, get, set };

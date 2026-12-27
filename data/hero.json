@@ -15,5 +15,9 @@
     "time": 0.2,
     "invulnerable": 0.25,
     "cooldown": 2.5
+  },
+  "healing": {
+    "charges": 1,
+    "amount": 50
   }
 }

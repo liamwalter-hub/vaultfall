@@ -1,6 +1,6 @@
 // Enemy behaviour. At most waves.maxAttackers may attack at once; the rest circle.
-import { en, H, shots, N } from '../core/state.js';
-import { doors } from '../world/room.js';
+import { en, H, shots, N, W } from '../core/state.js';
+import { hatches } from '../world/room.js';
 import { hyp, rnd, C, DT, clamp, angLerp } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { puff, spark, number, ring, shake } from '../core/fx.js';
@@ -12,8 +12,10 @@ import { play } from '../core/audio.js';
 function spawn(k) {
   const e = en.find((e) => !e.on);
   if (!e) return false;
-  const ds = doors().filter((d) => hyp(d[0] - H.x, d[1] - H.z) > 6),
-    d = ds[(Math.random() * ds.length) | 0] || doors()[0],
+  const all = hatches(),
+    far = (d) => hyp(d[0] - H.x, d[1] - H.z),
+    ds = all.filter((d) => far(d) > 6),
+    d = ds[(Math.random() * ds.length) | 0] || all.reduce((a, b) => (far(b) > far(a) ? b : a)),
     D = DATA.enemies[k];
   Object.assign(e, {
     on: true,
@@ -125,7 +127,11 @@ function stepEnemy(e) {
     }
     if (e.k === 'shooter') {
       const d = m - D.keep;
-      if (Math.abs(d) > 1) {
+      if (W.of && m > 2.5 && !clearShot(e.x, e.z, H.x, H.z)) {
+        // in a mission, come out from behind cover, so the last robot in a room can't hide
+        wx = ux;
+        wz = uz;
+      } else if (Math.abs(d) > 1) {
         wx = ux * Math.sign(d);
         wz = uz * Math.sign(d);
       } else {

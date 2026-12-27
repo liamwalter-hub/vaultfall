@@ -8,6 +8,8 @@ import { cam, glow, put, done, R, scene } from './scene.js';
 import { hero, heroMat, rig, hands, crowd, robots, boltM, shotM, orbM } from '../entities/models.js';
 import { robotPose } from '../entities/robotpose.js';
 import { hud } from '../ui/hud.js';
+import { M } from '../world/mission.js';
+import { doorAt, gates } from '../world/room.js';
 
 function draw(al, dt) {
   const now = performance.now() / 1000,
@@ -21,10 +23,12 @@ function draw(al, dt) {
     f = 1 - Math.exp(-cc.follow * sim);
   S.leadX = lerp(S.leadX, I.mx * cc.lead, f * 0.5);
   S.leadZ = lerp(S.leadZ, I.mz * cc.lead, f * 0.5);
-  const lx = DATA.room.w / 2 - cc.edge,
-    lz = DATA.room.d / 2 - cc.edge;
-  S.camX = lerp(S.camX, clamp(hx + S.leadX, -lx, lx), f);
-  S.camZ = lerp(S.camZ, clamp(hz + S.leadZ, -lz, lz), f);
+  const lx = Math.max(0, DATA.room.w / 2 - cc.edge),
+    lz = Math.max(0, DATA.room.d / 2 - cc.edge),
+    go = S.snap ? 1 : f;
+  S.snap = false;
+  S.camX = lerp(S.camX, clamp(hx + S.leadX, -lx, lx), go);
+  S.camZ = lerp(S.camZ, clamp(hz + S.leadZ, -lz, lz), go);
   if (sim) S.trauma = Math.max(0, S.trauma - dt * 1.9);
   const sh = DATA.toggles.shake && S.state !== 'pause' ? S.trauma * S.trauma * 0.55 * DATA.feel.shake : 0;
   cam.position.set(
@@ -75,6 +79,7 @@ function draw(al, dt) {
     decal(3, hx, hz, 1.9, 1.9, 0, C.star, 0.5);
     decal(4, hx, hz, 0.95, 0.95, H.a + Math.PI, C.white, 0.95, 0, 0);
   }
+  if (M.run) guide(hx, hz, sim);
   /* enemies */
   let c0 = 0,
     c1 = 0,
@@ -257,6 +262,69 @@ function draw(al, dt) {
   fxEnd();
   hud(dt, pulled);
   R.render(scene, cam);
+}
+
+// Mission markers: glowing arrows to the way on, light at every open door, and the healing station.
+const tint = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const V = DATA.looks.vault,
+  ON = tint(V.onLight),
+  BACK = tint(V.backLight);
+function guide(hx, hz, dt) {
+  const room = DATA.room,
+    st = room.station,
+    beat = S.clock % 1;
+  gates(M.open, dt);
+  if (st) {
+    const live = st.kind === 'checkpoint' || !M.run.used.includes(M.run.room),
+      col = !live ? C.dim : st.kind === 'heal' ? C.heal : ON;
+    decal(1, st.x, st.z, 2, 2, 0, col, live ? 0.9 : 0.4);
+    if (live) {
+      decal(3, st.x, st.z, 3, 3, 0, col, 0.5 + Math.sin(S.clock * 3) * 0.12);
+      sphere(st.x, 1.25, st.z, 0.5 + Math.sin(S.clock * 3) * 0.05, col, 0.9);
+      if (st.kind === 'heal') decal(9, st.x, st.z + 2.6, 0.6, 0.6, 0, col, 0.95);
+    }
+  }
+  if (!M.open || H.dead) return;
+  for (const door of room.doors) {
+    const [x, z, ox, oz] = doorAt(room, door),
+      col = door.heal ? C.heal : door.on ? ON : BACK,
+      a = Math.atan2(ox, oz) + Math.PI;
+    decal(3, x - ox * 0.6, z - oz * 0.6, 2.6, 2.6, 0, col, door.on || door.heal ? 0.7 : 0.35);
+    if (door.heal) decal(9, x - ox * 1.5, z - oz * 1.5, 0.6, 0.6, 0, col, 0.95);
+    else if (door.on)
+      for (let i = 0; i < 3; i++) {
+        const k = 3.4 - i * 1.1;
+        decal(
+          8,
+          x - ox * k,
+          z - oz * k,
+          0.7,
+          0.7,
+          a,
+          col,
+          0.35 + 0.65 * Math.max(0, 1 - Math.abs(beat * 3 - i)),
+        );
+      }
+    if (!door.on) continue;
+    // while the way on is far off, arrows run ahead of the hero towards it
+    const dx = x - ox * 3 - hx,
+      dz = z - oz * 3 - hz,
+      m = Math.sqrt(dx * dx + dz * dz);
+    if (m > 5)
+      for (let i = 0; i < 3; i++) {
+        const k = 1.9 + i * 0.8;
+        decal(
+          8,
+          hx + (dx / m) * k,
+          hz + (dz / m) * k,
+          0.5,
+          0.5,
+          Math.atan2(dx, dz) + Math.PI,
+          col,
+          0.2 + 0.6 * Math.max(0, 1 - Math.abs(beat * 3 - i)),
+        );
+      }
+  }
 }
 
 export { draw };

@@ -24,6 +24,9 @@ const S = {
   acc: 0,
   scale: 1,
   maxScale: 1,
+  fade: 0,
+  snap: false, // the camera should jump, not glide
+  skip: false, // the next frame follows a pause we caused, so do not time it
 };
 const N = DATA.budget.enemyPool,
   KINDS = ['swarmer', 'shooter', 'bruiser'];
@@ -36,6 +39,7 @@ const H = {
   vz: 0,
   a: 0,
   hp: 100,
+  heals: 0,
   inv: 0,
   mercy: 0,
   dodge: 0,
@@ -108,6 +112,7 @@ const fx = Array.from({ length: 48 }, () => ({
   y: 0,
   a: 1,
 }));
-const W = { n: 0, left: 0, b: 0, s: 0, spawn: 0, gap: 0, kills: 0, flares: 0, time: 0 };
+// The current fight. "of" is how many waves the room holds; 0 means they never end.
+const W = { on: true, of: 0, n: 0, left: 0, b: 0, s: 0, spawn: 0, gap: 0, kills: 0, flares: 0, time: 0 };
 
 export { S, N, KINDS, H, cd, cdMax, en, bolts, shots, orbs, wells, flares, fx, W };
