@@ -1,0 +1,561 @@
+{
+  "jobs": {
+    "night-shift": {
+      "name": "The Night Shift",
+      "kind": "Purge",
+      "level": 3,
+      "start": "The robots up here have started keeping a rota. Something is giving them orders.",
+      "steps": [
+        { "rooms": ["landing"] },
+        { "mix": "early", "up": 0 },
+        { "mix": "early", "side": ["infirmary", "locker"], "up": 0 },
+        { "mix": "middle", "up": 2 },
+        { "rooms": ["station"] },
+        { "mix": "late", "up": 3 },
+        { "mix": "late", "up": 3 },
+        {
+          "rooms": ["yard", "bay"],
+          "mix": "leader",
+          "up": 3,
+          "checkpoint": true,
+          "elite": { "name": "Shift Leader", "tough": 2.4, "mods": 2 },
+          "story": ["\"The night shift is now in session. Please report to your supervisor.\""]
+        }
+      ],
+      "fights": ["mess", "shop", "pumps", "laundry", "row", "hall", "gallery"],
+      "ending": {
+        "title": "The night shift is over",
+        "text": "The machines stop where they stand. For a moment, this part of the Vault is quiet.",
+        "again": "The machines stop. Somewhere, a very patient one starts writing a new rota."
+      }
+    },
+    "visiting-hours": {
+      "name": "Visiting Hours",
+      "kind": "Rescue",
+      "level": 4,
+      "start": "Someone is knocking on a pipe, a long way off. Three knocks, then a rest.",
+      "steps": [
+        { "rooms": ["landing"] },
+        { "mix": "early", "captive": 0, "up": 0 },
+        { "mix": "early", "up": 0 },
+        { "mix": "middle", "side": ["solitary"], "up": 2 },
+        { "rooms": ["station"] },
+        { "mix": "late", "captive": 2, "up": 3 },
+        { "mix": "late", "up": 3 },
+        {
+          "rooms": ["bay"],
+          "mix": "stand",
+          "up": 3,
+          "checkpoint": true,
+          "refuge": true,
+          "elite": { "name": "Head Porter", "tough": 1.7, "mods": 2 },
+          "story": ["\"The evacuation bay is closed for evacuation.\""]
+        }
+      ],
+      "fights": ["gallery", "laundry", "row", "mess", "pumps", "yard", "hall", "shop"],
+      "ending": {
+        "title": "The bay doors open",
+        "text": "A hauler's lights swing across the bay. Juno called in a favour, and wants it noted that favours are expensive.",
+        "again": "The hauler comes back for another load. The pilot has stopped asking who you are."
+      }
+    },
+    "lost-property": {
+      "name": "Lost Property",
+      "kind": "Salvage",
+      "level": 5,
+      "start": "Every sign on this level says NO EXIT WITH GOODS. Somebody has underlined it.",
+      "steps": [
+        { "rooms": ["landing"] },
+        { "mix": "early", "up": 0 },
+        { "mix": "middle", "side": ["infirmary", "locker"], "up": 2 },
+        { "mix": "middle", "up": 2 },
+        { "rooms": ["station"] },
+        { "mix": "late", "up": 3 },
+        { "mix": "late", "up": 3 },
+        {
+          "rooms": ["store"],
+          "mix": "guard",
+          "up": 3,
+          "prize": true,
+          "elite": { "name": "Storekeeper", "tough": 1.6, "mods": 2 }
+        },
+        { "escape": 4 }
+      ],
+      "fights": ["shop", "pumps", "yard", "gallery", "hall", "laundry", "row", "mess"],
+      "ending": {
+        "title": "Out, with the goods",
+        "text": "The lift doors close on the noise. Behind them, a whole level of the Vault sits down.",
+        "again": "The lift doors close. The Vault will rebuild all of it by morning, out of spite."
+      }
+    }
+  },
+  "job": {
+    "escape": {
+      "hurry": "Get out",
+      "robots": { "every": 0.5, "most": 9, "total": 14, "mix": { "swarmer": 5, "shooter": 1 } },
+      "falls": {
+        "every": 0.62,
+        "least": 0.3,
+        "after": 25,
+        "near": 6.5,
+        "radius": 1.7,
+        "wind": 1.15,
+        "hit": 14,
+        "robots": 30,
+        "name": "Falling steel"
+      },
+      "shake": 0.18,
+      "story": ["\"This section is being tidied away. Thank you for your visit.\""],
+      "tip": "The whole level is coming down. Don't stop to fight. Follow the arrows, and stay out of the circles.",
+      "jam": 5,
+      "go": "Go"
+    },
+    "tips": {
+      "captive": "Somebody is locked in here. Clear the room, then open their cell.",
+      "cache": "There's a sealed locker in here. Clear the room, then open it.",
+      "prize": "That's what you came for. Clear the room, then take it. The Vault won't like it."
+    },
+    "labels": { "heal": "Use", "captive": "Free", "cache": "Open", "prize": "Take" },
+    "says": { "captive": "Freed", "cache": "Unlocked", "prize": "Got it" },
+    "gift": "refined",
+    "cache": "prototype",
+    "kinds": ["bruiser", "bruiser", "shield", "shooter"],
+    "never": [["phasing", "magnetic"]],
+    "spread": 9,
+    "sideWaves": 2,
+    "runs": 5.4
+  },
+  "people": [
+    {
+      "name": "Tam Orrick",
+      "look": "inmate",
+      "line": "\"Tam Orrick. I've been shouting since last night. I'd started doing different voices, for company.\"",
+      "others": [
+        "\"I'd say I owe you, but they'd only add it to my sentence.\"",
+        "\"Is it morning? They never tell you when it's morning.\"",
+        "\"That door's been shut nine years. It squeaks. Nobody warned me it squeaks.\""
+      ]
+    },
+    {
+      "name": "Osk Perrin",
+      "look": "cook",
+      "line": "\"Osk Perrin, kitchens. I only went back for the bread. The bread didn't make it.\"",
+      "others": [
+        "\"Four hundred breakfasts, and not one of them stayed to eat.\"",
+        "\"I hid in the cold store. I've had time to think about my choices.\"",
+        "\"Take this. It was in the soup, and I'd rather not know why.\""
+      ]
+    },
+    {
+      "name": "Bex Hollin",
+      "look": "warden",
+      "line": "\"Warden Hollin. Bex. You're an inmate, aren't you? No, don't tell me. I'd have to write it down.\"",
+      "others": [
+        "\"I held the door for eleven people. Then there was nobody to hold it for me.\"",
+        "\"I'm meant to arrest you. Can we both say I tried?\"",
+        "\"I locked myself in. It seemed clever at the time.\""
+      ]
+    }
+  ],
+  "pieces": {
+    "row": {
+      "like": "row",
+      "openings": [
+        ["near", -13],
+        ["far", 13],
+        ["left", 0],
+        ["right", 0]
+      ],
+      "spot": [0, 5.3]
+    },
+    "hall": {
+      "like": "hall",
+      "openings": [
+        ["near", -11],
+        ["far", 5],
+        ["left", -7],
+        ["right", 0]
+      ],
+      "spot": [12.5, 9.8]
+    },
+    "station": {
+      "like": "station",
+      "openings": [
+        ["near", 0],
+        ["far", 0],
+        ["left", 3],
+        ["right", 2.6]
+      ]
+    },
+    "infirmary": { "like": "infirmary", "openings": [["left", 0]], "find": "heal" },
+    "landing": {
+      "name": "Lift Landing",
+      "mood": "landing",
+      "hello": "Follow the lights",
+      "w": 13,
+      "d": 11,
+      "pillars": [],
+      "pillarR": 1.1,
+      "hatches": [],
+      "openings": [["far", 0]],
+      "props": [
+        ["crate", -5.6, -4.5, 15, 1.3, 0.6],
+        ["crate", -4.4, -4.7, 50, 1.2, 0.6],
+        ["computer", 3.6, -4.8, 0, 1.2, 0.6],
+        ["crateLong", 5.6, 2.4, 90, 1.2, 0.7]
+      ]
+    },
+    "mess": {
+      "name": "Mess Hall",
+      "mood": "mess",
+      "story": ["Four hundred trays, all set out. Not one of them was finished."],
+      "w": 28,
+      "d": 17,
+      "pillars": [
+        [-6, -2],
+        [1, 3],
+        [7, -1.5]
+      ],
+      "pillarR": 1.1,
+      "pillarLook": "stack",
+      "hatches": [
+        ["far", -8],
+        ["far", 1],
+        ["right", 4]
+      ],
+      "openings": [
+        ["near", -9],
+        ["far", 9],
+        ["left", 3],
+        ["right", -3]
+      ],
+      "spot": [8, 7.3],
+      "props": [
+        ["crateLong", -3.4, -7.6, 0, 1.3, 0.8],
+        ["computer", 5, -7.8, 0, 1.2, 0.6],
+        ["chest", -13, -6.6, 90, 1.2, 0.8]
+      ]
+    },
+    "shop": {
+      "name": "Machine Shop",
+      "mood": "shop",
+      "story": ["The robots mend each other here. A half-built one watches you go by."],
+      "w": 26,
+      "d": 18,
+      "pillars": [
+        [-5, -3],
+        [5, -3],
+        [0, 4]
+      ],
+      "pillarR": 1.15,
+      "pillarLook": "press",
+      "hatches": [
+        ["far", 3],
+        ["far", 9],
+        ["left", -5.5]
+      ],
+      "openings": [
+        ["near", 8],
+        ["far", -8],
+        ["left", 1.5],
+        ["right", 1.5]
+      ],
+      "spot": [-8.5, 7.8],
+      "props": [
+        ["computer", -3.2, -8.3, 0, 1.2, 0.6],
+        ["crate", 12.2, -5.4, 20, 1.3, 0.6],
+        ["crateLong", 12, -3.6, 90, 1.2, 0.7]
+      ]
+    },
+    "yard": {
+      "name": "Exercise Yard",
+      "mood": "yard",
+      "story": ["An hour a day, they were allowed to walk in a circle here. You can see where."],
+      "w": 32,
+      "d": 21,
+      "pillars": [
+        [-7, 0],
+        [7, 0]
+      ],
+      "pillarR": 1.1,
+      "pillarLook": "stack",
+      "hatches": [
+        ["far", -11],
+        ["far", 11],
+        ["left", -5],
+        ["right", -5]
+      ],
+      "openings": [
+        ["near", 0],
+        ["far", 0],
+        ["left", 4],
+        ["right", 4]
+      ],
+      "spot": [9, 9.3],
+      "props": [
+        ["crateLong", -6, -9.6, 0, 1.3, 0.8],
+        ["crate", 6, -9.7, 30, 1.3, 0.6]
+      ]
+    },
+    "pumps": {
+      "name": "Pump Room",
+      "mood": "pumps",
+      "story": ["The pipes are warm, and there's a beat in them. Pumps, probably."],
+      "w": 23,
+      "d": 20,
+      "pillars": [
+        [-4, -4],
+        [4.5, -2.5],
+        [-1.5, 4]
+      ],
+      "pillarR": 1.25,
+      "pillarLook": "boiler",
+      "hatches": [
+        ["far", -5],
+        ["left", 5],
+        ["right", -4]
+      ],
+      "openings": [
+        ["near", -6.5],
+        ["far", 6],
+        ["left", -3],
+        ["right", 4]
+      ],
+      "spot": [4, 8.8],
+      "props": [
+        ["computer", 0.6, -9.3, 0, 1.2, 0.6],
+        ["crate", -10.8, -8.4, 10, 1.3, 0.6]
+      ]
+    },
+    "laundry": {
+      "name": "Laundry",
+      "mood": "laundry",
+      "story": ["Rows of grey uniforms, still turning. Every one has the same number of pockets: none."],
+      "w": 25,
+      "d": 15,
+      "pillars": [
+        [-4.5, 1],
+        [4.5, -1]
+      ],
+      "pillarR": 1.15,
+      "pillarLook": "boiler",
+      "hatches": [
+        ["far", 0],
+        ["far", 8],
+        ["right", 4.5]
+      ],
+      "openings": [
+        ["near", 8],
+        ["far", -8],
+        ["left", 1.5],
+        ["right", -2.5]
+      ],
+      "spot": [-8, 6.3],
+      "props": [
+        ["capsule", -4.6, -6.7, 0, 1.2, 0.6],
+        ["capsule", -3.3, -6.7, 0, 1.2, 0.6],
+        ["capsule", 4, -6.7, 0, 1.2, 0.6]
+      ]
+    },
+    "gallery": {
+      "name": "Visiting Hall",
+      "mood": "gallery",
+      "story": ["Chairs on both sides of the glass. Someone has scratched a face into it, smiling."],
+      "w": 34,
+      "d": 13.5,
+      "pillars": [
+        [-9, 0],
+        [0, 0.6],
+        [9, 0]
+      ],
+      "pillarR": 1.1,
+      "pillarLook": "booth",
+      "hatches": [
+        ["far", -8],
+        ["far", -1.5],
+        ["far", 5]
+      ],
+      "openings": [
+        ["near", -13],
+        ["far", 13],
+        ["left", 0],
+        ["right", 0]
+      ],
+      "spot": [5, 5.55],
+      "props": [
+        ["computer", 9, -6.1, 0, 1.2, 0.6],
+        ["crate", -16, -5, 20, 1.3, 0.6]
+      ]
+    },
+    "bay": {
+      "name": "Evacuation Bay",
+      "mood": "bay",
+      "story": [],
+      "camera": 1.12,
+      "w": 31,
+      "d": 21,
+      "pillars": [
+        [-7, 3],
+        [7.5, -1.5],
+        [-3, -4.5]
+      ],
+      "pillarR": 1.1,
+      "pillarLook": "stack",
+      "hatches": [
+        ["far", 1],
+        ["far", 7],
+        ["left", -5],
+        ["right", 6]
+      ],
+      "openings": [
+        ["near", 9],
+        ["far", -9],
+        ["left", 4],
+        ["right", -3]
+      ],
+      "spot": [12.6, -8.2],
+      "props": [
+        ["crateLong", -4.4, -9.6, 0, 1.3, 0.8],
+        ["crate", -14.6, 9, 40, 1.3, 0.6]
+      ]
+    },
+    "locker": {
+      "name": "Evidence Locker",
+      "mood": "locker",
+      "story": ["Shelves of small boxes, each with a name on it. The big one hasn't."],
+      "find": "cache",
+      "w": 17,
+      "d": 14,
+      "pillars": [],
+      "pillarR": 1.1,
+      "hatches": [
+        ["far", -3],
+        ["right", 3]
+      ],
+      "openings": [["left", 0]],
+      "station": { "kind": "cache", "x": 4, "z": -3.2, "size": 0.9 },
+      "props": [
+        ["crate", 6.6, -6, 10, 1.3, 0.6],
+        ["crate", 7.5, -1.3, 40, 1.2, 0.6],
+        ["crateLong", 1, -6.1, 0, 1.2, 0.7]
+      ]
+    },
+    "solitary": {
+      "name": "Solitary",
+      "mood": "solitary",
+      "story": ["One cell, and no window in it. Someone has kept count on the wall."],
+      "find": "captive",
+      "captive": 1,
+      "w": 17,
+      "d": 14,
+      "pillars": [],
+      "pillarR": 1.1,
+      "hatches": [
+        ["far", -3],
+        ["right", 3]
+      ],
+      "openings": [["left", 0]],
+      "spot": [4, -3.2],
+      "props": [["crate", 7.3, -5.9, 30, 1.3, 0.6]]
+    },
+    "store": {
+      "name": "Property Store",
+      "mood": "store",
+      "story": ["Everything they ever took from anyone. It goes back further than the lights do."],
+      "w": 27,
+      "d": 18,
+      "pillars": [
+        [-7, 0],
+        [7, 0]
+      ],
+      "pillarR": 1.1,
+      "pillarLook": "stack",
+      "hatches": [
+        ["far", -8],
+        ["far", 8],
+        ["left", 0],
+        ["right", 0]
+      ],
+      "openings": [["near", 0]],
+      "station": { "kind": "prize", "x": 0, "z": -4, "size": 1 },
+      "props": [
+        ["crateLong", -3.4, -8.2, 0, 1.3, 0.8],
+        ["crateLong", 3.4, -8.2, 0, 1.3, 0.8],
+        ["chest", 12.4, -7.6, 0, 1.3, 0.8],
+        ["crate", -12.4, -7.6, 20, 1.4, 0.7]
+      ]
+    }
+  },
+  "mixes": {
+    "early": [
+      [
+        { "swarmer": 9, "shooter": 2 },
+        { "swarmer": 11, "shooter": 2, "shield": 1 },
+        { "swarmer": 11, "shooter": 3, "bruiser": 1 }
+      ],
+      [{ "swarmer": 12 }, { "swarmer": 10, "shield": 2 }, { "swarmer": 10, "shooter": 3, "shield": 2 }],
+      [
+        { "swarmer": 8, "shooter": 4 },
+        { "swarmer": 12, "bruiser": 1 },
+        { "swarmer": 10, "shooter": 2, "bruiser": 1 }
+      ]
+    ],
+    "middle": [
+      [
+        { "swarmer": 10, "shooter": 4, "then": { "swarmer": 7 } },
+        { "swarmer": 10, "shield": 3, "support": 1, "then": { "swarmer": 7, "shooter": 2 } },
+        { "swarmer": 10, "bruiser": 2, "then": { "swarmer": 7, "shield": 1 } }
+      ],
+      [
+        { "swarmer": 11, "shield": 2, "then": { "swarmer": 7, "shooter": 2 } },
+        { "swarmer": 10, "shooter": 3, "support": 1, "then": { "swarmer": 6, "bruiser": 1 } },
+        { "swarmer": 11, "shooter": 3, "shield": 2, "then": { "swarmer": 7, "shooter": 2 } }
+      ],
+      [
+        { "swarmer": 14, "then": { "swarmer": 8, "shooter": 2 } },
+        { "swarmer": 8, "bruiser": 2, "support": 1, "then": { "swarmer": 7, "shooter": 2 } },
+        { "swarmer": 10, "shooter": 4, "shield": 2, "then": { "swarmer": 7 } }
+      ]
+    ],
+    "late": [
+      [
+        { "swarmer": 10, "shooter": 4, "then": { "swarmer": 7, "shooter": 2, "shield": 1 } },
+        { "swarmer": 10, "shield": 4, "support": 1, "then": { "swarmer": 8, "shooter": 3 } },
+        { "swarmer": 10, "shooter": 3, "bruiser": 2, "then": { "swarmer": 7, "shooter": 2, "bruiser": 1 } }
+      ],
+      [
+        { "swarmer": 12, "bruiser": 1, "then": { "swarmer": 8, "shield": 2 } },
+        { "swarmer": 8, "shooter": 5, "shield": 2, "support": 1, "then": { "swarmer": 8, "bruiser": 2 } },
+        { "swarmer": 10, "shield": 3, "shooter": 3, "then": { "swarmer": 8, "support": 1, "shooter": 2 } }
+      ],
+      [
+        { "swarmer": 14, "support": 1, "then": { "swarmer": 8, "shooter": 3 } },
+        { "swarmer": 8, "bruiser": 3, "then": { "swarmer": 8, "shooter": 2, "shield": 1 } },
+        { "swarmer": 10, "shooter": 4, "shield": 2, "support": 1, "then": { "swarmer": 7, "bruiser": 1 } }
+      ]
+    ],
+    "leader": [
+      [
+        { "swarmer": 12, "shooter": 4, "then": { "swarmer": 7, "bruiser": 1 } },
+        { "elite": 1, "escort": 3, "swarmer": 7, "then": { "swarmer": 8, "shooter": 3 } }
+      ],
+      [
+        { "swarmer": 10, "shield": 3, "support": 1, "then": { "swarmer": 8, "shooter": 2 } },
+        { "elite": 1, "escort": 3, "swarmer": 7, "then": { "swarmer": 8, "shooter": 3 } }
+      ]
+    ],
+    "stand": [
+      [
+        { "swarmer": 14, "then": { "swarmer": 8, "shooter": 3 } },
+        { "swarmer": 10, "shield": 3, "bruiser": 1, "then": { "swarmer": 8, "shooter": 3 } },
+        { "elite": 1, "escort": 3, "swarmer": 8, "then": { "swarmer": 10 } }
+      ]
+    ],
+    "guard": [
+      [
+        { "swarmer": 12, "shield": 2, "then": { "swarmer": 7, "shooter": 3 } },
+        { "elite": 1, "escort": 3, "swarmer": 7, "then": { "swarmer": 7, "shooter": 2 } }
+      ]
+    ]
+  }
+}

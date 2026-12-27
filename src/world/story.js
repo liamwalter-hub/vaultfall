@@ -12,6 +12,9 @@ const perk = (id) => (M.save?.ship.upgrades.includes(id) ? DATA.ship.upgrades[id
 /* Every part of a condition must hold:
    after    these conversations have been had
    since    you have been away and back since that conversation
+   done     this mission has been finished at least once
+   undone   this mission has never been finished
+   last     this is the mission you have just come back from
    flag     these flags have these values, and "not" that they don't
    scrap    you have at least this much
    fitted   this ship upgrade is in place */
@@ -22,6 +25,9 @@ function fits(c) {
   return (
     list(c.after).every(seen) &&
     list(c.since).every((id) => seen(id) && f.trips > seen(id)) &&
+    list(c.done).every((id) => M.save.story.missionsDone.includes(id)) &&
+    !M.save.story.missionsDone.includes(c.undone) &&
+    (!c.last || f.last === c.last) &&
     Object.entries(c.flag || {}).every(same) &&
     !Object.entries(c.not || {}).some(same) &&
     M.save.scrap >= (c.scrap || 0) &&

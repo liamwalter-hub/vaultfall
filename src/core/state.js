@@ -108,6 +108,7 @@ const en = Array.from({ length: N }, (_, i) => ({
   wardT: 0,
   open: 0, // time left with a Shieldbearer's shield knocked aside, or with a boss stunned
   mods: null, // an elite's modifiers
+  trick: 0, // until a Phasing or Magnetic elite does it again
   safe: false, // nothing can hurt it for now
   floor: 0, // a boss's health stops here until its next phase begins
   side: 1,
@@ -172,6 +173,7 @@ const W = {
   left: 0,
   mix: {},
   then: null, // a second pack, still to come in this wave
+  chase: null, // while escaping: robots and falling steel that never wait for a wave
   spawn: 0,
   gap: 0,
   kills: 0,

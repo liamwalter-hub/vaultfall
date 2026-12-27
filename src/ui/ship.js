@@ -2,6 +2,7 @@
 import { $ } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { M } from '../world/mission.js';
+import { levels, plan } from '../world/plan.js';
 import { beginMission, clock, resume, toTitle } from '../core/flow.js';
 import { crew, canPay, repair } from '../world/ship.js';
 import { nextScene, perk } from '../world/story.js';
@@ -38,31 +39,54 @@ function entry(name, text, note, act) {
 function missionsPage(wide) {
   const parts = [make('h3', 'Missions')],
     waiting = M.save.mission, // a run you left at its checkpoint
-    levels = Object.values(DATA.mission.rooms).flatMap((r) => r.level || []),
-    start = (fresh) => () => beginMission(M.slot, M.save, fresh);
-  for (const [id, m] of Object.entries(D.missions)) {
+    { missionsDone } = M.save.story,
+    start = (fresh, id) => () => beginMission(M.slot, M.save, fresh, id);
+  let next = ''; // only the nearest locked one is shown
+  // what is waiting comes first, then what is new, then the rest
+  const place = ([id, m]) =>
+    waiting?.id === id
+      ? 0
+      : missionsDone.includes(id)
+        ? 2
+        : !m.needs || missionsDone.includes(m.needs)
+          ? 1
+          : 3;
+  for (const [id, m] of Object.entries(D.missions).sort((a, b) => place(a) - place(b))) {
+    if (m.needs && !missionsDone.includes(m.needs)) {
+      if (!next) parts.push(entry(m.name, `Opens after ${D.missions[m.needs].name}.`, '', buttons()));
+      next ||= id;
+      continue;
+    }
     const here = waiting?.id === id,
-      done = M.save.story.missionsDone.includes(id),
+      done = missionsDone.includes(id),
+      kind = DATA.jobs[id]?.kind,
       acts = buttons(
         ...(here
-          ? [button('Carry on', start(false)), button('Start again', start(true))]
-          : [button('Go', start(true))]),
+          ? [button('Carry on', start(false)), button('Start again', start(true, id))]
+          : [button('Go', start(true, id))]),
       );
     acts.firstChild.className = 'main';
     parts.push(
       entry(
-        m.name,
-        words(m.says, { low: Math.min(...levels), high: Math.max(...levels) }),
+        kind ? `${m.name} (${kind})` : m.name,
+        words(m.says + ' Robots of level {low} to {high}.', levels(id, M.save.hero.level)),
         here
-          ? `Waiting for you at the ${DATA.mission.rooms[waiting.room].name}, ${clock(waiting.time)} in.`
+          ? `Waiting for you at the ${plan(waiting).rooms[waiting.room].name}, ${clock(waiting.time)} in.`
           : done
-            ? 'Cleared'
-            : '',
+            ? kind
+              ? 'Cleared. The rooms change every time.'
+              : 'Cleared'
+            : 'New',
         acts,
       ),
     );
   }
-  parts.push(make('p', 'Juno is still working out where to go after this.', 'hint'), make('h3', 'Crew'));
+  if (waiting) {
+    const { name } = D.missions[waiting.id];
+    parts.splice(1, 0, make('p', `Setting off on anything else gives up your place in ${name}.`, 'hint'));
+  }
+  if (!next) parts.push(make('p', 'Juno is still working out where to go after this.', 'hint'));
+  parts.push(make('h3', 'Crew'));
   for (const c of Object.values(crew)) {
     const talk = button('Talk', () => {
       resume();

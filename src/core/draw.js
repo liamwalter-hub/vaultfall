@@ -3,6 +3,7 @@ import { lerp, clamp, C } from './util.js';
 import {
   H,
   S,
+  W,
   en,
   cd,
   wells,
@@ -22,6 +23,7 @@ import {
   glyph,
   cell,
   sphere,
+  spark,
   flames,
   beam,
   stepParticles,
@@ -47,7 +49,7 @@ import {
 } from '../entities/models.js';
 import { robotPose } from '../entities/robotpose.js';
 import { drawBoss, hideBoss } from '../entities/bossmodel.js';
-import { escorts } from '../entities/enemies.js';
+import { escorts, fanOf } from '../entities/enemies.js';
 import { hud } from '../ui/hud.js';
 import { guarded } from '../combat/damage.js';
 import { cometAt, halo } from '../combat/starfire.js';
@@ -55,6 +57,7 @@ import { G, rarity } from './gear.js';
 import { M } from '../world/mission.js';
 import { doorAt, gates, stir } from '../world/room.js';
 import { drawShip } from '../world/ship.js';
+import { drawPeople } from '../world/people.js';
 
 function draw(al, dt) {
   const now = performance.now() / 1000,
@@ -141,6 +144,7 @@ function draw(al, dt) {
   }
   if (M.run) guide(hx, hz, sim);
   if (S.aboard) drawShip(hx, hz, sim);
+  else drawPeople(hx, hz, still);
   /* enemies */
   const count = { swarmer: 0, shooter: 0, bruiser: 0 };
   if (!S.lead?.D.boss) hideBoss();
@@ -179,14 +183,14 @@ function draw(al, dt) {
       g = 1 + w * 0.5;
       b = 1 - w * 0.4;
       if (e.k === 'bruiser') decal(2, e.mx, e.mz, e.D.slamRadius, e.D.slamRadius, 0, C.danger, 0.95, w, 0.3);
-      if (e.k === 'shooter')
+      for (const turn of e.k === 'shooter' ? fanOf(e.D) : [])
         decal(
           7,
-          x + Math.sin(e.a) * 4.5,
-          z + Math.cos(e.a) * 4.5,
+          x + Math.sin(e.a + turn) * 4.5,
+          z + Math.cos(e.a + turn) * 4.5,
           0.13,
           4,
-          e.a + Math.PI,
+          e.a + turn + Math.PI,
           C.danger,
           0.35 + w * 0.65,
           0,
@@ -490,6 +494,20 @@ function elite(e, x, z, now) {
   decal(4, x, z, r * 1.6, r * 1.6, -now * 2, col, 0.7);
   if (e.mods.includes('volatile'))
     sphere(x, e.D.height * 0.5, z, r * (0.75 + Math.sin(now * 7) * 0.12), C.ember, 0.8);
+  if (e.mods.includes('frenzied') && Math.random() < 0.4)
+    spark(x, e.D.height * 0.7, z, Math.random() * 4 - 2, 3, Math.random() * 4 - 2, C.danger, 0.4, 0.35);
+  if (e.mods.includes('phasing')) decal(3, x, z, r * 3, r * 3, 0, C.star, 0.5 + 0.3 * Math.sin(now * 9));
+  if (e.mods.includes('splitting'))
+    for (const k of [-1, 1])
+      sphere(
+        x + Math.cos(now * 2) * r * k,
+        e.D.height * 0.5,
+        z + Math.sin(now * 2) * r * k,
+        0.3,
+        C.ember,
+        0.9,
+      );
+  if (e.mods.includes('magnetic')) decal(1, x, z, r * 2.6, r * 2.6, 0, C.ward, 0.8);
   if (!e.safe) return;
   sphere(x, e.D.height * 0.45, z, e.D.height * 0.62, C.ward, 1);
   for (const o of en) {
@@ -511,6 +529,7 @@ function guide(hx, hz, dt) {
     st = room.station,
     beat = S.clock % 1;
   gates(M.open, dt);
+  let point = null; // where the arrows in front of the hero lead
   if (st) {
     const live = st.kind === 'checkpoint' || !M.run.used.includes(M.run.room),
       col = !live ? C.dim : st.kind === 'heal' ? C.heal : ON;
@@ -519,15 +538,24 @@ function guide(hx, hz, dt) {
       decal(3, st.x, st.z, 3, 3, 0, col, 0.5 + Math.sin(S.clock * 3) * 0.12);
       sphere(st.x, 1.25, st.z, 0.5 + Math.sin(S.clock * 3) * 0.05, col, 0.9);
       if (st.kind === 'heal') decal(9, st.x, st.z + 2.6, 0.6, 0.6, 0, col, 0.95);
+      // whoever or whatever is held here comes before the way out
+      else if (st.kind !== 'checkpoint' && !W.on) point = [st.x, st.z];
     }
   }
-  if (!M.open || H.dead) return;
+  if (H.dead) return;
+  if (point) lead(...point, hx, hz, beat);
+  if (!M.open) return;
   for (const door of room.doors) {
     const [x, z, ox, oz] = doorAt(room, door),
-      col = door.heal ? C.heal : door.on ? ON : BACK,
+      heal = door.heal || door.find === 'heal',
+      col = heal ? C.heal : door.on || door.find ? ON : BACK,
       a = Math.atan2(ox, oz) + Math.PI;
-    decal(3, x - ox * 0.6, z - oz * 0.6, 2.6, 2.6, 0, col, door.on || door.heal ? 0.7 : 0.35);
-    if (door.heal) decal(9, x - ox * 1.5, z - oz * 1.5, 0.6, 0.6, 0, col, 0.95);
+    decal(3, x - ox * 0.6, z - oz * 0.6, 2.6, 2.6, 0, col, door.on || heal || door.find ? 0.7 : 0.35);
+    if (heal) decal(9, x - ox * 1.5, z - oz * 1.5, 0.6, 0.6, 0, col, 0.95);
+    // rings, like the ones round gear, for a side room with something to find
+    else if (door.find)
+      for (const r of [0.45, 0.8])
+        decal(1, x - ox * 1.5, z - oz * 1.5, r, r, 0, col, 0.7 + 0.3 * Math.sin(S.clock * 4));
     else if (door.on)
       for (let i = 0; i < 3; i++) {
         const k = 3.4 - i * 1.1;
@@ -542,25 +570,27 @@ function guide(hx, hz, dt) {
           0.35 + 0.65 * Math.max(0, 1 - Math.abs(beat * 3 - i)),
         );
       }
-    if (!door.on) continue;
-    // while the way on is far off, arrows run ahead of the hero towards it
-    const dx = x - ox * 3 - hx,
-      dz = z - oz * 3 - hz,
-      m = Math.sqrt(dx * dx + dz * dz);
-    if (m > 5)
-      for (let i = 0; i < 3; i++) {
-        const k = 1.9 + i * 0.8;
-        decal(
-          8,
-          hx + (dx / m) * k,
-          hz + (dz / m) * k,
-          0.5,
-          0.5,
-          Math.atan2(dx, dz) + Math.PI,
-          col,
-          0.2 + 0.6 * Math.max(0, 1 - Math.abs(beat * 3 - i)),
-        );
-      }
+    if (door.on && !point) lead(x - ox * 3, z - oz * 3, hx, hz, beat);
+  }
+}
+// while the next thing to do is far off, arrows run ahead of the hero towards it
+function lead(x, z, hx, hz, beat) {
+  const dx = x - hx,
+    dz = z - hz,
+    m = Math.sqrt(dx * dx + dz * dz);
+  if (m <= 5) return;
+  for (let i = 0; i < 3; i++) {
+    const k = 1.9 + i * 0.8;
+    decal(
+      8,
+      hx + (dx / m) * k,
+      hz + (dz / m) * k,
+      0.5,
+      0.5,
+      Math.atan2(dx, dz) + Math.PI,
+      ON,
+      0.2 + 0.6 * Math.max(0, 1 - Math.abs(beat * 3 - i)),
+    );
   }
 }
 

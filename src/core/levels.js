@@ -10,7 +10,7 @@ const scale = (level) => DATA.levels.growth ** (level - 1);
 const healthAt = (level, body = 1) => Math.round(DATA.hero.health * scale(level) * body);
 const healthIn = (level, worn) => healthAt(level, total(worn).body); // with a set of gear on
 const most = () => healthAt(H.level, G.body); // the hero's full health
-const need = (level) => Math.round(DATA.levels.first * level ** DATA.levels.curve); // experience to the next level
+const need = (level) => DATA.levels.needs[level - 1]; // experience to the next level
 
 const has = (id, level = H.level) => H.free || DATA[id].unlock <= level;
 // Three places, each holding the name of a power or ''. Anything unknown, locked or repeated is left out.

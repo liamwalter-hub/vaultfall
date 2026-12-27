@@ -2,15 +2,47 @@
   "dialogue": {
     "arrive": {
       "done": [
-        "Juno: \"Look who's alive. Come on, turn out your pockets. Let's see what we've won.\"",
-        "Brannoch: \"The Vault is already rebuilding that machine. It's very proud of it.\""
+        {
+          "if": { "last": "cell-zero" },
+          "text": "Juno: \"Look who's alive. Come on, turn out your pockets. Let's see what we've won.\""
+        },
+        {
+          "if": { "last": "cell-zero" },
+          "text": "Brannoch: \"The Vault is already rebuilding that machine. It's very proud of it.\""
+        },
+        {
+          "if": { "last": "night-shift" },
+          "text": "Brannoch: \"The hammering has stopped. I'd grown used to it. Welcome back.\""
+        },
+        {
+          "if": { "last": "night-shift" },
+          "text": "Juno: \"That's their boss dealt with. If anyone's hiring, I was the brains.\""
+        },
+        {
+          "if": { "last": "visiting-hours" },
+          "text": "Juno: \"Full hauler, away clean. I've been waving them off. It's exhausting, being this generous.\""
+        },
+        {
+          "if": { "last": "visiting-hours" },
+          "text": "Brannoch: \"They're away. I counted them out, and then I counted them again.\""
+        },
+        {
+          "if": { "last": "lost-property" },
+          "text": "Juno: \"I heard that from here! What did you do, take the shelves as well?\""
+        },
+        {
+          "if": { "last": "lost-property" },
+          "text": "Brannoch: \"You have some ceiling on your shoulder. Hold still.\""
+        }
       ],
       "defeat": [
-        "Juno: \"Found you on the floor of the lift. I went through your pockets. For safety, obviously.\"",
-        "Brannoch: \"You're breathing. Everything else can be repaired.\"",
-        "Juno: \"I've had worse landings. Ask anyone. Actually, don't ask anyone.\""
+        {
+          "text": "Juno: \"Found you on the floor of the lift. I went through your pockets. For safety, obviously.\""
+        },
+        { "text": "Brannoch: \"You're breathing. Everything else can be repaired.\"" },
+        { "text": "Juno: \"I've had worse landings. Ask anyone. Actually, don't ask anyone.\"" }
       ],
-      "retreat": ["Juno: \"Legging it while your legs still work. Finally, a professional.\""]
+      "retreat": [{ "text": "Juno: \"Legging it while your legs still work. Finally, a professional.\"" }]
     },
     "scenes": {
       "juno-intro": {
@@ -120,6 +152,27 @@
           ]
         ]
       },
+      "night-before": {
+        "with": "brannoch",
+        "if": { "after": ["juno-intro", "brannoch-meet"], "undone": "night-shift" },
+        "steps": [
+          [
+            "brannoch",
+            "Put your ear to that wall. Hear it? Four knocks, a rest, four knocks. Machines don't rest."
+          ],
+          [
+            "brannoch",
+            "They're working shifts. One of them has started giving the others orders, two levels under this dock."
+          ],
+          ["juno", "So we've got noisy neighbours. I've lived over a drum shop. You get used to it."],
+          ["brannoch", "They're cutting through the floor, Juno."],
+          ["juno", "Right. Kill it. Kill it now."],
+          [
+            "brannoch",
+            "The leader is marked in gold. Break it, and the rest will forget what they were doing. I've put it on the helm."
+          ]
+        ]
+      },
       "lifeboat": {
         "with": "juno",
         "if": { "after": ["juno-intro", "brannoch-meet"], "scrap": 10 },
@@ -177,9 +230,7 @@
         "if": { "since": "lifeboat" },
         "steps": [
           {
-            "if": {
-              "flag": { "lifeboat": "helped" }
-            },
+            "if": { "flag": { "lifeboat": "helped" } },
             "then": [
               [
                 "juno",
@@ -192,9 +243,7 @@
             ]
           },
           {
-            "if": {
-              "flag": { "lifeboat": "half" }
-            },
+            "if": { "flag": { "lifeboat": "half" } },
             "then": [
               [
                 "juno",
@@ -204,12 +253,206 @@
             ]
           },
           {
-            "if": {
-              "flag": { "lifeboat": "refused" }
-            },
+            "if": { "flag": { "lifeboat": "refused" } },
             "then": [
               ["juno", "That lifeboat's gone quiet. Cheap radios, those. It'll be the radio."],
               ["juno", "I've left the channel open. Costs nothing. Don't go reading anything into it."]
+            ]
+          }
+        ]
+      },
+      "night-after": {
+        "with": "brannoch",
+        "if": { "done": "night-shift" },
+        "steps": [
+          ["brannoch", "It's quiet. I slept for three hours. I'm told I snored."],
+          ["juno", "He was like a door being dragged down a street."],
+          [
+            "brannoch",
+            "That leader you broke had written out a rota. Neat columns. It had given the small ones a tea break."
+          ],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "Did they know what a tea break was?",
+                "set": { "rota": "kind" },
+                "then": [
+                  ["brannoch", "I don't believe so. It gave them one regardless. I'd have worked for worse."]
+                ]
+              },
+              {
+                "tone": "Wry",
+                "text": "That's more than I'm getting.",
+                "set": { "rota": "wry" },
+                "then": [["brannoch", "That's fair. I'll put you down for four o'clock."]]
+              },
+              {
+                "tone": "Blunt",
+                "text": "It was trying to kill us.",
+                "set": { "rota": "blunt" },
+                "then": [["brannoch", "It was. It can be both. Most of my old supervisors were."]]
+              }
+            ]
+          }
+        ]
+      },
+      "visiting-before": {
+        "with": "juno",
+        "if": { "done": "night-shift", "after": ["juno-intro"], "undone": "visiting-hours" },
+        "steps": [
+          ["juno", "I've been listening in on the Vault's radio. For fun. Not for anything I could sell."],
+          [
+            "juno",
+            "There's people on it. Still locked in, banging on the pipes. One of them's doing voices."
+          ],
+          [
+            "juno",
+            "Now, I know a pilot with a big hauler and no manners. Owes me a favour. Well, thinks they do."
+          ],
+          [
+            "juno",
+            "You pop the cells and get everyone to the evacuation bay. Hold it till the hauler's down. Easy money."
+          ],
+          ["brannoch", "There's no money in it, Juno."],
+          ["juno", "It's a figure of speech. Go on, before I think about it."]
+        ]
+      },
+      "fares": {
+        "with": "juno",
+        "if": { "done": "visiting-hours" },
+        "steps": [
+          [
+            "juno",
+            "Small snag. That hauler pilot wants paying. Turns out it was me who owed the favour. Who keeps track?"
+          ],
+          ["juno", "Ten Scrap, for the lot of them. Else they're dropped at the first rock with air on it."],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "Pay it. Take them somewhere decent.",
+                "cost": 10,
+                "set": { "fares": "paid" },
+                "then": [
+                  ["juno", "The whole ten? You didn't even wince. Never play cards with anyone I know."]
+                ]
+              },
+              {
+                "tone": "Wry",
+                "text": "Put it on your tab, Captain.",
+                "set": { "fares": "tab" },
+                "then": [
+                  [
+                    "juno",
+                    "My tab? My tab's got its own tab. Fine. Fine! But I'm telling everyone it was my idea."
+                  ]
+                ]
+              },
+              {
+                "tone": "Blunt",
+                "text": "They're out. The rest is up to them.",
+                "set": { "fares": "rock" },
+                "then": [["juno", "Cold. Practical, mind. I'll ask the pilot to pick a nice rock."]]
+              }
+            ]
+          }
+        ]
+      },
+      "fares-after": {
+        "with": "juno",
+        "if": { "since": "fares" },
+        "steps": [
+          {
+            "if": { "flag": { "fares": "paid" } },
+            "then": [
+              [
+                "juno",
+                "Word from your lot. They're on Pell's Landing. No relation. Proper beds, and the cook's already got a kitchen."
+              ],
+              ["juno", "He's named a soup after you. I've had it described to me. I'd let that one go."]
+            ]
+          },
+          {
+            "if": { "flag": { "fares": "tab" } },
+            "then": [
+              [
+                "juno",
+                "Your lot got where they were going. I paid. Me! With my own money. I had to sit down after."
+              ],
+              ["brannoch", "She paid in advance, before you had come back to the ship."],
+              ["juno", "He's old. He gets confused."]
+            ]
+          },
+          {
+            "if": { "flag": { "fares": "rock" } },
+            "then": [
+              [
+                "juno",
+                "Your lot got their rock. It's got air, and a view. They've put the warden in charge, and voted on it."
+              ],
+              ["juno", "Voted! Inmates! She cried, apparently. I'd have wanted that in writing."]
+            ]
+          }
+        ]
+      },
+      "lost-before": {
+        "with": "juno",
+        "if": { "done": "visiting-hours", "after": ["fares"], "undone": "lost-property" },
+        "steps": [
+          ["juno", "Right. Hypothetically. Say a place had a room with everything it ever took off anybody."],
+          ["brannoch", "Lost Property. Level nine. I hung the door."],
+          [
+            "juno",
+            "He hung the door! And say there's a fuel coupling in there that'd fit our dead engine. And say it was mine."
+          ],
+          ["brannoch", "Is it yours?"],
+          [
+            "juno",
+            "It's about to be. It's not stealing if they stole it first. That's just theft with paperwork."
+          ],
+          [
+            "brannoch",
+            "The room is weighed. Lift anything off the shelf and that level will start to fold itself up. Don't stop to look."
+          ]
+        ]
+      },
+      "lost-after": {
+        "with": "brannoch",
+        "if": { "done": "lost-property" },
+        "steps": [
+          [
+            "brannoch",
+            "This is a good coupling. Hand cut. There's a name scratched inside, and it isn't Pell."
+          ],
+          ["juno", "I was using a different name at the time."],
+          [
+            "brannoch",
+            "It fits. The engine still won't turn, but now it's one fault away from turning, where before it was three."
+          ],
+          {
+            "ask": [
+              {
+                "tone": "Steady",
+                "text": "We should find out whose it was.",
+                "set": { "coupling": "owner" },
+                "then": [["brannoch", "I've copied the name down. When we have a harbour, I'll ask."]]
+              },
+              {
+                "tone": "Wry",
+                "text": "One fault. Is it Juno?",
+                "set": { "coupling": "wry" },
+                "then": [
+                  ["juno", "I heard that."],
+                  ["brannoch", "I hadn't ruled it out."]
+                ]
+              },
+              {
+                "tone": "Blunt",
+                "text": "Finders keepers.",
+                "set": { "coupling": "keep" },
+                "then": [["juno", "See? This is why I like this one."]]
+              }
             ]
           }
         ]
@@ -219,9 +462,7 @@
         "if": { "after": ["juno-intro"], "since": "brannoch-meet" },
         "steps": [
           {
-            "if": {
-              "flag": { "juno-told": "truth" }
-            },
+            "if": { "flag": { "juno-told": "truth" } },
             "then": [
               [
                 "brannoch",
@@ -230,9 +471,7 @@
             ]
           },
           {
-            "if": {
-              "not": { "juno-told": "truth" }
-            },
+            "if": { "not": { "juno-told": "truth" } },
             "then": [
               ["brannoch", "Juno says you won't tell her what you did. I've worked beside worse silences."]
             ]
@@ -321,33 +560,23 @@
           "text": "The good engine's called Patience. The other one's got names too, but they make Brannoch blush."
         },
         {
-          "if": {
-            "flag": { "juno-told": "truth" }
-          },
+          "if": { "flag": { "juno-told": "truth" } },
           "text": "Remembered anything yet? If it turns out you're rich, I was always nice to you."
         },
         {
-          "if": {
-            "flag": { "juno-told": "joke" }
-          },
+          "if": { "flag": { "juno-told": "joke" } },
           "text": "That date on your door. No name, no crime. I've forged better paperwork than that in the dark."
         },
         {
-          "if": {
-            "flag": { "juno-told": "nothing" }
-          },
+          "if": { "flag": { "juno-told": "nothing" } },
           "text": "My guess is you stole a moon. Don't tell me. I've got money on it."
         },
         {
-          "if": {
-            "flag": { "engine": "week" }
-          },
+          "if": { "flag": { "engine": "week" } },
           "text": "He's only sworn at that engine twice today. That's basically finished."
         },
         {
-          "if": {
-            "flag": { "engine": "month" }
-          },
+          "if": { "flag": { "engine": "month" } },
           "text": "A month! I've had marriages shorter than that. Two of them."
         },
         {
@@ -357,46 +586,68 @@
         {
           "if": { "fitted": "lamps" },
           "text": "He's fitted lights. Now I can see what I've been treading in. Turn them off again."
+        },
+        {
+          "if": { "done": "night-shift" },
+          "text": "Four o'clock's when Brannoch has his tea. Don't ask him why. He's got a rota now."
+        },
+        {
+          "if": { "done": "visiting-hours" },
+          "text": "You know there's still people down there? Every time you go, there's more. I'm not keeping count. Eleven."
+        },
+        {
+          "if": { "flag": { "fares": "tab" } },
+          "text": "About that tab. I'm charging you interest on money I paid. It's a thing. Look it up."
+        },
+        {
+          "if": { "flag": { "coupling": "owner" } },
+          "text": "He's really going to ask about that name. In a harbour. With people in it. Honestly."
+        },
+        {
+          "if": { "done": "lost-property" },
+          "text": "See anything of mine in that store? Small box, blue. No? Good. Forget I said blue."
         }
       ],
       "brannoch": [
         { "text": "A good door tells you it's shut. A bad one lets you find out." },
+        { "text": "Those machines down there still follow orders. Nobody has told them the orders stopped." },
         {
-          "text": "Those machines down there still follow orders. Nobody has told them the orders stopped."
-        },
-        {
-          "if": {
-            "flag": { "brannoch-door": "pressed" }
-          },
+          "if": { "flag": { "brannoch-door": "pressed" } },
           "text": "Still wondering about that door? So am I. How's the boot?"
         },
         {
-          "if": {
-            "flag": { "brannoch-door": "trusted" }
-          },
+          "if": { "flag": { "brannoch-door": "trusted" } },
           "text": "You gave me the benefit of the doubt. I'll try to be worth the material."
         },
         {
-          "if": {
-            "flag": { "lifeboat": "helped" }
-          },
+          "if": { "flag": { "lifeboat": "helped" } },
           "text": "Ten Scrap to strangers. I'd have done the same, and complained longer."
         },
         {
-          "if": {
-            "flag": { "lifeboat": "refused" }
-          },
+          "if": { "flag": { "lifeboat": "refused" } },
           "text": "You kept the Scrap. I'll see that it's used well. That's all I can do about it."
         },
         {
-          "if": {
-            "flag": { "engine": "fortnight" }
-          },
+          "if": { "flag": { "engine": "fortnight" } },
           "text": "A fortnight. Neither of us is happy, so it must be fair."
         },
         {
           "if": { "fitted": "lockbox" },
           "text": "That lockbox is the best thing I've built. It has never once been opened from outside."
+        },
+        { "if": { "flag": { "rota": "wry" } }, "text": "It's near four o'clock. Sit down. I did say." },
+        { "if": { "flag": { "rota": "blunt" } }, "text": "I kept the rota. It's a good rota." },
+        {
+          "if": { "done": "visiting-hours" },
+          "text": "Bex Hollin used to hold the lamp while I worked. She held it very still. I'm glad you found her."
+        },
+        {
+          "if": { "flag": { "fares": "rock" } },
+          "text": "A rock with air. I've seen worse places to begin. This was one of them."
+        },
+        {
+          "if": { "done": "lost-property" },
+          "text": "They took a ring from me on my first day, for safety. It wasn't on your shelf. I did ask Juno to check."
         }
       ]
     }

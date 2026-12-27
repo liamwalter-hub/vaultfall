@@ -55,7 +55,22 @@
     "missions": {
       "cell-zero": {
         "name": "Cell Zero",
-        "says": "The Vault, upper levels. The lift only goes to the very bottom, so you fight your way back up. Robots of level {low} to {high}."
+        "says": "The Vault, upper levels. The lift only goes to the very bottom, so you fight your way back up."
+      },
+      "night-shift": {
+        "name": "The Night Shift",
+        "needs": "cell-zero",
+        "says": "The machines near the dock have found themselves a leader. Clear them out, and break it."
+      },
+      "visiting-hours": {
+        "name": "Visiting Hours",
+        "needs": "night-shift",
+        "says": "People are still locked in down there. Open their cells, and hold the evacuation bay until they're away."
+      },
+      "lost-property": {
+        "name": "Lost Property",
+        "needs": "visiting-hours",
+        "says": "Everything the Vault ever confiscated is in one room. Take what the ship needs. Then run."
       }
     },
     "upgrades": {

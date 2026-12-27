@@ -111,6 +111,7 @@ function floor(w, d, tiles, paint) {
   };
   const f = new T.Mesh(new T.PlaneGeometry(w, d), stuff);
   f.rotation.x = -Math.PI / 2;
+  f.userData.paint = [light, tiles, stuff]; // this room's own, to throw away with it
   return f;
 }
 

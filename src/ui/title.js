@@ -2,6 +2,7 @@
 import { $ } from '../core/util.js';
 import { DATA } from '../core/data.js';
 import { hasShip } from '../world/mission.js';
+import { plan } from '../world/plan.js';
 import { SLOTS, saves, health, blank, latest, store, wipe, toText, fromText } from '../core/saves.js';
 import { carryOn, clock } from '../core/flow.js';
 
@@ -12,7 +13,7 @@ let into = 0; // the slot an import will go to
 
 const place = (s) => {
   if (hasShip(s) && (!s.mission || s.mission.home)) return 'aboard the ' + DATA.ship.short;
-  if (s.mission) return DATA.mission.rooms[s.mission.room].name;
+  if (s.mission) return plan(s.mission).rooms[s.mission.room].name;
   return 'Not started';
 };
 function refreshTitle() {

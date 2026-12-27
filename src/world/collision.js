@@ -32,7 +32,11 @@ function collide(o, r) {
   // crates and machines along the walls: they block walking, but are too low or too far aside to block shots
   for (const [, x, z, , , size] of props) if (against(o, x, z, size + r, w, d)) hit = true;
   for (const [x, z, size] of solid) if (bump(o, x, z, size + r)) hit = true;
-  if (station && bump(o, station.x, station.z, station.size + r)) hit = true;
+  if (station) {
+    const { x, z, size, wall } = station;
+    // one with its back to a wall mustn't leave a gap behind it for a robot to get stuck in
+    if (wall ? against(o, x, z, size + r, w, d) : bump(o, x, z, size + r)) hit = true;
+  }
   return hit;
 }
 // A prop stands with its back to the nearest wall. Anyone who lands behind it, by Flashstep or a knock,

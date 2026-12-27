@@ -5,24 +5,28 @@ import { I } from '../core/input.js';
 import { C, DT, hyp } from '../core/util.js';
 import { clearField, placeHero, finished } from '../core/flow.js';
 import { play, buzz } from '../core/audio.js';
-import { puff, ring } from '../core/fx.js';
+import { puff, ring, shake } from '../core/fx.js';
 import { mend } from '../combat/powers.js';
 import { say, tip, tell } from '../ui/hud.js';
 import { SET, fill, has, most, need, words } from '../core/levels.js';
-import { doorAt, showRoom } from './room.js';
+import { doorAt, fitted, showRoom, tidyRooms } from './room.js';
 import { store } from '../core/saves.js';
-import { wear } from '../core/gear.js';
-import { drop, gather, roll } from './loot.js';
-import { score } from '../core/gear.js';
+import { score, wear } from '../core/gear.js';
+import { drop, gather, offer, roll } from './loot.js';
+import { ZERO, isMission, levelFor, newSeed, plan } from './plan.js';
+import { gone, people } from './people.js';
 import { fits, perk } from './story.js';
 
 // run is the part that is saved. It is only brought up to date at safe moments (entering a room,
 // clearing it, using a station), so coming back mid-fight restarts that one fight fairly.
 const M = { slot: 0, save: null, run: null, going: null, t: 0, near: '', open: false, waking: false };
+// M.open means the hero may leave the room
 
-const newRun = () => ({
-  id: DATA.mission.id,
-  room: DATA.mission.start,
+const newRun = (id) => {
+  const about = { id, seed: id === ZERO.id ? 0 : newSeed(), level: levelFor(id, H.level) };
+  return { ...about, room: plan(about).start, ...freshRun() };
+};
+const freshRun = () => ({
   from: '',
   cleared: [],
   used: [],
@@ -39,7 +43,10 @@ const newRun = () => ({
   home: false, // left at its checkpoint while the hero is on the ship
   checkpoint: null,
 });
-const isOpen = () => M.run.cleared.includes(M.run.room);
+const isClear = () => M.run.cleared.includes(M.run.room),
+  isUsed = () => M.run.used.includes(M.run.room),
+  // a room that holds something back stays shut until it has been taken
+  isOpen = () => isClear() && !DATA.room.escape && (!DATA.room.held || isUsed());
 function keep() {
   const r = M.run;
   if (!M.save) return;
@@ -69,10 +76,13 @@ function dress(slot, save) {
   H.ult = has(SET.ultimate) ? SET.ultimate : '';
   wear(save.gear.equipped);
 }
-function startMission(slot, save, fresh = false) {
+// "id" is the mission to start afresh; without one, the run in the save carries on
+function startMission(slot, save, fresh = false, id = save.mission?.id || ZERO.id) {
   const was = save.mission;
   dress(slot, save);
-  M.run = (!fresh && was) || newRun();
+  M.run = (!fresh && was) || newRun(isMission(id) ? id : ZERO.id);
+  DATA.mission = plan(M.run);
+  tidyRooms();
   const r = M.run;
   // starting over in the middle of a run doesn't make what you were carrying safe
   if (fresh && was && !was.home) Object.assign(r, { scrap: was.scrap, bank: was.bank });
@@ -85,6 +95,7 @@ function leaveMission() {
   gather();
   keep();
   M.run = M.save = M.going = null;
+  people(null);
   M.near = '';
   M.waking = false;
   S.fade = 0;
@@ -105,16 +116,21 @@ function enter(id, from) {
   });
   clearField();
   if (!room.waves.length && !r.cleared.includes(id)) r.cleared.push(id);
+  DATA.room = room;
   M.open = isOpen();
   showRoom(room, M.open);
-  const door = room.doors.find((d) => d.to === from);
+  fitted('locked', !isUsed());
+  people(room, r);
+  // a room with one door is left by the way you came in
+  const door = room.doors.find((d) => d.to === from) || (from && room.doors.length === 1 && room.doors[0]);
   if (door) {
     const [x, z, ox, oz] = doorAt(room, door),
       k = DATA.doors.stepIn;
     placeHero(x - ox * k, z - oz * k, Math.atan2(-ox, -oz));
   } else placeHero(0, 1, Math.PI);
   Object.assign(W, {
-    on: !M.open,
+    on: !isClear(),
+    chase: room.escape ? { ...DATA.job.escape.robots, t: 0.5, fall: 0.8, for: 0 } : null,
     level: room.level || 1,
     of: room.waves.length,
     n: 0,
@@ -126,7 +142,15 @@ function enter(id, from) {
   const first = (room.checkpoint || room.station?.kind === 'checkpoint') && r.checkpoint?.room !== id;
   if (first) checkpoint(room);
   if (!r.cleared.includes(id) || !room.waves.length) story(id, room);
-  say(first ? 'Checkpoint' : M.open && room.hello ? room.hello : room.name);
+  say(
+    first
+      ? 'Checkpoint'
+      : room.escape
+        ? DATA.job.escape.hurry
+        : M.open && room.hello
+          ? room.hello
+          : room.name,
+  );
   S.skip = true;
   keep();
 }
@@ -140,9 +164,16 @@ function story(id, room) {
     tell(n.text);
     if (n.drop) drop(n.drop.x, n.drop.z, roll(n.drop.least));
   }
-  if (flags['saw-' + id]) return;
+  const { tips, escape } = DATA.job;
+  if (room.station && !isUsed() && tips[room.station.kind]) meet(room.station.kind, tips[room.station.kind]);
+  if (room.escape && room.doors[1].to.indexOf('-out') < 0) {
+    for (const t of escape.story) tell(t);
+    meet('escape', escape.tip);
+  }
+  // the first room of a job says something every time; the rest only once for each save
+  if (flags['saw-' + id] && (id !== DATA.mission.start || DATA.mission === ZERO)) return;
   flags['saw-' + id] = true;
-  if (id === DATA.mission.start) {
+  if (room.wake) {
     S.fade = 1;
     M.waking = true;
     H.wake = true;
@@ -163,19 +194,26 @@ function checkpoint({ station }) {
   ring(3, x, z, 1, 5, 1.1, C.gold, 1);
   play('heal');
 }
+// while escaping, each door takes a while to wind open
+function unjam() {
+  M.open = true;
+  say(DATA.job.escape.go);
+  play('gate');
+  keep();
+}
 function roomClear() {
   M.run.cleared.push(M.run.room);
-  M.open = true;
+  M.open = isOpen();
   say('Clear');
   play('clear');
-  play('gate', 0.7);
+  if (M.open) play('gate', 0.7);
   keep();
 }
 /* experience, levels and what they unlock */
 function earn(xp) {
   const { cap, pace } = DATA.levels;
   if (!M.run || H.level >= cap) return;
-  H.xp += xp * pace;
+  H.xp += xp * pace * W.level; // tougher robots are worth more
   let up = false;
   while (H.level < cap && H.xp >= need(H.level)) {
     H.xp -= need(H.level);
@@ -244,10 +282,11 @@ function forfeit() {
   return lost;
 }
 // how: done, defeat or retreat. The run waits at its checkpoint, if it reached one.
-function goHome(how) {
+function goHome(how, id = M.run?.id) {
   const { flags } = M.save.story;
   flags.trips = (flags.trips || 0) + 1;
   flags.back = how;
+  flags.last = id;
   if (M.run) {
     M.run.home = true;
     if (!M.run.checkpoint) M.save.mission = null;
@@ -298,17 +337,51 @@ function complete() {
     done = M.save.story.missionsDone,
     first = !done.includes(r.id);
   if (first) done.push(r.id);
+  if (r.id !== ZERO.id) offer(first);
   M.run = M.save.mission = null;
-  goHome('done');
+  goHome('done', r.id);
   W.n = 0;
   finished(r, first);
 }
+// the one thing in a room that can be used
+const USE = {
+  heal() {
+    H.heals = DATA.healing.charges;
+    mend(most());
+  },
+  // somebody locked in: they say who they are, leave you something, and go back the way you came
+  captive({ who, x, z }) {
+    const P = DATA.people[who],
+      flags = M.save.story.flags,
+      known = flags['freed-' + who];
+    flags['freed-' + who] = (known || 0) + 1;
+    tell(known ? P.others[(known - 1) % P.others.length] : P.line);
+    drop(x, z + 1.2, roll(DATA.job.gift));
+    gone(DATA.room);
+    play('gate', 0.6);
+    play('clear', 0.6);
+  },
+  cache({ x, z }) {
+    drop(x, z + 1.4, roll(DATA.job.cache));
+    play('gate', 0.6);
+  },
+  // what you came for. The doors open, the roof starts to come down, and a defeat from here costs only the escape.
+  prize() {
+    checkpoint(DATA.room);
+    play('alarm');
+    play('gate', 0.7);
+    shake(0.7);
+  },
+};
 function use() {
   if (!M.near) return;
+  const st = DATA.room.station;
   M.run.used.push(M.run.room);
   M.near = '';
-  H.heals = DATA.healing.charges;
-  mend(most());
+  M.open = isOpen();
+  USE[st.kind](st);
+  fitted('locked', false);
+  if (DATA.job.says[st.kind]) say(DATA.job.says[st.kind]);
   keep();
 }
 // Returns true while the screen is dark between rooms.
@@ -325,13 +398,13 @@ function stepMission() {
   }
   S.fade = Math.max(0, S.fade - DT / (M.waking ? D.wake : D.fade));
   if (!S.fade) M.waking = false;
-  if (!M.open) return false;
   const room = DATA.room,
     st = room.station;
   M.near =
-    st?.kind === 'heal' && !M.run.used.includes(M.run.room) && hyp(H.x - st.x, H.z - st.z) < D.stationReach
-      ? 'Use'
+    st && !W.on && !isUsed() && hyp(H.x - st.x, H.z - st.z) < D.stationReach
+      ? DATA.job.labels[st.kind] || ''
       : '';
+  if (!M.open) return false;
   for (const door of room.doors) {
     const [x, z, ox, oz] = doorAt(room, door),
       out = (H.x - x) * ox + (H.z - z) * oz,
@@ -355,6 +428,7 @@ export {
   leaveMission,
   stepMission,
   roomClear,
+  unjam,
   fallBack,
   use,
   keep,

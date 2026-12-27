@@ -184,7 +184,7 @@ function gamePage() {
     ),
     actions(
       r
-        ? ['Restart mission', twice('Tap again to restart', () => beginMission(M.slot, M.save, true))]
+        ? ['Restart mission', twice('Tap again to restart', () => beginMission(M.slot, M.save, true, r.id))]
         : ['Restart from wave 1', beginEndless],
       ['Save and go to title', toTitle],
       wide,

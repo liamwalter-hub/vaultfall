@@ -9,7 +9,35 @@ import { air as shared, WAVE } from '../core/materials.js';
 import { decal, spark, sphere } from '../core/fx.js';
 import { seeded } from './marks.js';
 
-const moodOf = (room) => ({ ...DATA.moods.base, ...DATA.moods[room.mood] });
+function moodOf(room) {
+  const mood = { ...DATA.moods.base, ...DATA.moods[room.mood] };
+  if (room.flip) mirror(mood);
+  // the way out of a place that is falling down: full alarm, whether or not anyone is fighting
+  if (room.escape)
+    Object.assign(mood, { alarm: 1.25, calm: 1, air: [...mood.air, ['embers', 14], ['dust', 22]] });
+  return mood;
+}
+// everything in the room moves to the other side; lettering still reads the right way round
+function mirror(mood) {
+  const wall = ([side, at, ...how]) =>
+      side === 'far' ? [side, -at, ...how] : [side === 'left' ? 'right' : 'left', at, ...how],
+    turns = { panel: 3, chair: 3, bedroll: 3, tipped: 3, drag: 4, claws: 4 }; // where each keeps its angle
+  mood.beacons = mood.beacons.map(wall);
+  mood.pools = mood.pools.map(([x, ...how]) => [-x, ...how]);
+  mood.air = mood.air.map(([kind, x, ...how]) => (how.length ? [kind, -x, ...how] : [kind, x]));
+  mood.bits = mood.bits.map(([kind, ...how]) => {
+    if (typeof how[0] === 'string') return [kind, ...wall(how)];
+    const b = [kind, -how[0], ...how.slice(1)];
+    if (turns[kind]) b[turns[kind]] = -b[turns[kind]];
+    return b;
+  });
+  mood.marks = mood.marks.map((mark) => {
+    const m = [...mark];
+    m[m[0] === 'text' ? 2 : 1] *= -1;
+    if (turns[m[0]]) m[turns[m[0]]] = -m[turns[m[0]]];
+    return m;
+  });
+}
 const RED = '#ff2417';
 
 /* lights that flicker, turn or breathe. How a part behaves is kept in its glow: 0 steady, 1 faulty, 2 alarm, 3 breathing */

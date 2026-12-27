@@ -88,9 +88,10 @@ function poser(pack, top, bones) {
     const d = L.actions[name];
     Object.assign(once, { name: d.clip, t: 0, from: d.from, to: d.to, dur: d.time, full: d.full });
   };
-  // only stands and breathes: the ship's crew
-  const stand = (dt) => {
-    sample('idle', (idleT += dt), now, hip);
+  // only stands and breathes, or runs: the ship's crew, and people let out of their cells
+  const stand = (dt, running = false) => {
+    if (running) sample('run', (runT += dt), now, hip);
+    else sample('idle', (idleT += dt), now, hip);
     bones.forEach((b, i) => b.quaternion.fromArray(now, i * 4));
     bones[at.pelvis].position.fromArray(hip);
   };

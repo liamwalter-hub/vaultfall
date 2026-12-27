@@ -180,14 +180,49 @@
       "roar": { "time": 1.7, "reach": 7, "push": 14, "orbs": 2 }
     }
   },
-  "elite": {
-    "size": 1.3,
-    "health": 400,
-    "hit": 20,
-    "xp": 50
-  },
+  "elite": { "size": 1.3, "health": 400, "hit": 20, "xp": 50, "fan": 5, "fanWide": 13 },
   "modifiers": {
-    "warded": { "name": "Warded", "daze": 1.6 },
-    "volatile": { "name": "Volatile", "delay": 1.4, "radius": 4, "hit": 25, "robots": 40 }
+    "warded": {
+      "name": "Warded",
+      "daze": 1.6,
+      "tip": "Warded: nothing hurts it while the robots tied to it are standing. Beat them first."
+    },
+    "volatile": {
+      "name": "Volatile",
+      "delay": 1.4,
+      "radius": 4,
+      "hit": 25,
+      "robots": 40,
+      "tip": "Volatile: it explodes when it falls. Stand clear."
+    },
+    "frenzied": {
+      "name": "Frenzied",
+      "speed": 1.35,
+      "windUp": 0.76,
+      "rest": 0.6,
+      "again": 0.5,
+      "tip": "Frenzied: it moves faster and hardly rests. Keep your dodge ready."
+    },
+    "splitting": {
+      "name": "Splitting",
+      "into": 2,
+      "tip": "Splitting: beat it, and two smaller ones climb out."
+    },
+    "phasing": {
+      "name": "Phasing",
+      "every": 4.5,
+      "near": 3.4,
+      "wait": 0.35,
+      "tip": "Phasing: it vanishes and turns up beside you. Sunwell holds it still."
+    },
+    "magnetic": {
+      "name": "Magnetic",
+      "every": 6,
+      "warn": 0.8,
+      "time": 1,
+      "reach": 10,
+      "pull": 40,
+      "tip": "Magnetic: when the violet rings close in, it drags you to it. Dodge out."
+    }
   }
 }
