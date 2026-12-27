@@ -2,62 +2,72 @@
   "dialogue": {
     "arrive": {
       "done": [
-        "Juno: \"You're back, and you brought pieces of it with you. Good.\"",
+        "Juno: \"Look who's alive. Come on, turn out your pockets. Let's see what we've won.\"",
         "Brannoch: \"The Vault is already rebuilding that machine. It's very proud of it.\""
       ],
       "defeat": [
-        "Juno: \"The lift came up with you on the floor of it. Please don't make that a habit.\"",
+        "Juno: \"Found you on the floor of the lift. I went through your pockets. For safety, obviously.\"",
         "Brannoch: \"You're breathing. Everything else can be repaired.\"",
-        "Juno: \"I've seen worse landings. I've done worse landings.\""
+        "Juno: \"I've had worse landings. Ask anyone. Actually, don't ask anyone.\""
       ],
-      "retreat": ["Juno: \"Leaving while you can still walk. That's most of my career.\""]
+      "retreat": ["Juno: \"Legging it while your legs still work. Finally, a professional.\""]
     },
     "scenes": {
-      "juno-meet": {
+      "juno-intro": {
         "with": "juno",
         "steps": [
           [
             "",
             "The lift stops at the Vault's docks. A fallen beam has pinned a small ship's hatch shut. Someone inside is swearing at it."
           ],
-          ["", "You lift the beam away. The hatch opens, and the voice from the radio turns out to have a face."],
           [
-            "juno",
-            "An hour I've been pushing at that. Thank you. I'm Juno Pell, and you're standing in my ship, the Stubborn Mercy."
+            "",
+            "You lift the beam away. The hatch swings open, and the voice from the radio leans out, grinning, as if she'd nearly had it."
           ],
           [
             "juno",
-            "I'm a smuggler. I came to rob this prison, and then every cell in it opened. That part wasn't me."
+            "Took your time. I had that beam right where I wanted it. Juno Pell, captain of the Stubborn Mercy. Mind your head."
           ],
-          ["juno", "Which makes you a prisoner, or you were yesterday. So. What were you in for?"],
+          [
+            "juno",
+            "Me? Honest trader. I'm dropping off some vegetables, and every cell in the place pops open. Nothing to do with me."
+          ],
+          ["juno", "You, though. No uniform, and you came up from the cells. So go on. What did you do?"],
           {
             "ask": [
               {
                 "tone": "Steady",
                 "text": "I don't know. I don't remember anything before last night.",
                 "set": { "juno-told": "truth" },
-                "then": [["juno", "Nothing? All right. Thank you. Most people would have made something up."]]
+                "then": [
+                  ["juno", "Can't remember! Oh, that's good. I'm having that one. Hang on. You're serious."]
+                ]
               },
               {
                 "tone": "Wry",
                 "text": "The door gave a date and no crime. I'm choosing to be flattered.",
                 "set": { "juno-told": "joke" },
-                "then": [["juno", "No crime. That's either very good news or very bad. Let's say good."]]
+                "then": [
+                  [
+                    "juno",
+                    "A date and no crime? Somebody botched your paperwork. I've walked out of worse places on less."
+                  ]
+                ]
               },
               {
                 "tone": "Blunt",
                 "text": "That's my business.",
                 "set": { "juno-told": "nothing" },
-                "then": [["juno", "Fair. I've got some of that myself."]]
+                "then": [["juno", "Ooh, touchy. Fine, keep it. I'll only make up something worse."]]
               }
             ]
           },
           { "look": "brannoch" },
           [
             "juno",
-            "You freed my ship, so there's a bunk on her if you want it. That's Brannoch, who mends things. Go and say hello."
+            "Tell you what. Do the fighting and you get a bunk, no rent. That's Brannoch over there. He mends things and worries."
           ],
-          ["brannoch", "I can hear you, Juno."]
+          ["brannoch", "There were never any vegetables, Juno."]
         ]
       },
       "brannoch-meet": {
@@ -72,7 +82,10 @@
             "brannoch",
             "You should hear this from me. I worked here. Twenty years a smith for the Wardens, making doors that stay shut."
           ],
-          ["brannoch", "Then last night I opened one I'd been told to leave alone. So I can't go back either."],
+          [
+            "brannoch",
+            "Then last night I opened one I'd been told to leave alone. So I can't go back either."
+          ],
           {
             "ask": [
               {
@@ -109,14 +122,20 @@
       },
       "lifeboat": {
         "with": "juno",
-        "if": { "after": ["juno-meet", "brannoch-meet"], "scrap": 10 },
+        "if": { "after": ["juno-intro", "brannoch-meet"], "scrap": 10 },
         "steps": [
           [
             "juno",
-            "There's a lifeboat on the radio. Nine people. Some were prisoners yesterday, and some were guarding them."
+            "Got a lifeboat bleating on the radio. Nine aboard, half of them prisoners and half guards. Imagine the small talk."
           ],
-          ["juno", "They need parts for their air. We have parts. We also need parts."],
-          ["juno", "It's your Scrap, so it's your answer. I'm only the one who has to say it to them."],
+          [
+            "juno",
+            "They want parts for their air. I said we hadn't got any. We have got some. We need them."
+          ],
+          [
+            "juno",
+            "Your Scrap, your call. I'd haggle, only you can't haggle with people who are running out of air. I tried."
+          ],
           {
             "ask": [
               {
@@ -125,7 +144,10 @@
                 "cost": 10,
                 "set": { "lifeboat": "helped" },
                 "then": [
-                  ["juno", "Done. That was kind or stupid. I've stopped being able to tell them apart."]
+                  [
+                    "juno",
+                    "All of it? For nothing? You'd make a terrible smuggler. Right, it's going now, before one of us gets sensible."
+                  ]
                 ]
               },
               {
@@ -133,13 +155,18 @@
                 "text": "Send half, and our very best wishes.",
                 "cost": 5,
                 "set": { "lifeboat": "half" },
-                "then": [["juno", "Half might do it. They'll have to breathe politely."]]
+                "then": [["juno", "Half. See, that's haggling. They'll just have to take turns breathing."]]
               },
               {
                 "tone": "Blunt",
                 "text": "We can't spare it.",
                 "set": { "lifeboat": "refused" },
-                "then": [["juno", "I'll tell them. No, stay there. It should be my voice."]]
+                "then": [
+                  [
+                    "juno",
+                    "Right. I'll say the line's bad. No. No, I'll tell them straight. Go and stand somewhere else."
+                  ]
+                ]
               }
             ]
           }
@@ -150,37 +177,51 @@
         "if": { "since": "lifeboat" },
         "steps": [
           {
-            "if": { "flag": { "lifeboat": "helped" } },
+            "if": {
+              "flag": { "lifeboat": "helped" }
+            },
             "then": [
               [
                 "juno",
-                "The lifeboat made port. All nine. They asked who to thank, so I said the ship with one engine."
+                "Your lifeboat made port, all nine of them. They asked who to thank. I said me, obviously. Then I said you."
               ],
-              ["juno", "One of the guards sent something back. It's in the locker in the Vault's Safe Room."]
+              [
+                "juno",
+                "One of the guards left you a present. Locker in the Vault's Safe Room. A guard, tipping a prisoner. What a week."
+              ]
             ]
           },
           {
-            "if": { "flag": { "lifeboat": "half" } },
+            "if": {
+              "flag": { "lifeboat": "half" }
+            },
             "then": [
-              ["juno", "The lifeboat made port. Two of them had to be carried off it, but they made port."],
-              ["juno", "They said thank you. They said it quite slowly."]
+              [
+                "juno",
+                "That lifeboat made port. Two of them got carried off it, but they made port. That's a win. I'm calling it a win."
+              ],
+              ["juno", "They said ta. Took them a while to get it out."]
             ]
           },
           {
-            "if": { "flag": { "lifeboat": "refused" } },
+            "if": {
+              "flag": { "lifeboat": "refused" }
+            },
             "then": [
-              ["juno", "The lifeboat's radio stopped this morning. It might only be the radio."],
-              ["juno", "I've left the channel open. It doesn't cost anything."]
+              ["juno", "That lifeboat's gone quiet. Cheap radios, those. It'll be the radio."],
+              ["juno", "I've left the channel open. Costs nothing. Don't go reading anything into it."]
             ]
           }
         ]
       },
       "brannoch-door": {
         "with": "brannoch",
-        "if": { "after": ["juno-meet"], "since": "brannoch-meet" },
+        "if": { "after": ["juno-intro"], "since": "brannoch-meet" },
         "steps": [
           {
-            "if": { "flag": { "juno-told": "truth" } },
+            "if": {
+              "flag": { "juno-told": "truth" }
+            },
             "then": [
               [
                 "brannoch",
@@ -189,7 +230,9 @@
             ]
           },
           {
-            "if": { "not": { "juno-told": "truth" } },
+            "if": {
+              "not": { "juno-told": "truth" }
+            },
             "then": [
               ["brannoch", "Juno says you won't tell her what you did. I've worked beside worse silences."]
             ]
@@ -223,9 +266,9 @@
         "with": "brannoch",
         "if": { "since": "brannoch-door" },
         "steps": [
-          ["juno", "Brannoch says the port engine needs a week."],
+          ["juno", "Good news! The port engine's a week off."],
           ["brannoch", "I said a month."],
-          ["juno", "He said a month. I heard a week. I'm an optimist."],
+          ["juno", "He said a month. I heard a week. There's always some give in a number."],
           ["brannoch", "You're a hazard."],
           {
             "ask": [
@@ -235,7 +278,7 @@
                 "set": { "engine": "month" },
                 "then": [
                   ["brannoch", "There. Someone with sense."],
-                  ["juno", "Someone with no appointments."]
+                  ["juno", "Someone with nowhere to be."]
                 ]
               },
               {
@@ -243,7 +286,7 @@
                 "text": "Call it a fortnight, and both of you complain.",
                 "set": { "engine": "fortnight" },
                 "then": [
-                  ["juno", "I hate that. It's perfect."],
+                  ["juno", "A fortnight? That's robbery. I'm almost proud."],
                   ["brannoch", "I hate it too. Pass the torch."]
                 ]
               },
@@ -252,7 +295,7 @@
                 "text": "A week. We're not safe here.",
                 "set": { "engine": "week" },
                 "then": [
-                  ["juno", "Thank you."],
+                  ["juno", "Ha! You heard the hero. Chop chop."],
                   ["brannoch", "Then somebody can hold the torch. Not her. She waves it."]
                 ]
               }
@@ -271,58 +314,84 @@
     },
     "chat": {
       "juno": [
-        { "text": "The good engine's called Patience. The other one's called several things." },
-        { "text": "If anyone in a clean uniform asks, I'm delivering vegetables." },
         {
-          "if": { "flag": { "juno-told": "truth" } },
-          "text": "Anything come back yet? No? You'd tell me. That's what I like about you."
+          "text": "All right, there were no vegetables. I was robbing the place. Worst night anybody ever picked for it."
         },
         {
-          "if": { "flag": { "juno-told": "joke" } },
-          "text": "I keep thinking about that date on your door. Who writes a date and no name?"
+          "text": "The good engine's called Patience. The other one's got names too, but they make Brannoch blush."
         },
         {
-          "if": { "flag": { "juno-told": "nothing" } },
-          "text": "I haven't asked again. I'd like you to notice that I haven't asked again."
+          "if": {
+            "flag": { "juno-told": "truth" }
+          },
+          "text": "Remembered anything yet? If it turns out you're rich, I was always nice to you."
         },
         {
-          "if": { "flag": { "engine": "week" } },
-          "text": "He's only sworn at that engine twice today. I think we're winning."
+          "if": {
+            "flag": { "juno-told": "joke" }
+          },
+          "text": "That date on your door. No name, no crime. I've forged better paperwork than that in the dark."
         },
         {
-          "if": { "flag": { "engine": "month" } },
-          "text": "A month. I've had whole friendships shorter than that."
+          "if": {
+            "flag": { "juno-told": "nothing" }
+          },
+          "text": "My guess is you stole a moon. Don't tell me. I've got money on it."
+        },
+        {
+          "if": {
+            "flag": { "engine": "week" }
+          },
+          "text": "He's only sworn at that engine twice today. That's basically finished."
+        },
+        {
+          "if": {
+            "flag": { "engine": "month" }
+          },
+          "text": "A month! I've had marriages shorter than that. Two of them."
         },
         {
           "if": { "fitted": "coffee" },
-          "text": "I'd like it on record that the coffee machine was my idea."
+          "text": "The coffee machine was my idea. Put that about, would you?"
         },
         {
           "if": { "fitted": "lamps" },
-          "text": "Now it's lit, I can see what I've been standing in. I preferred the dark."
+          "text": "He's fitted lights. Now I can see what I've been treading in. Turn them off again."
         }
       ],
       "brannoch": [
         { "text": "A good door tells you it's shut. A bad one lets you find out." },
-        { "text": "Those machines down there still follow orders. Nobody has told them the orders stopped." },
         {
-          "if": { "flag": { "brannoch-door": "pressed" } },
+          "text": "Those machines down there still follow orders. Nobody has told them the orders stopped."
+        },
+        {
+          "if": {
+            "flag": { "brannoch-door": "pressed" }
+          },
           "text": "Still wondering about that door? So am I. How's the boot?"
         },
         {
-          "if": { "flag": { "brannoch-door": "trusted" } },
+          "if": {
+            "flag": { "brannoch-door": "trusted" }
+          },
           "text": "You gave me the benefit of the doubt. I'll try to be worth the material."
         },
         {
-          "if": { "flag": { "lifeboat": "helped" } },
+          "if": {
+            "flag": { "lifeboat": "helped" }
+          },
           "text": "Ten Scrap to strangers. I'd have done the same, and complained longer."
         },
         {
-          "if": { "flag": { "lifeboat": "refused" } },
+          "if": {
+            "flag": { "lifeboat": "refused" }
+          },
           "text": "You kept the Scrap. I'll see that it's used well. That's all I can do about it."
         },
         {
-          "if": { "flag": { "engine": "fortnight" } },
+          "if": {
+            "flag": { "engine": "fortnight" }
+          },
           "text": "A fortnight. Neither of us is happy, so it must be fair."
         },
         {

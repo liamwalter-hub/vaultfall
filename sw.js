@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so it runs with no connection.
 // When any file changes, raise VERSION here and "build" in data/settings.json.
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const PREFIX = 'vaultfall-files-'; // other games share this address, so only ever touch our own copies
 const CACHE = PREFIX + VERSION;
 const FILES = [

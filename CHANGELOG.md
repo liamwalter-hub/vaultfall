@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2, 27 December 2026
+
+- Every one of Juno's lines is rewritten to sound like a smuggler: quicker, cheekier and not to be taken at her word.
+- When Juno points Brannoch out, the camera looks across the cabin at him and you stay where you are.
+- If you had already met Juno, she introduces herself again once. Everything else in the save is kept.
+
 ## 0.8.1, 27 December 2026
 
 - Juno and Brannoch are introduced properly: how you meet, who they are, and why you keep going back into the Vault. The end of Cell Zero leads into it.
